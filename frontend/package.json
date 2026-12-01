@@ -23,7 +23,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@reduxjs/toolkit": "2.15.0",
+    "@reduxjs/toolkit": "2.16.0",
     "async-mutex": "0.5.0",
     "fp-ts": "2.16.11",
     "io-ts": "2.2.22",
