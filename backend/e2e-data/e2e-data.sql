@@ -18,7 +18,7 @@ BEGIN;
 -- method is added: the user, the method and the hash.
 --
 -- The hash is scrypt in the format crypto/crypto.service.ts writes, with the
--- parameters of web/password-hash-parameters.ts. scrypt is deterministic, so
+-- parameters of wiring/password-hash-parameters.ts. scrypt is deterministic, so
 -- the hash of "e2eadmin" under a fixed salt is a constant and no code is
 -- needed to create the user. Committing it is safe: the password is
 -- "e2eadmin", written next to it in e2e/constants.ts, for a test account on a
