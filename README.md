@@ -4,7 +4,7 @@ Mikko Beer is a hobby, learning and showcase web app by Mikko Gynther. See `back
 
 The goal of this project is readable, testable and elegant code (although we are not there yet). Scope will most likely be limited compared to real-world applications but I will try to address also issues beyond the scope of this project in interfaces and code comments in addition to this file.
 
-Showcase aspect is mostly technical, not UX or business. While I try to make the UX work for me I fully acknowledge that hardcore beer entusiasts would require a much more fine grained review system, probably a revision model of beers etc. It's also worth pointing out I could use some existing app to keep track of my reviews. I find it, however, very rewarding to implement something specifically tailored to my needs. So combining hobby, learning and showcase interests leads to compromises but I believe in achieving a good result in all areas. Perfection is rarely worth chasing as it tends add complexity to make results worse in the end.
+Showcase aspect is mostly technical, not UX or business. While I try to make the UX work for me I fully acknowledge that hardcore beer enthusiasts would require a much more fine grained review system, probably a revision model of beers etc. It's also worth pointing out I could use some existing app to keep track of my reviews. I find it, however, very rewarding to implement something specifically tailored to my needs. So combining hobby, learning and showcase interests leads to compromises but I believe in achieving a good result in all areas. Perfection is rarely worth chasing as it tends to add complexity to make results worse in the end.
 
 ## Status
 
