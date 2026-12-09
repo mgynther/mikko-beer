@@ -228,6 +228,42 @@ test('drops a page of a list that has moved on', async () => {
   getByText(notLoaded)
 })
 
+test('drops a first page that arrives after a reset', async () => {
+  const deferred = deferredPage()
+  const loadPage = mockFunction<[skip: number]>()
+  const user = setupUser()
+  const page = async (skip: number): Promise<string[]> => {
+    loadPage(skip)
+    return loadPage.mock.calls.length === 1 ? await deferred.page : ['b']
+  }
+  const { getByRole, getByText, rerender } = render(
+    <LoadMore
+      hasMore={true}
+      isLoading={false}
+      resetKey='rating'
+      loadPage={page}
+    />,
+  )
+  await user.click(getByRole('button', { name: scroll }))
+  // The user sorts the list again before its first page has arrived, so the
+  // list is as empty as it was and only the key tells it is another one.
+  rerender(
+    <LoadMore
+      hasMore={true}
+      isLoading={false}
+      resetKey='time'
+      loadPage={page}
+    />,
+  )
+  await act(async () => {
+    deferred.resolve(['a'])
+  })
+  getByText(notLoaded)
+  await user.click(getByRole('button', { name: scroll }))
+  await waitFor(() => getByText('items: b'))
+  assertDeepEqual(loadPage.mock.calls, [[0], [0]])
+})
+
 const failure = new Error('page failed')
 
 test('stops loading after a page that failed', async () => {

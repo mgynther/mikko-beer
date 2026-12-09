@@ -105,6 +105,7 @@ export function useLoadMore<T>(props: LoadMoreProps<T>): LoadMore {
     const load = async (): Promise<void> => {
       try {
         const page = await loadPage(skip)
+        if (latest.current.resetKey !== resetKey) return
         setItems((current) => {
           // The list moved on while the page was on its way: it was reset,
           // or another response was added to it first. The page is a page
