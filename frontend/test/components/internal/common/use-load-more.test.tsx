@@ -478,7 +478,7 @@ test('a new reset key clears a failed first page', async () => {
   assertDeepEqual(loadPage.mock.calls, [[0], [0]])
 })
 
-test('a failure stays behind when the reset key comes back', async () => {
+test('forgets a failure on a reset, even back to its key', async () => {
   const loadPage = mockFunction<[skip: number]>()
   const user = setupUser()
   const page = answersInTurn(loadPage, [failure, ['a']])
