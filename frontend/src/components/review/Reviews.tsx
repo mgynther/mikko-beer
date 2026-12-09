@@ -8,6 +8,7 @@ import type {
 } from '../types/review/types'
 
 import { useLoadMore } from '../internal/common/use-load-more'
+import LoadingFailed from '../internal/common/LoadingFailed'
 import ReviewList from '../internal/review/ReviewList'
 
 import './Review.css'
@@ -57,10 +58,11 @@ function Reviews(props: Props): React.JSX.Element {
   const maxRatingValue = maxRating.value
   const { minTime, maxTime } = parsedSearchParams
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedReviews,
+    resetKey: parsedSearchParams.changeDetectionString,
     loadPage: async (skip: number) =>
       (
         await list({
@@ -106,6 +108,7 @@ function Reviews(props: Props): React.JSX.Element {
           setLoadedReviews([])
         }}
       />
+      <LoadingFailed retry={retry} />
     </div>
   )
 }

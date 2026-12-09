@@ -1,3 +1,4 @@
+import type React from 'react'
 import { test } from '../../test'
 import { assertCallCount, assertDeepEqual } from '../../assert'
 import { mockFunction } from '../../mock'
@@ -36,6 +37,8 @@ import { buildLogin } from '../types/login/builders'
 import { buildJoinedReview, buildReview } from '../types/review/builders'
 import { buildUser } from '../types/user/builders'
 import { testLink } from '../link'
+import { answersInTurn } from '../answers-in-turn'
+import { retryText } from '../../../src/components/internal/common/LoadingFailed'
 
 const useDebounce: UseDebounce<string> = (str) => [str, false]
 
@@ -661,4 +664,123 @@ sliderChangeTests.forEach((testCase) => {
       [expected],
     ])
   })
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const list = mockFunction<[params: ListReviewParams]>()
+  const anotherJoinedReview = buildJoinedReview({
+    beerName: 'Karhu',
+    location: undefined,
+  })
+  const answers = answersInTurn<ListReviewParams, JoinedReviewList>(list, [
+    defaultReviewList,
+    new Error('page failed'),
+    { ...defaultReviewList, reviews: [anotherJoinedReview] },
+  ])
+  let scrollCb: () => void = () => undefined
+  const { findByRole, getByRole, getByText, queryByRole } = render(
+    <>
+      <Reviews
+        linkComponent={testLink}
+        listReviewsIf={{
+          useList: () => ({
+            list: answers,
+            reviewList: defaultReviewList,
+            isLoading: false,
+            isUninitialized: false,
+          }),
+          infiniteScroll: (cb): (() => undefined) => {
+            scrollCb = cb
+            return () => undefined
+          },
+          filterIf: listFilterIf(() => undefined),
+        }}
+        reviewIf={dontUpdateReviewIf}
+      />
+      <ContentEnd />
+    </>,
+  )
+  await act(async () => {
+    scrollCb()
+  })
+  await waitFor(() => getByText(joinedReview.beerName))
+  await act(async () => {
+    scrollCb()
+  })
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  await act(async () => {
+    scrollCb()
+  })
+  assertCallCount(list, 2)
+  await user.click(getByRole('button', { name: retryText }))
+  await waitFor(() => getByText(anotherJoinedReview.beerName))
+  assertDeepEqual(
+    list.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 20 },
+      { skip: 1, size: 20 },
+      { skip: 1, size: 20 },
+    ],
+  )
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+})
+
+test('loads again after a new sort clears a failed page', async () => {
+  const list = mockFunction<
+    [params: ListReviewParams],
+    Promise<JoinedReviewList>
+  >(async () => {
+    throw new Error('page failed')
+  })
+  let scrollCb: () => void = () => undefined
+  function withSearchParams(
+    searchParams: Record<string, string>,
+  ): React.JSX.Element {
+    return (
+      <Reviews
+        linkComponent={testLink}
+        listReviewsIf={{
+          useList: () => ({
+            list,
+            reviewList: undefined,
+            isLoading: false,
+            isUninitialized: false,
+          }),
+          infiniteScroll: (cb): (() => undefined) => {
+            scrollCb = cb
+            return () => undefined
+          },
+          filterIf: {
+            ...listFilterIf(() => undefined),
+            useUrlSearchParams: () => ({
+              get: (key: string): string | undefined => searchParams[key],
+            }),
+          },
+        }}
+        reviewIf={dontUpdateReviewIf}
+      />
+    )
+  }
+  const { findByRole, queryByRole, rerender } = render(
+    withSearchParams({ ...defaultSearchParams, r_direction: 'desc' }),
+  )
+  await act(async () => {
+    scrollCb()
+  })
+  await findByRole('button', { name: retryText })
+  rerender(withSearchParams({ ...defaultSearchParams, r_direction: 'asc' }))
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+  await act(async () => {
+    scrollCb()
+  })
+  assertDeepEqual(
+    list.mock.calls.map(([params]) => params.sorting),
+    [
+      { order: 'rating', direction: 'desc' },
+      { order: 'rating', direction: 'asc' },
+    ],
+  )
 })

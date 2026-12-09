@@ -8,6 +8,7 @@ import type {
 } from '../../types/stats/types'
 
 import { useLoadMore } from '../common/use-load-more'
+import LoadingFailed from '../common/LoadingFailed'
 
 import LocationStatsTable from './LocationStatsTable'
 import type { StatsFilterState } from './filter-types'
@@ -21,6 +22,8 @@ interface Props {
   getLocationStatsIf: GetLocationStatsIf
   filterState: StatsFilterState
   isFilterChangePending: boolean
+  // Changes whenever the parent empties the list for a new sort or filter.
+  resetKey: string
   setSortingOrder: (order: LocationStatsSortingOrder) => void
   statsParams: FormattedStatsParams<LocationStatsSortingOrder>
   loadedLocations: OneLocationStats[] | undefined
@@ -58,10 +61,11 @@ function LocationInfiniteScroll(props: Props): React.JSX.Element {
   const lastPageArray = stats?.location === undefined ? [] : [...stats.location]
   const hasMore = lastPageArray.length > 0 || loadedLocations === undefined
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedLocations,
+    resetKey: props.resetKey,
     loadPage: async (skip: number) =>
       (
         await query({
@@ -93,15 +97,18 @@ function LocationInfiniteScroll(props: Props): React.JSX.Element {
   )
 
   return (
-    <LocationStatsTable
-      linkComponent={props.linkComponent}
-      locations={loadedLocations ?? []}
-      filterState={props.filterState}
-      isLoading={loadedLocations === undefined}
-      sortingDirection={sortingDirection}
-      sortingOrder={sortingOrder}
-      setSortingOrder={setSortingOrder}
-    />
+    <>
+      <LocationStatsTable
+        linkComponent={props.linkComponent}
+        locations={loadedLocations ?? []}
+        filterState={props.filterState}
+        isLoading={loadedLocations === undefined && retry === undefined}
+        sortingDirection={sortingDirection}
+        sortingOrder={sortingOrder}
+        setSortingOrder={setSortingOrder}
+      />
+      <LoadingFailed retry={retry} />
+    </>
   )
 }
 

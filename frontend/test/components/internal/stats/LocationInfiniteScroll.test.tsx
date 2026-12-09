@@ -1,3 +1,4 @@
+import type React from 'react'
 import { test } from '../../../test'
 import { assertDeepEqual, assertEqual } from '../../../assert'
 import { mockFunction } from '../../../mock'
@@ -23,6 +24,8 @@ import { updatedItems } from './load-more'
 import type { FormattedStatsParams } from '../../../../src/components/internal/stats/search-params'
 import { testLink } from '../../link'
 import type { LocationStatsQueryParams } from '../../../../src/components/types/stats/types'
+import { answersInTurn } from '../../answers-in-turn'
+import { retryText } from '../../../../src/components/internal/common/LoadingFailed'
 
 const plevna: OneLocationStats = {
   locationId: 'd25daf1d-6586-4d9d-81fb-ae27f07b5fba',
@@ -106,6 +109,9 @@ const unusedStats: GetLocationStatsIf = {
   getUseDebounce,
 }
 
+// What the parent resets the list on is made of the same parameters.
+const resetKey = JSON.stringify(statsParams)
+
 test('queries location stats', async () => {
   const query = mockFunction<[params: LocationStatsQueryParams]>()
   const setLoadedLocations =
@@ -151,6 +157,7 @@ test('queries location stats', async () => {
         setIsOpen: () => undefined,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -200,6 +207,7 @@ test('renders location stats', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -238,6 +246,7 @@ test('renders loading', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -277,6 +286,7 @@ test('does not try to load more when there is no more', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -316,6 +326,7 @@ test('does not try to load more when loading', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -344,6 +355,7 @@ test('sets minimum review count filter', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -368,9 +380,165 @@ test('opens filters', async () => {
         setIsOpen: setIsFiltersOpen,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
   await openFilters(getByRole, user)
   assertDeepEqual(setIsFiltersOpen.mock.calls, [[true]])
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const query = mockFunction<[params: LocationStatsQueryParams]>()
+  const answers = answersInTurn<LocationStatsQueryParams, LocationStats>(
+    query,
+    [new Error('page failed'), { location: [oluthuone] }],
+  )
+  const setLoaded =
+    mockFunction<
+      [
+        update: (
+          current: OneLocationStats[] | undefined,
+        ) => OneLocationStats[] | undefined,
+      ]
+    >()
+  let loadCallback: () => void = () => undefined
+  const { findByRole, getByRole, queryByRole } = render(
+    <LocationInfiniteScroll
+      linkComponent={testLink}
+      getLocationStatsIf={{
+        ...unusedStats,
+        useStats: () => ({
+          query: answers,
+          stats: { location: [plevna] },
+          isLoading: false,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): void => undefined
+        },
+      }}
+      loadedLocations={[plevna]}
+      setLoadedLocations={setLoaded}
+      setSortingOrder={() => undefined}
+      filterState={{
+        filters: unusedFilters,
+        isOpen: false,
+        setIsOpen: dontCall,
+      }}
+      isFilterChangePending={false}
+      resetKey={resetKey}
+      statsParams={statsParams}
+    />,
+  )
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  loadCallback()
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [{ skip: 1, size: 30 }],
+  )
+  await user.click(getByRole('button', { name: retryText }))
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 1, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  await waitFor(() => {
+    assertDeepEqual(updatedItems(setLoaded.mock.calls, [plevna]), [
+      [plevna, oluthuone],
+    ])
+  })
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+})
+
+test('renders no loading rows after the first page failed', async () => {
+  let loadCallback: () => void = () => undefined
+  const { findByRole, queryAllByRole } = render(
+    <LocationInfiniteScroll
+      linkComponent={testLink}
+      getLocationStatsIf={{
+        ...unusedStats,
+        useStats: () => ({
+          query: async (): Promise<never> => {
+            throw new Error('page failed')
+          },
+          stats: undefined,
+          isLoading: false,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): void => undefined
+        },
+      }}
+      loadedLocations={undefined}
+      setLoadedLocations={() => undefined}
+      setSortingOrder={() => undefined}
+      filterState={{
+        filters: unusedFilters,
+        isOpen: false,
+        setIsOpen: dontCall,
+      }}
+      isFilterChangePending={false}
+      resetKey={resetKey}
+      statsParams={statsParams}
+    />,
+  )
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  assertDeepEqual(queryAllByRole('cell'), [])
+})
+
+test('loads again after a reset clears a failed page', async () => {
+  const query = mockFunction<
+    [params: LocationStatsQueryParams],
+    Promise<LocationStats>
+  >(async () => {
+    throw new Error('page failed')
+  })
+  let loadCallback: () => void = () => undefined
+  function withResetKey(key: string): React.JSX.Element {
+    return (
+      <LocationInfiniteScroll
+        linkComponent={testLink}
+        getLocationStatsIf={{
+          ...unusedStats,
+          useStats: () => ({
+            query,
+            stats: undefined,
+            isLoading: false,
+          }),
+          infiniteScroll: (cb) => {
+            loadCallback = cb
+            return (): void => undefined
+          },
+        }}
+        loadedLocations={undefined}
+        setLoadedLocations={() => undefined}
+        setSortingOrder={() => undefined}
+        filterState={{
+          filters: unusedFilters,
+          isOpen: false,
+          setIsOpen: dontCall,
+        }}
+        isFilterChangePending={false}
+        resetKey={key}
+        statsParams={statsParams}
+      />
+    )
+  }
+  const { findByRole, queryByRole, rerender } = render(withResetKey(resetKey))
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  rerender(
+    withResetKey(JSON.stringify({ ...statsParams, sortingDirection: 'desc' })),
+  )
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+  loadCallback()
+  assertEqual(query.mock.calls.length, 2)
 })

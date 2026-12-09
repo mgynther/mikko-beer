@@ -13,6 +13,7 @@ import LoadingIndicator from '../internal/common/LoadingIndicator'
 
 import { breweryLinkFormatter } from '../internal/brewery/BreweryLinks'
 import { useLoadMore } from '../internal/common/use-load-more'
+import LoadingFailed from '../internal/common/LoadingFailed'
 import SearchBreweryWithNavi from '../internal/brewery/SearchBreweryWithNavi'
 import type { LinkComponent } from '../common/link'
 
@@ -38,10 +39,11 @@ function Breweries(props: Props): React.JSX.Element {
 
   const hasMore = breweryArray.length > 0 || isUninitialized
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedBreweries,
+    resetKey: undefined,
     loadPage: async (skip: number) =>
       (await list({ skip, size: pageSize })).breweries,
     setItems: setLoadedBreweries,
@@ -72,6 +74,7 @@ function Breweries(props: Props): React.JSX.Element {
           </li>
         ))}
       </ul>
+      <LoadingFailed retry={retry} />
       <LoadingIndicator isLoading={isLoading} />
     </div>
   )

@@ -8,6 +8,7 @@ import type {
 } from '../../types/stats/types'
 
 import { useLoadMore } from '../common/use-load-more'
+import LoadingFailed from '../common/LoadingFailed'
 
 import BreweryStatsTable from './BreweryStatsTable'
 import type { StatsFilterState } from './filter-types'
@@ -21,6 +22,8 @@ interface Props {
   getBreweryStatsIf: GetBreweryStatsIf
   filterState: StatsFilterState
   isFilterChangePending: boolean
+  // Changes whenever the parent empties the list for a new sort or filter.
+  resetKey: string
   setSortingOrder: (order: BreweryStatsSortingOrder) => void
   statsParams: FormattedStatsParams<BreweryStatsSortingOrder>
   loadedBreweries: OneBreweryStats[] | undefined
@@ -58,10 +61,11 @@ function BreweryInfiniteScroll(props: Props): React.JSX.Element {
   const lastPageArray = stats?.brewery === undefined ? [] : [...stats.brewery]
   const hasMore = lastPageArray.length > 0 || loadedBreweries === undefined
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedBreweries,
+    resetKey: props.resetKey,
     loadPage: async (skip: number) =>
       (
         await query({
@@ -93,15 +97,18 @@ function BreweryInfiniteScroll(props: Props): React.JSX.Element {
   )
 
   return (
-    <BreweryStatsTable
-      linkComponent={props.linkComponent}
-      breweries={loadedBreweries ?? []}
-      filterState={props.filterState}
-      isLoading={loadedBreweries === undefined}
-      sortingDirection={sortingDirection}
-      sortingOrder={sortingOrder}
-      setSortingOrder={setSortingOrder}
-    />
+    <>
+      <BreweryStatsTable
+        linkComponent={props.linkComponent}
+        breweries={loadedBreweries ?? []}
+        filterState={props.filterState}
+        isLoading={loadedBreweries === undefined && retry === undefined}
+        sortingDirection={sortingDirection}
+        sortingOrder={sortingOrder}
+        setSortingOrder={setSortingOrder}
+      />
+      <LoadingFailed retry={retry} />
+    </>
   )
 }
 

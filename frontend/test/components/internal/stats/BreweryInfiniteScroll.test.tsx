@@ -1,3 +1,4 @@
+import type React from 'react'
 import { test } from '../../../test'
 import { assertDeepEqual, assertEqual } from '../../../assert'
 import { mockFunction } from '../../../mock'
@@ -23,6 +24,8 @@ import { updatedItems } from './load-more'
 import type { FormattedStatsParams } from '../../../../src/components/internal/stats/search-params'
 import { testLink } from '../../link'
 import type { BreweryStatsQueryParams } from '../../../../src/components/types/stats/types'
+import { answersInTurn } from '../../answers-in-turn'
+import { retryText } from '../../../../src/components/internal/common/LoadingFailed'
 
 const koskipanimo: OneBreweryStats = {
   breweryId: '59c825c9-b346-420a-9e67-f0ae1af1d962',
@@ -110,6 +113,9 @@ const unusedStats: GetBreweryStatsIf = {
   getUseDebounce,
 }
 
+// What the parent resets the list on is made of the same parameters.
+const resetKey = JSON.stringify(statsParams)
+
 test('queries brewery stats', async () => {
   const query = mockFunction<[params: BreweryStatsQueryParams]>()
   const setLoadedBreweries =
@@ -155,6 +161,7 @@ test('queries brewery stats', async () => {
         setIsOpen: () => undefined,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -204,6 +211,7 @@ test('renders brewery stats', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -242,6 +250,7 @@ test('renders loading', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -281,6 +290,7 @@ test('does not try to load more when there is no more', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -320,6 +330,7 @@ test('does not try to load more when loading', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -348,6 +359,7 @@ test('sets minimum review count filter', () => {
         setIsOpen: dontCall,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
@@ -372,9 +384,165 @@ test('opens filters', async () => {
         setIsOpen: setIsFiltersOpen,
       }}
       isFilterChangePending={false}
+      resetKey={resetKey}
       statsParams={statsParams}
     />,
   )
   await openFilters(getByRole, user)
   assertDeepEqual(setIsFiltersOpen.mock.calls, [[true]])
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const query = mockFunction<[params: BreweryStatsQueryParams]>()
+  const answers = answersInTurn<BreweryStatsQueryParams, BreweryStats>(query, [
+    new Error('page failed'),
+    { brewery: [lehe] },
+  ])
+  const setLoaded =
+    mockFunction<
+      [
+        update: (
+          current: OneBreweryStats[] | undefined,
+        ) => OneBreweryStats[] | undefined,
+      ]
+    >()
+  let loadCallback: () => void = () => undefined
+  const { findByRole, getByRole, queryByRole } = render(
+    <BreweryInfiniteScroll
+      linkComponent={testLink}
+      getBreweryStatsIf={{
+        ...unusedStats,
+        useStats: () => ({
+          query: answers,
+          stats: { brewery: [koskipanimo] },
+          isLoading: false,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): void => undefined
+        },
+      }}
+      loadedBreweries={[koskipanimo]}
+      setLoadedBreweries={setLoaded}
+      setSortingOrder={() => undefined}
+      filterState={{
+        filters: unusedFilters,
+        isOpen: false,
+        setIsOpen: dontCall,
+      }}
+      isFilterChangePending={false}
+      resetKey={resetKey}
+      statsParams={statsParams}
+    />,
+  )
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  loadCallback()
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [{ skip: 1, size: 30 }],
+  )
+  await user.click(getByRole('button', { name: retryText }))
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 1, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  await waitFor(() => {
+    assertDeepEqual(updatedItems(setLoaded.mock.calls, [koskipanimo]), [
+      [koskipanimo, lehe],
+    ])
+  })
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+})
+
+test('renders no loading rows after the first page failed', async () => {
+  let loadCallback: () => void = () => undefined
+  const { findByRole, queryAllByRole } = render(
+    <BreweryInfiniteScroll
+      linkComponent={testLink}
+      getBreweryStatsIf={{
+        ...unusedStats,
+        useStats: () => ({
+          query: async (): Promise<never> => {
+            throw new Error('page failed')
+          },
+          stats: undefined,
+          isLoading: false,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): void => undefined
+        },
+      }}
+      loadedBreweries={undefined}
+      setLoadedBreweries={() => undefined}
+      setSortingOrder={() => undefined}
+      filterState={{
+        filters: unusedFilters,
+        isOpen: false,
+        setIsOpen: dontCall,
+      }}
+      isFilterChangePending={false}
+      resetKey={resetKey}
+      statsParams={statsParams}
+    />,
+  )
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  assertDeepEqual(queryAllByRole('cell'), [])
+})
+
+test('loads again after a reset clears a failed page', async () => {
+  const query = mockFunction<
+    [params: BreweryStatsQueryParams],
+    Promise<BreweryStats>
+  >(async () => {
+    throw new Error('page failed')
+  })
+  let loadCallback: () => void = () => undefined
+  function withResetKey(key: string): React.JSX.Element {
+    return (
+      <BreweryInfiniteScroll
+        linkComponent={testLink}
+        getBreweryStatsIf={{
+          ...unusedStats,
+          useStats: () => ({
+            query,
+            stats: undefined,
+            isLoading: false,
+          }),
+          infiniteScroll: (cb) => {
+            loadCallback = cb
+            return (): void => undefined
+          },
+        }}
+        loadedBreweries={undefined}
+        setLoadedBreweries={() => undefined}
+        setSortingOrder={() => undefined}
+        filterState={{
+          filters: unusedFilters,
+          isOpen: false,
+          setIsOpen: dontCall,
+        }}
+        isFilterChangePending={false}
+        resetKey={key}
+        statsParams={statsParams}
+      />
+    )
+  }
+  const { findByRole, queryByRole, rerender } = render(withResetKey(resetKey))
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  rerender(
+    withResetKey(JSON.stringify({ ...statsParams, sortingDirection: 'desc' })),
+  )
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+  loadCallback()
+  assertEqual(query.mock.calls.length, 2)
 })

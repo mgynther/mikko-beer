@@ -89,6 +89,7 @@ function Location(props: Props): React.JSX.Element {
           getLocationStatsIf={props.getLocationStatsIf}
           filterState={filterState}
           isFilterChangePending={parsedSearchParams.isFilterChangePending}
+          resetKey={parsedSearchParams.changeDetectionString}
           loadedLocations={loadedLocations}
           setLoadedLocations={setLoadedLocations}
           setSortingOrder={parsedSearchParams.changeSortingOrder}

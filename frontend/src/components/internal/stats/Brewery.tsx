@@ -89,6 +89,7 @@ function Brewery(props: Props): React.JSX.Element {
           getBreweryStatsIf={props.getBreweryStatsIf}
           filterState={filterState}
           isFilterChangePending={parsedSearchParams.isFilterChangePending}
+          resetKey={parsedSearchParams.changeDetectionString}
           loadedBreweries={loadedBreweries}
           setLoadedBreweries={setLoadedBreweries}
           setSortingOrder={parsedSearchParams.changeSortingOrder}

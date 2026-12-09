@@ -11,6 +11,9 @@ import AnnualContainerInfiniteScroll from '../../../../src/components/internal/s
 import { loadingIndicatorText } from '../../../../src/components/internal/common/LoadingIndicator'
 import { updatedItems } from './load-more'
 import type { AnnualContainerStatsQueryParams } from '../../../../src/components/types/stats/types'
+import { answersInTurn } from '../../answers-in-turn'
+import { retryText } from '../../../../src/components/internal/common/LoadingFailed'
+import { setupUser } from '../../../user-event'
 
 const stats2023: OneAnnualContainerStats = {
   containerId: 'c585a736-2880-47bf-a185-bf0f167cc804',
@@ -212,4 +215,63 @@ test('does not try to load more when loading', () => {
   )
   loadCallback()
   assertDeepEqual(query.mock.calls, [])
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const query = mockFunction<[params: AnnualContainerStatsQueryParams]>()
+  const answers = answersInTurn<
+    AnnualContainerStatsQueryParams,
+    AnnualContainerStats
+  >(query, [new Error('page failed'), { annualContainer: [stats2022] }])
+  const setLoadedAnnualContainers =
+    mockFunction<
+      [
+        update: (
+          current: OneAnnualContainerStats[] | undefined,
+        ) => OneAnnualContainerStats[] | undefined,
+      ]
+    >()
+  let loadCallback: () => void = () => undefined
+  const { findByRole, getByRole, queryByRole } = render(
+    <AnnualContainerInfiniteScroll
+      getAnnualContainerStatsIf={{
+        useStats: () => ({
+          query: answers,
+          stats: { annualContainer: [stats2023] },
+          isLoading: false,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): undefined => undefined
+        },
+      }}
+      loadedAnnualContainers={[stats2023]}
+      setLoadedAnnualContainers={setLoadedAnnualContainers}
+    />,
+  )
+  loadCallback()
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  loadCallback()
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [{ skip: 1, size: 30 }],
+  )
+  await user.click(getByRole('button', { name: retryText }))
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 1, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  await waitFor(() => {
+    assertDeepEqual(
+      updatedItems(setLoadedAnnualContainers.mock.calls, [stats2023]),
+      [[stats2023, stats2022]],
+    )
+  })
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
 })

@@ -17,6 +17,9 @@ import { loadingIndicatorText } from '../../../src/components/internal/common/Lo
 import { dontCall } from '../../dont-call'
 import { testLink } from '../link'
 import type { Pagination } from '../../../src/components/types/types'
+import { setupUser } from '../../user-event'
+import { answersInTurn } from '../answers-in-turn'
+import { retryText } from '../../../src/components/internal/common/LoadingFailed'
 
 const useDebounce: UseDebounce<string> = (str) => [str, false]
 
@@ -211,4 +214,58 @@ test('stops loading more', async () => {
     scrollCb()
   })
   assertCallCount(listMore, 2)
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const list = mockFunction<[params: Pagination]>()
+  const answers = answersInTurn<Pagination, BeerList>(list, [
+    { beers: [beer] },
+    new Error('page failed'),
+    { beers: [anotherBeer] },
+  ])
+  let scrollCb: () => void = () => undefined
+  const listBeersIf: ListBeersIf = {
+    useList: () => ({
+      list: answers,
+      beerList: { beers: [beer] },
+      isLoading: false,
+      isUninitialized: false,
+    }),
+    infiniteScroll: (cb) => {
+      scrollCb = cb
+      return () => undefined
+    },
+  }
+  const { findByRole, getByRole, queryByRole } = render(
+    <Beers
+      linkComponent={testLink}
+      listBeersIf={listBeersIf}
+      navigateIf={navigateIf}
+      searchBeerIf={searchBeerIf}
+      searchFieldIf={activeSearch}
+    />,
+  )
+  await act(async () => {
+    scrollCb()
+  })
+  await findByRole('link', { name: beer.name })
+  await act(async () => {
+    scrollCb()
+  })
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  await act(async () => {
+    scrollCb()
+  })
+  assertCallCount(list, 2)
+  await user.click(getByRole('button', { name: retryText }))
+  await findByRole('link', { name: anotherBeer.name })
+  assertDeepEqual(list.mock.calls, [
+    [{ skip: 0, size: 20 }],
+    [{ skip: 1, size: 20 }],
+    [{ skip: 1, size: 20 }],
+  ])
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
 })

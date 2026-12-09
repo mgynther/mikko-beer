@@ -7,6 +7,7 @@ import type {
 } from '../../types/stats/types'
 
 import { useLoadMore } from '../common/use-load-more'
+import LoadingFailed from '../common/LoadingFailed'
 
 import AnnualContainerStatsTable from './AnnualContainerStatsTable'
 
@@ -31,10 +32,11 @@ function AnnualContainerInfiniteScroll(props: Props): React.JSX.Element {
   const hasMore =
     lastPageArray.length > 0 || loadedAnnualContainers === undefined
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedAnnualContainers,
+    resetKey: undefined,
     loadPage: async (skip: number) =>
       (
         await query({
@@ -61,6 +63,7 @@ function AnnualContainerInfiniteScroll(props: Props): React.JSX.Element {
         annualContainers={loadedAnnualContainers ?? []}
         isLoading={isLoading}
       />
+      <LoadingFailed retry={retry} />
     </>
   )
 }

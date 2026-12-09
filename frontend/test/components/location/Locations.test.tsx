@@ -14,6 +14,9 @@ import { loadingIndicatorText } from '../../../src/components/internal/common/Lo
 import { dontCall } from '../../dont-call'
 import { testLink } from '../link'
 import type { Pagination } from '../../../src/components/types/types'
+import { setupUser } from '../../user-event'
+import { answersInTurn } from '../answers-in-turn'
+import { retryText } from '../../../src/components/internal/common/LoadingFailed'
 
 const useDebounce: UseDebounce<string> = (str) => [str, false]
 
@@ -193,4 +196,65 @@ test('stops loading more', async () => {
     scrollCb()
   })
   assertCallCount(listMore, 2)
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const list = mockFunction<[params: Pagination]>()
+  const answers = answersInTurn<Pagination, LocationList>(list, [
+    { locations: [location] },
+    new Error('page failed'),
+    { locations: [anotherLocation] },
+  ])
+  let scrollCb: () => void = () => undefined
+  const { findByRole, getByRole, queryByRole } = render(
+    <Locations
+      linkComponent={testLink}
+      listLocationsIf={{
+        useList: () => ({
+          list: answers,
+          locationList: { locations: [location] },
+          isLoading: false,
+          isUninitialized: false,
+        }),
+        infiniteScroll: (cb): (() => undefined) => {
+          scrollCb = cb
+          return () => undefined
+        },
+      }}
+      navigateIf={{
+        useNavigate: () => dontCall,
+      }}
+      searchLocationIf={{
+        useSearch: () => ({
+          search: dontCall,
+          isLoading: false,
+        }),
+        create: createLocationIf,
+        searchFieldIf: activeSearch,
+      }}
+    />,
+  )
+  await act(async () => {
+    scrollCb()
+  })
+  await findByRole('link', { name: location.name })
+  await act(async () => {
+    scrollCb()
+  })
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  await act(async () => {
+    scrollCb()
+  })
+  assertCallCount(list, 2)
+  await user.click(getByRole('button', { name: retryText }))
+  await findByRole('link', { name: anotherLocation.name })
+  assertDeepEqual(list.mock.calls, [
+    [{ skip: 0, size: 20 }],
+    [{ skip: 1, size: 20 }],
+    [{ skip: 1, size: 20 }],
+  ])
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
 })

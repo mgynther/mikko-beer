@@ -11,6 +11,7 @@ import type {
 import LoadingIndicator from '../internal/common/LoadingIndicator'
 
 import { useLoadMore } from '../internal/common/use-load-more'
+import LoadingFailed from '../internal/common/LoadingFailed'
 import LocationLink from '../internal/location/LocationLink'
 import SearchLocationWithNavi from '../internal/location/SearchLocationWithNavi'
 import type { LinkComponent } from '../common/link'
@@ -36,10 +37,11 @@ function Locations(props: Props): React.JSX.Element {
 
   const hasMore = locationArray.length > 0 || isUninitialized
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedLocations,
+    resetKey: undefined,
     loadPage: async (skip: number) =>
       (await list({ skip, size: pageSize })).locations,
     setItems: setLoadedLocations,
@@ -70,6 +72,7 @@ function Locations(props: Props): React.JSX.Element {
           </li>
         ))}
       </ul>
+      <LoadingFailed retry={retry} />
       <LoadingIndicator isLoading={isLoading} />
     </div>
   )

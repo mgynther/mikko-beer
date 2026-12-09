@@ -1,7 +1,7 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createErrorLogger } from '../error-logger'
 
-export interface LoadMoreProps<T> {
+interface LoadMoreProps<T> {
   // Whether the list has a page left to load. The lists answer this from
   // what their last request returned, which is theirs to know.
   hasMore: boolean
@@ -10,15 +10,42 @@ export interface LoadMoreProps<T> {
   // one of those reasons; that one is held by the lock below.
   isLoading: boolean
   items: T[] | undefined
+  // Changes whenever the caller starts the list afresh, such as on a new sort
+  // or filter; undefined for a list that never does. A reset that empties a
+  // list already empty changes no items, so this is what tells of it.
+  resetKey: string | undefined
   loadPage: (skip: number) => Promise<T[]>
   setItems: (update: (current: T[] | undefined) => T[] | undefined) => void
 }
 
+interface LoadMore {
+  // What the end of the content coming into view calls.
+  checkLoad: () => void
+  // Defined while the last page of this list failed, and nothing loads until
+  // it is called or the list is reset.
+  retry: (() => void) | undefined
+}
+
+// The list a page failed on: a failure is the list's, and a reset leaves it
+// behind.
+interface Failure<T> {
+  items: T[] | undefined
+  resetKey: string | undefined
+}
+
+function isFailureOf<T>(
+  failure: Failure<T> | undefined,
+  props: LoadMoreProps<T>,
+): boolean {
+  if (failure === undefined) return false
+  return failure.items === props.items && failure.resetKey === props.resetKey
+}
+
 // What every infinitely scrolling list has to get right about loading a
 // page, in one place rather than in each of them: which rows to ask for,
-// and which list the rows that come back belong to.
+// which list the rows that come back belong to, and when to stop asking.
 //
-// Two things went wrong while each list did this for itself.
+// Three things went wrong while each list did this for itself.
 //
 // The guard against asking twice was `isLoading` as the last render saw it,
 // captured in the effect that subscribed the callback. Observing an element
@@ -36,8 +63,20 @@ export interface LoadMoreProps<T> {
 // same row came to be in the table twice. The skip a page was asked for is
 // therefore checked against the list it is about to be added to, and a page
 // that no longer follows it is dropped.
-export function useLoadMore<T>(props: LoadMoreProps<T>): () => void {
+//
+// A failed page was asked for again as fast as it failed: the request
+// ending re-subscribes the callback, and the end of the content is still in
+// view. A failure therefore stops the loading until the user asks for it
+// again, and a retry does not ask `hasMore`, which describes the last page
+// that arrived rather than the one that did not. A reset starts a list that
+// has not failed, so it loads on its own again.
+export function useLoadMore<T>(props: LoadMoreProps<T>): LoadMore {
   const isLoadingRef = useRef(false)
+  // A ref for the same reason as the lock: the callback the sentinel holds
+  // must see a failure before React has rendered it. The state is what
+  // renders it.
+  const failureRef = useRef<Failure<T> | undefined>(undefined)
+  const [failure, setFailure] = useState<Failure<T> | undefined>(undefined)
   // The callback the sentinel holds outlives the render that made it, so it
   // reads what it needs from here rather than from a closure.
   //
@@ -48,13 +87,19 @@ export function useLoadMore<T>(props: LoadMoreProps<T>): () => void {
   const latest = useRef(props)
   useLayoutEffect(() => {
     latest.current = props
+    // Forgotten rather than only ignored, or a list reset back to the key
+    // and the items it failed with would fail again without asking.
+    if (
+      failureRef.current !== undefined &&
+      !isFailureOf(failureRef.current, props)
+    ) {
+      failureRef.current = undefined
+      setFailure(undefined)
+    }
   })
 
-  return useCallback(() => {
-    const { hasMore, isLoading, items, loadPage, setItems } = latest.current
-    if (isLoadingRef.current) return
-    if (isLoading) return
-    if (!hasMore) return
+  const startLoad = useCallback((): void => {
+    const { items, loadPage, resetKey, setItems } = latest.current
     isLoadingRef.current = true
     const skip = items?.length ?? 0
     const load = async (): Promise<void> => {
@@ -72,21 +117,40 @@ export function useLoadMore<T>(props: LoadMoreProps<T>): () => void {
           // in order to say so.
           return [...(current ?? []), ...page]
         })
+      } catch (error) {
+        // Belongs to the list the page was asked for, which may have been
+        // reset while the page was on its way.
+        const failed: Failure<T> = { items, resetKey }
+        failureRef.current = failed
+        setFailure(failed)
+        throw error
       } finally {
-        // A failed page releases the lock too, or one would wedge the list
-        // for as long as it is on the screen.
-        //
-        // What that leaves is a list that asks again for a page that keeps
-        // failing, as fast as it fails, while the end of the content is in
-        // view. The lists did this before they had a lock and they still
-        // do. Where a failure should stop the loading is a question for
-        // whoever gives them a way to tell the user about one.
         isLoadingRef.current = false
       }
     }
-    // Nothing above this has a way to report a failed page: the lists render
-    // what they have and say nothing about what did not arrive. The console
-    // is where it goes until one of them can say so.
+    // The user is told that loading failed; the console is where the reason
+    // goes.
     load().catch(createErrorLogger('loading a page failed', console.error))
   }, [])
+
+  const checkLoad = useCallback((): void => {
+    const { hasMore, isLoading } = latest.current
+    if (isFailureOf(failureRef.current, latest.current)) return
+    if (isLoadingRef.current) return
+    if (isLoading) return
+    if (!hasMore) return
+    startLoad()
+  }, [startLoad])
+
+  const retry = useCallback((): void => {
+    failureRef.current = undefined
+    setFailure(undefined)
+    if (isLoadingRef.current) return
+    // Clearing the failure is enough while the caller is not ready: the
+    // sentinel asks again once it is.
+    if (latest.current.isLoading) return
+    startLoad()
+  }, [startLoad])
+
+  return { checkLoad, retry: isFailureOf(failure, props) ? retry : undefined }
 }

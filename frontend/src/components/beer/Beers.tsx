@@ -11,6 +11,7 @@ import StyleLinks from '../internal/style/StyleLinks'
 import BeerLink from '../internal/beer/BeerLink'
 import SearchBeerWithNavi from '../internal/beer/SearchBeerWithNavi'
 import { useLoadMore } from '../internal/common/use-load-more'
+import LoadingFailed from '../internal/common/LoadingFailed'
 
 import './Beers.css'
 import type { LinkComponent } from '../common/link'
@@ -33,10 +34,11 @@ function Beers(props: Props): React.JSX.Element {
   const beerArray = beerList?.beers === undefined ? [] : [...beerList.beers]
   const hasMore = beerArray.length > 0 || isUninitialized
 
-  const checkLoad = useLoadMore({
+  const { checkLoad, retry } = useLoadMore({
     hasMore,
     isLoading,
     items: loadedBeers,
+    resetKey: undefined,
     loadPage: async (skip: number) =>
       (await list({ skip, size: pageSize })).beers,
     setItems: setLoadedBeers,
@@ -84,6 +86,7 @@ function Beers(props: Props): React.JSX.Element {
           </div>
         ))}
       </div>
+      <LoadingFailed retry={retry} />
     </div>
   )
 }
