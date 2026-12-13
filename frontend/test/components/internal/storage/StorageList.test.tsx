@@ -1,6 +1,8 @@
 import { test } from '../../../test'
+import { assertDeepEqual } from '../../../assert'
 import { render } from '../../../render'
 import StorageList from '../../../../src/components/internal/storage/StorageList'
+import type { DeleteStorageIf } from '../../../../src/components/types/storage/types'
 import { Role } from '../../../../src/components/types/user/types'
 import { dontCall } from '../../../dont-call'
 import { testLink } from '../../link'
@@ -48,16 +50,18 @@ const storageTwo = buildStorage({
 
 const adminLogin = buildLogin({ user: buildUser({ role: Role.admin }) })
 
+const dontDeleteStorageIf: DeleteStorageIf = {
+  useDelete: () => ({
+    delete: dontCall,
+  }),
+  getLogin: () => adminLogin,
+}
+
 test('renders storage list', async () => {
   const { getByRole, getByText } = render(
     <StorageList
       linkComponent={testLink}
-      deleteStorageIf={{
-        useDelete: () => ({
-          delete: dontCall,
-        }),
-        getLogin: () => adminLogin,
-      }}
+      deleteStorageIf={dontDeleteStorageIf}
       isLoading={false}
       isTitleVisible={true}
       storages={[storageOne, storageTwo]}
@@ -72,4 +76,33 @@ test('renders storage list', async () => {
   getByRole('link', { name: styleTwo.name })
   getByText(storageTwo.bestBefore.split('T')[0])
   getByRole('heading', { name: 'Storage (1/2)' })
+})
+
+test('tells there are no beers in storage', () => {
+  const { getByRole, getByText, queryByText } = render(
+    <StorageList
+      linkComponent={testLink}
+      deleteStorageIf={dontDeleteStorageIf}
+      isLoading={false}
+      isTitleVisible={true}
+      storages={[]}
+    />,
+  )
+  getByRole('heading', { name: 'Storage (0/0)' })
+  getByText('No beers in storage')
+  assertDeepEqual(queryByText('Best before'), null)
+})
+
+test('titles storage without a count while loading', () => {
+  const { getByRole, queryByText } = render(
+    <StorageList
+      linkComponent={testLink}
+      deleteStorageIf={dontDeleteStorageIf}
+      isLoading={true}
+      isTitleVisible={true}
+      storages={[]}
+    />,
+  )
+  getByRole('heading', { name: 'Storage' })
+  assertDeepEqual(queryByText('No beers in storage'), null)
 })

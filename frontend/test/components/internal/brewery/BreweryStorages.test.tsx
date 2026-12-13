@@ -1,5 +1,4 @@
 import { test } from '../../../test'
-import { assertEqual } from '../../../assert'
 import { render } from '../../../render'
 import BreweryStorages from '../../../../src/components/internal/brewery/BreweryStorages'
 import type {
@@ -46,7 +45,7 @@ function getListStoragesByBreweryIf(
             storages,
           }
         : undefined,
-      isLoading: storages !== undefined,
+      isLoading: storages === undefined,
     }),
     delete: {
       useDelete: () => ({
@@ -71,13 +70,24 @@ test('render storages', async () => {
   getByText(storage.bestBefore.split('T')[0])
 })
 
-test('render nothing on loading', async () => {
-  const { container } = render(
+test('render no beers in storage', async () => {
+  const { getByText } = render(
+    <BreweryStorages
+      linkComponent={testLink}
+      breweryId={breweryId}
+      listStoragesByBreweryIf={getListStoragesByBreweryIf([])}
+    />,
+  )
+  getByText('No beers in storage')
+})
+
+test('render loading', async () => {
+  const { getByRole } = render(
     <BreweryStorages
       linkComponent={testLink}
       breweryId={breweryId}
       listStoragesByBreweryIf={getListStoragesByBreweryIf(undefined)}
     />,
   )
-  assertEqual(container.children.length, 0)
+  getByRole('heading', { name: 'Storage' })
 })

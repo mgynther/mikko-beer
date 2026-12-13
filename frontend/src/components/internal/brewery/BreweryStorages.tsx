@@ -16,17 +16,13 @@ const BreweryStorages = (props: Props): React.JSX.Element => {
   )
   const storageList = storages?.storages ?? []
   return (
-    <>
-      {storageList.length > 0 && (
-        <StorageList
-          linkComponent={props.linkComponent}
-          deleteStorageIf={props.listStoragesByBreweryIf.delete}
-          isLoading={isLoading}
-          isTitleVisible={true}
-          storages={storageList}
-        />
-      )}
-    </>
+    <StorageList
+      linkComponent={props.linkComponent}
+      deleteStorageIf={props.listStoragesByBreweryIf.delete}
+      isLoading={isLoading}
+      isTitleVisible={true}
+      storages={storageList}
+    />
   )
 }
 

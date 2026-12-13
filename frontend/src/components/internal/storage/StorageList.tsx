@@ -19,19 +19,24 @@ interface Props {
 }
 
 function StorageList(props: Props): React.JSX.Element {
+  const title = props.isLoading
+    ? 'Storage'
+    : `Storage (${countText(props.storages)})`
+  const isEmpty = props.storages.length === 0
   return (
     <div>
-      {props.isTitleVisible && (
-        <h4>Storage {`(${countText(props.storages)})`}</h4>
-      )}
+      {props.isTitleVisible && <h4>{title}</h4>}
       <LoadingIndicator isLoading={props.isLoading} />
-      <div className='StorageHeading'>
-        <div className='BeerBreweries'>Breweries</div>
-        <div className='BeerName'>Beer name (reviewed *)</div>
-        <div className='BeerStyles'>Styles</div>
-        <div className='BestBefore'>Best before</div>
-        <div className='Actions'></div>
-      </div>
+      {isEmpty && !props.isLoading && <p>No beers in storage</p>}
+      {!isEmpty && (
+        <div className='StorageHeading'>
+          <div className='BeerBreweries'>Breweries</div>
+          <div className='BeerName'>Beer name (reviewed *)</div>
+          <div className='BeerStyles'>Styles</div>
+          <div className='BestBefore'>Best before</div>
+          <div className='Actions'></div>
+        </div>
+      )}
       {props.storages.map((storage: Storage) => (
         <StorageItem
           linkComponent={props.linkComponent}
