@@ -293,6 +293,7 @@ function RouterApp(props: Props): React.JSX.Element {
                       listStoragesByStyleIf={listStoragesByStyleIf}
                       getStyleIf={getStyleIf}
                       statsIf={statsIf}
+                      tabIf={tabIf}
                       updateStyleIf={updateStyleIf}
                       useUrlPathParams={props.useUrlPathParams}
                     />

@@ -1,5 +1,10 @@
 import { test } from '../../test'
-import { assertDeepEqual, assertDefined, assertThrows } from '../../assert'
+import {
+  assertCalledWith,
+  assertDeepEqual,
+  assertDefined,
+  assertThrows,
+} from '../../assert'
 import { mockFunction } from '../../mock'
 import { render, waitFor } from '../../render'
 import { setupUser } from '../../user-event'
@@ -41,7 +46,10 @@ import type {
 } from '../../../src/components/types/types'
 import { asText } from '../../../src/components/internal/container/ContainerInfo'
 import type { SearchFieldIf } from '../../../src/components/types/search/types'
-import type { UseUrlPathParams } from '../../../src/components/types/types'
+import type {
+  TabIf,
+  UseUrlPathParams,
+} from '../../../src/components/types/types'
 import type { ReactNode } from 'react'
 import { loadingIndicatorText } from '../../../src/components/internal/common/LoadingIndicator'
 import { dontCall } from '../../dont-call'
@@ -85,7 +93,10 @@ const joinedReview = buildJoinedReview({
 
 const review = buildReview()
 
-const storage = buildStorage({ bestBefore: '2025-01-30T12:00:00.000' })
+const storage = buildStorage({
+  bestBefore: '2025-01-30T12:00:00.000',
+  hasReview: false,
+})
 
 const login = buildLogin({ user: buildUser({ role: Role.admin }) })
 
@@ -220,7 +231,7 @@ function getListStoragesByStyleIf(
             storages,
           }
         : undefined,
-      isLoading: storages !== undefined,
+      isLoading: storages === undefined,
     }),
     delete: {
       useDelete: () => ({
@@ -281,6 +292,18 @@ const statsIf: StatsIf = {
   useUrlSearchParams,
 }
 
+function tabIf(tab: string | undefined, setTab: (tab: string) => void): TabIf {
+  return {
+    setTab,
+    useUrlSearchParams: () => ({
+      get: (key: string): string | undefined =>
+        key === 'tab' ? tab : undefined,
+    }),
+  }
+}
+
+const dontSelectTabIf: TabIf = tabIf(undefined, dontCall)
+
 const dontUpdate: UpdateStyleIf = {
   useUpdate: () => ({
     update: dontCall,
@@ -300,6 +323,7 @@ test('renders style', async () => {
       listStoragesByStyleIf={getListStoragesByStyleIf(undefined)}
       getStyleIf={getStyleIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -309,8 +333,8 @@ test('renders style', async () => {
   getByRole('link', { name: child.name })
 })
 
-test('renders storages', async () => {
-  const { getByRole, getByText } = render(
+test('renders stats by default', async () => {
+  const { getByRole, queryByRole } = render(
     <Style
       linkComponent={testLink}
       updateStyleIf={dontUpdate}
@@ -318,13 +342,69 @@ test('renders storages', async () => {
       listStoragesByStyleIf={getListStoragesByStyleIf([storage])}
       getStyleIf={getStyleIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
-  getByRole('heading', { name: style.name })
+  getByRole('heading', { name: 'Statistics' })
+  assertDeepEqual(queryByRole('heading', { name: 'Reviews' }), null)
+})
+
+test('renders reviews on the reviews tab', async () => {
+  const { getByRole, getByText, queryByRole } = render(
+    <Style
+      linkComponent={testLink}
+      updateStyleIf={dontUpdate}
+      listReviewsByStyleIf={getListReviewsIf([joinedReview])}
+      listStoragesByStyleIf={getListStoragesByStyleIf([storage])}
+      getStyleIf={getStyleIf}
+      statsIf={statsIf}
+      tabIf={tabIf('reviews', dontCall)}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  getByRole('heading', { name: 'Reviews' })
   getByText(joinedReview.additionalInfo)
   getByText(asText(joinedReview.container))
+  assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
+})
+
+test('renders storages on the storage tab', async () => {
+  const { getByRole, getByText, queryByRole } = render(
+    <Style
+      linkComponent={testLink}
+      updateStyleIf={dontUpdate}
+      listReviewsByStyleIf={getListReviewsIf([joinedReview])}
+      listStoragesByStyleIf={getListStoragesByStyleIf([storage])}
+      getStyleIf={getStyleIf}
+      statsIf={statsIf}
+      tabIf={tabIf('storage', dontCall)}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  getByRole('heading', { name: 'Storage (1/1)' })
+  getByRole('button', { name: 'Storage (1/1)' })
   getByText(storage.bestBefore.split('T')[0])
+  assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
+})
+
+test('selects a tab', async () => {
+  const user = setupUser()
+  const setTab = mockFunction<[tab: string]>()
+  const { getByRole } = render(
+    <Style
+      linkComponent={testLink}
+      updateStyleIf={dontUpdate}
+      listReviewsByStyleIf={getListReviewsIf([joinedReview])}
+      listStoragesByStyleIf={getListStoragesByStyleIf([storage])}
+      getStyleIf={getStyleIf}
+      statsIf={statsIf}
+      tabIf={tabIf(undefined, setTab)}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  await user.click(getByRole('button', { name: 'Reviews' }))
+  assertCalledWith(setTab, ['reviews'])
 })
 
 test('renders loading when loading', async () => {
@@ -341,6 +421,7 @@ test('renders loading when loading', async () => {
         }),
       }}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -361,6 +442,7 @@ test('renders not found when not found', async () => {
         }),
       }}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -377,6 +459,7 @@ test('throw without style id', async () => {
         listStoragesByStyleIf={getListStoragesByStyleIf([storage])}
         getStyleIf={getStyleIf}
         statsIf={statsIf}
+        tabIf={dontSelectTabIf}
         useUrlPathParams={() => ({})}
       />,
     ),
@@ -417,6 +500,7 @@ test('updates style', async () => {
         },
       }}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />
   )
@@ -469,6 +553,7 @@ test('cancels update', async () => {
       listStoragesByStyleIf={getListStoragesByStyleIf([])}
       getStyleIf={getStyleIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )

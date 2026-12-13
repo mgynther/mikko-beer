@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useState } from 'react'
 
-import type { UseUrlPathParams } from '../types/types'
+import type { TabIf, UseUrlPathParams } from '../types/types'
 
 import type {
   GetStyleIf,
@@ -30,6 +30,9 @@ import ReviewsBy from '../internal/review/ReviewsBy'
 
 import './Style.css'
 import type { LinkComponent } from '../common/link'
+import TabButtonRow from '../internal/common/TabButtonRow'
+import { selectedTab } from '../internal/common/selected-tab'
+import { styleTabs } from '../internal/style/style-tab'
 
 interface NoLinksProps {
   styles: StyleType[]
@@ -47,6 +50,7 @@ interface Props {
   getStyleIf: GetStyleIf
   useUrlPathParams: UseUrlPathParams
   statsIf: StatsIf
+  tabIf: TabIf
   updateStyleIf: UpdateStyleIf
 }
 
@@ -62,9 +66,14 @@ function Style(props: Props): React.JSX.Element {
   const { style, isLoading } = props.getStyleIf.useGet(styleId)
   const { storages, isLoading: isLoadingStorages } =
     props.listStoragesByStyleIf.useList(styleId)
+  const tabs = styleTabs(storages?.storages)
+  const tab = selectedTab(
+    props.tabIf.useUrlSearchParams().get('tab'),
+    tabs,
+    'stats',
+  )
   if (isLoading) return <LoadingIndicator isLoading={true} />
   if (style === undefined) return <NotFound />
-  const storageItems = storages?.storages
   return (
     <>
       {mode === EditableMode.View && (
@@ -131,27 +140,33 @@ function Style(props: Props): React.JSX.Element {
           />
         </div>
       )}
-      <Stats
-        linkComponent={props.linkComponent}
-        statsIf={props.statsIf}
-        breweryId={undefined}
-        locationId={undefined}
-        styleId={styleId}
-      />
-      {storageItems !== undefined && storageItems.length > 0 && (
+      <TabButtonRow tabs={tabs} selected={tab} select={props.tabIf.setTab} />
+      <hr />
+      {tab === 'stats' && (
+        <Stats
+          linkComponent={props.linkComponent}
+          statsIf={props.statsIf}
+          breweryId={undefined}
+          locationId={undefined}
+          styleId={styleId}
+        />
+      )}
+      {tab === 'reviews' && (
+        <ReviewsBy
+          linkComponent={props.linkComponent}
+          id={styleId}
+          listReviewsByIf={props.listReviewsByStyleIf}
+        />
+      )}
+      {tab === 'storage' && (
         <StorageList
           linkComponent={props.linkComponent}
           deleteStorageIf={props.listStoragesByStyleIf.delete}
           isLoading={isLoadingStorages}
           isTitleVisible={true}
-          storages={storageItems}
+          storages={storages?.storages}
         />
       )}
-      <ReviewsBy
-        linkComponent={props.linkComponent}
-        id={styleId}
-        listReviewsByIf={props.listReviewsByStyleIf}
-      />
     </>
   )
 }
