@@ -1,12 +1,13 @@
 import { test } from '../../test'
 import {
+  assertCalledWith,
   assertDeepEqual,
   assertDefined,
   assertEqual,
   assertThrowsWithMessage,
 } from '../../assert'
 import { mockFunction } from '../../mock'
-import { render } from '../../render'
+import { render, type RenderResult } from '../../render'
 import { setupUser } from '../../user-event'
 import { testTimes } from '../filter-time'
 import Brewery from '../../../src/components/brewery/Brewery'
@@ -43,12 +44,17 @@ import type {
   UpdateBreweryIf,
 } from '../../../src/components/types/brewery/types'
 import type { SearchFieldIf } from '../../../src/components/types/search/types'
-import type { UseUrlPathParams } from '../../../src/components/types/types'
+import type {
+  TabIf,
+  UseUrlPathParams,
+} from '../../../src/components/types/types'
+import type { Storage } from '../../../src/components/types/storage/types'
 import { loadingIndicatorText } from '../../../src/components/internal/common/LoadingIndicator'
 import type { SelectBeerIf } from '../../../src/components/types/beer/types'
 import { dontCall } from '../../dont-call'
 import { testLink } from '../link'
 import { buildLogin } from '../types/login/builders'
+import { buildStorage } from '../types/storage/builders'
 import { buildUser } from '../types/user/builders'
 
 const useDebounce: UseDebounce<string> = (str) => [str, false]
@@ -239,6 +245,11 @@ const listStoragesByBreweryIf: ListStoragesByIf = {
   },
 }
 
+const dontSelectTabIf: TabIf = {
+  setTab: dontCall,
+  useUrlSearchParams,
+}
+
 const getBreweryIf: GetBreweryIf = {
   useGet: () => ({
     brewery: {
@@ -269,6 +280,7 @@ test('updates brewery', async () => {
         getLogin: getLogin(),
       }}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -314,6 +326,7 @@ test('cancel update', async () => {
       getBreweryIf={getBreweryIf}
       updateBreweryIf={dontUpdateBreweryIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -342,6 +355,7 @@ test('render loading', async () => {
       }}
       updateBreweryIf={dontUpdateBreweryIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -362,6 +376,7 @@ test('render not found', async () => {
       }}
       updateBreweryIf={dontUpdateBreweryIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -379,6 +394,7 @@ test('throw on missing id', async () => {
           getBreweryIf={getBreweryIf}
           updateBreweryIf={dontUpdateBreweryIf}
           statsIf={statsIf}
+          tabIf={dontSelectTabIf}
           useUrlPathParams={() => ({})}
         />,
       ),
@@ -404,6 +420,7 @@ test('renders brewery country flag', () => {
       }}
       updateBreweryIf={dontUpdateBreweryIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -421,9 +438,112 @@ test('renders brewery without country flag', () => {
       getBreweryIf={getBreweryIf}
       updateBreweryIf={dontUpdateBreweryIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
   getByRole('heading', { name })
   assertDeepEqual(queryByText('\u{1F1EB}\u{1F1EE}'), null)
+})
+
+interface RenderTabsProps {
+  tab: string | undefined
+  setTab: (tab: string) => void
+  storages: Storage[] | undefined
+}
+
+function renderTabs(props: RenderTabsProps): RenderResult {
+  const tabIf: TabIf = {
+    setTab: props.setTab,
+    useUrlSearchParams: () => ({
+      get: (key: string): string | undefined =>
+        key === 'tab' ? props.tab : undefined,
+    }),
+  }
+  return render(
+    <Brewery
+      linkComponent={testLink}
+      listReviewsByBreweryIf={listReviewsByBreweryIf}
+      listStoragesByBreweryIf={{
+        delete: {
+          useDelete: () => ({
+            delete: dontCall,
+          }),
+          getLogin: getLogin(),
+        },
+        useList: () => ({
+          storages:
+            props.storages === undefined
+              ? undefined
+              : { storages: props.storages },
+          isLoading: props.storages === undefined,
+        }),
+      }}
+      getBreweryIf={getBreweryIf}
+      updateBreweryIf={dontUpdateBreweryIf}
+      statsIf={statsIf}
+      tabIf={tabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+}
+
+const storage = buildStorage({
+  beerName: 'Severin',
+  breweries: [{ id, name }],
+  hasReview: false,
+})
+
+test('renders stats by default', () => {
+  const { getByRole, queryByRole } = renderTabs({
+    tab: undefined,
+    setTab: dontCall,
+    storages: [storage],
+  })
+  getByRole('heading', { name })
+  getByRole('heading', { name: 'Statistics' })
+  assertDeepEqual(queryByRole('heading', { name: 'Reviews' }), null)
+})
+
+test('renders reviews on the reviews tab', () => {
+  const { getByRole, queryByRole } = renderTabs({
+    tab: 'reviews',
+    setTab: dontCall,
+    storages: [storage],
+  })
+  getByRole('heading', { name: 'Reviews' })
+  assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
+})
+
+test('renders storage beers on the storage tab', () => {
+  const { getByRole, queryByRole } = renderTabs({
+    tab: 'storage',
+    setTab: dontCall,
+    storages: [storage],
+  })
+  getByRole('heading', { name: 'Storage (1/1)' })
+  getByRole('link', { name: storage.beerName })
+  getByRole('button', { name: 'Storage (1/1)' })
+  assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
+})
+
+test('titles the storage tab without a count while loading', () => {
+  const { getByRole } = renderTabs({
+    tab: undefined,
+    setTab: dontCall,
+    storages: undefined,
+  })
+  getByRole('button', { name: 'Storage' })
+})
+
+test('selects a tab', async () => {
+  const user = setupUser()
+  const setTab = mockFunction<[tab: string]>()
+  const { getByRole } = renderTabs({
+    tab: undefined,
+    setTab,
+    storages: [storage],
+  })
+  await user.click(getByRole('button', { name: 'Reviews' }))
+  assertCalledWith(setTab, ['reviews'])
 })

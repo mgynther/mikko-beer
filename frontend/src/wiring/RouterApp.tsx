@@ -223,6 +223,7 @@ function RouterApp(props: Props): React.JSX.Element {
                       listReviewsByBreweryIf={listReviewsByBreweryIf}
                       listStoragesByBreweryIf={listStoragesByBreweryIf}
                       statsIf={statsIf}
+                      tabIf={tabIf}
                       updateBreweryIf={updateBreweryIf}
                       useUrlPathParams={props.useUrlPathParams}
                     />
