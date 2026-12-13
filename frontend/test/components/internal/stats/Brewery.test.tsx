@@ -1,5 +1,6 @@
+import type React from 'react'
 import { test } from '../../../test'
-import { assertDeepEqual } from '../../../assert'
+import { assertCalledWith, assertDeepEqual, assertEqual } from '../../../assert'
 import { mockFunction } from '../../../mock'
 import { act, render, waitFor } from '../../../render'
 import { fireEvent } from '../../../fire-event'
@@ -17,6 +18,10 @@ import type {
   YearMonth,
 } from '../../../../src/components/types/types'
 import { testLink } from '../../link'
+import { answersInTurn } from '../../answers-in-turn'
+import { openFilters } from '../../open-filters'
+import { dontCall } from '../../../dont-call'
+import { retryText } from '../../../../src/components/internal/common/LoadingFailed'
 import type { BreweryStatsQueryParams } from '../../../../src/components/types/stats/types'
 
 const getUseDebounce = function <T>(): UseDebounce<T> {
@@ -396,4 +401,359 @@ orderChangeTests.forEach((testCase) => {
     }
     assertDeepEqual(setState.mock.calls, [[searchRecord], [expected]])
   })
+})
+
+interface StatsProps {
+  getBreweryStatsIf: GetBreweryStatsIf
+  search: SearchParameters
+  breweryId: string | undefined
+}
+
+function statsElement(props: StatsProps): React.JSX.Element {
+  return (
+    <Brewery
+      linkComponent={testLink}
+      getBreweryStatsIf={props.getBreweryStatsIf}
+      breweryId={props.breweryId}
+      locationId={undefined}
+      search={props.search}
+      setState={noOpSetState}
+      styleId={undefined}
+    />
+  )
+}
+
+interface LoadingStats {
+  getBreweryStatsIf: GetBreweryStatsIf
+  load: () => void
+}
+
+// What the end of the content coming into view would do, and a query that
+// answers in turn. The last page RTK Query holds is what tells whether there
+// is more to load, so it is the test's to choose.
+function loadingStats(
+  query: (params: BreweryStatsQueryParams) => Promise<BreweryStats>,
+  lastPage: OneBreweryStats[],
+): LoadingStats {
+  let loadCallback: () => void = () => undefined
+  return {
+    getBreweryStatsIf: {
+      useStats: () => ({
+        query,
+        stats: { brewery: lastPage },
+        isLoading: false,
+      }),
+      infiniteScroll: (cb) => {
+        loadCallback = cb
+        return (): undefined => undefined
+      },
+      minTime,
+      maxTime,
+      getUseDebounce,
+    },
+    load: (): void => {
+      loadCallback()
+    },
+  }
+}
+
+test('queries brewery stats of the brewery, location and style', async () => {
+  const query = mockFunction<[params: BreweryStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<BreweryStatsQueryParams, BreweryStats>(query, [
+      { brewery: [koskipanimo] },
+    ]),
+    [],
+  )
+  const breweryId = 'ad11fad9-951a-473f-9c2e-88084589c4f7'
+  const locationId = '15881313-7b69-415b-ad1c-3e4ce3a00fae'
+  const styleId = 'dcbc0cd8-337a-4c0c-8ae6-baf97f711680'
+  const { findByText } = render(
+    <Brewery
+      linkComponent={testLink}
+      getBreweryStatsIf={stats.getBreweryStatsIf}
+      breweryId={breweryId}
+      locationId={locationId}
+      search={emptySearchParameters}
+      setState={noOpSetState}
+      styleId={styleId}
+    />,
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(koskipanimo.breweryName)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => [
+      params.breweryId,
+      params.locationId,
+      params.styleId,
+    ]),
+    [[breweryId, locationId, styleId]],
+  )
+})
+
+test('queries the next page after the loaded ones', async () => {
+  const query = mockFunction<[params: BreweryStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<BreweryStatsQueryParams, BreweryStats>(query, [
+      { brewery: [koskipanimo] },
+      { brewery: [lehe] },
+    ]),
+    [koskipanimo],
+  )
+  const { findByText } = render(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(koskipanimo.breweryName)
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(lehe.breweryName)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+})
+
+test('renders loading', () => {
+  const { getAllByRole } = render(
+    statsElement({
+      getBreweryStatsIf: {
+        ...usedStats,
+        useStats: () => ({
+          query: dontCall,
+          stats: undefined,
+          isLoading: true,
+        }),
+        infiniteScroll: () => (): undefined => undefined,
+      },
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  assertEqual(getAllByRole('cell').length, 6 * 3)
+})
+
+test('does not try to load more when there is no more', async () => {
+  const query = mockFunction<[params: BreweryStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<BreweryStatsQueryParams, BreweryStats>(query, [
+      { brewery: [koskipanimo] },
+    ]),
+    [],
+  )
+  const { findByText } = render(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(koskipanimo.breweryName)
+  await act(async () => {
+    stats.load()
+  })
+  assertEqual(query.mock.calls.length, 1)
+})
+
+test('does not try to load more when loading', () => {
+  let loadCallback: () => void = () => undefined
+  render(
+    statsElement({
+      getBreweryStatsIf: {
+        ...usedStats,
+        useStats: () => ({
+          query: dontCall,
+          stats: undefined,
+          isLoading: true,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): undefined => undefined
+        },
+      },
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  loadCallback()
+})
+
+test('opens filters', async () => {
+  const user = setupUser()
+  const setState = mockFunction<[state: Record<string, string>]>()
+  const { getByRole } = render(
+    <Brewery
+      linkComponent={testLink}
+      getBreweryStatsIf={usedStats}
+      breweryId={undefined}
+      locationId={undefined}
+      search={toSearchParams(defaultSearchParams)}
+      setState={setState}
+      styleId={undefined}
+    />,
+  )
+  await openFilters(getByRole, user)
+  assertCalledWith(setState, [defaultFiltersOpenParams])
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const query = mockFunction<[params: BreweryStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<BreweryStatsQueryParams, BreweryStats>(query, [
+      { brewery: [koskipanimo] },
+      new Error('page failed'),
+      { brewery: [lehe] },
+    ]),
+    [koskipanimo],
+  )
+  const { findByRole, findByText, getByRole, queryByRole } = render(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(koskipanimo.breweryName)
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  await act(async () => {
+    stats.load()
+  })
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  await user.click(getByRole('button', { name: retryText }))
+  await findByText(lehe.breweryName)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 30 },
+      { skip: 1, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+})
+
+test('renders no loading rows after the first page failed', async () => {
+  const stats = loadingStats(async (): Promise<never> => {
+    throw new Error('page failed')
+  }, [])
+  const { findByRole, queryAllByRole } = render(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  assertDeepEqual(queryAllByRole('cell'), [])
+})
+
+test('loads again after another sort clears a failed page', async () => {
+  const query = mockFunction<
+    [params: BreweryStatsQueryParams],
+    Promise<BreweryStats>
+  >(async () => {
+    throw new Error('page failed')
+  })
+  const stats = loadingStats(query, [])
+  const { findByRole, queryByRole, rerender } = render(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: toSearchParams(defaultSearchParams),
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  rerender(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: toSearchParams({ ...defaultSearchParams, s_direction: 'desc' }),
+      breweryId: undefined,
+    }),
+  )
+  await waitFor(() => {
+    assertDeepEqual(queryByRole('button', { name: retryText }), null)
+  })
+  await act(async () => {
+    stats.load()
+  })
+  assertEqual(query.mock.calls.length, 2)
+})
+
+test('starts over for another brewery', async () => {
+  // The page of one brewery shows the stats of another after a search from
+  // the navigation menu, and the component stays mounted for it.
+  const query = mockFunction<[params: BreweryStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<BreweryStatsQueryParams, BreweryStats>(query, [
+      { brewery: [koskipanimo] },
+      { brewery: [lehe] },
+    ]),
+    [],
+  )
+  const { findByText, queryByText, rerender } = render(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: emptySearchParameters,
+      breweryId: koskipanimo.breweryId,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(koskipanimo.breweryName)
+  rerender(
+    statsElement({
+      getBreweryStatsIf: stats.getBreweryStatsIf,
+      search: emptySearchParameters,
+      breweryId: lehe.breweryId,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(lehe.breweryName)
+  assertDeepEqual(queryByText(koskipanimo.breweryName), null)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => [params.breweryId, params.pagination]),
+    [
+      [koskipanimo.breweryId, { skip: 0, size: 30 }],
+      [lehe.breweryId, { skip: 0, size: 30 }],
+    ],
+  )
 })

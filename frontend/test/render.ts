@@ -34,6 +34,7 @@ export interface RenderResult {
   queryByText: (text: Matcher) => HTMLElement | null
   queryAllByRole: (role: string, options?: RoleOptions) => HTMLElement[]
   findByRole: (role: string, options?: RoleOptions) => Promise<HTMLElement>
+  findByText: (text: Matcher) => Promise<HTMLElement>
 }
 
 export function render(ui: ReactNode): RenderResult {
@@ -54,6 +55,7 @@ export function render(ui: ReactNode): RenderResult {
     queryByText: (text) => result.queryByText(text),
     queryAllByRole: (role, options) => result.queryAllByRole(role, options),
     findByRole: (role, options) => result.findByRole(role, options),
+    findByText: (text) => result.findByText(text),
   }
 }
 
