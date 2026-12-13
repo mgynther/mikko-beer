@@ -1,11 +1,12 @@
 import { test } from '../../test'
 import {
+  assertCalledWith,
   assertDeepEqual,
   assertEqual,
   assertThrowsWithMessage,
 } from '../../assert'
 import { mockFunction } from '../../mock'
-import { render } from '../../render'
+import { render, type RenderResult } from '../../render'
 import { setupUser } from '../../user-event'
 import { testTimes } from '../filter-time'
 import Location from '../../../src/components/location/Location'
@@ -40,7 +41,10 @@ import type {
   ReviewIf,
   SetSearch,
 } from '../../../src/components/types/review/types'
-import type { UseUrlPathParams } from '../../../src/components/types/types'
+import type {
+  TabIf,
+  UseUrlPathParams,
+} from '../../../src/components/types/types'
 import type { SearchFieldIf } from '../../../src/components/types/search/types'
 import { loadingIndicatorText } from '../../../src/components/internal/common/LoadingIndicator'
 import type { SelectBeerIf } from '../../../src/components/types/beer/types'
@@ -229,6 +233,11 @@ const listReviewsByLocationIf: ListReviewsByIf = {
   reviewIf,
 }
 
+const dontSelectTabIf: TabIf = {
+  setTab: dontCall,
+  useUrlSearchParams,
+}
+
 const getLocationIf: GetLocationIf = {
   useGet: () => ({
     location: {
@@ -257,6 +266,7 @@ test('updates location', async () => {
         getLogin: getLogin(),
       }}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -300,6 +310,7 @@ test('cancel editing', async () => {
       getLocationIf={getLocationIf}
       updateLocationIf={dontUpdateLocationIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -325,6 +336,7 @@ test('throw on missing id', async () => {
           getLocationIf={getLocationIf}
           updateLocationIf={dontUpdateLocationIf}
           statsIf={statsIf}
+          tabIf={dontSelectTabIf}
         />,
       ),
     'Location component without locationId. Should not happen.',
@@ -345,6 +357,7 @@ test('render loading', async () => {
       }}
       updateLocationIf={dontUpdateLocationIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
     />,
   )
   getByText(loadingIndicatorText)
@@ -363,8 +376,72 @@ test('render not found', async () => {
       }}
       updateLocationIf={dontUpdateLocationIf}
       statsIf={statsIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
   getByText('Not found')
+})
+
+interface RenderTabsProps {
+  tab: string | undefined
+  setTab: (tab: string) => void
+}
+
+function renderTabs(props: RenderTabsProps): RenderResult {
+  const tabIf: TabIf = {
+    setTab: props.setTab,
+    useUrlSearchParams: () => ({
+      get: (key: string): string | undefined =>
+        key === 'tab' ? props.tab : undefined,
+    }),
+  }
+  return render(
+    <Location
+      linkComponent={testLink}
+      listReviewsByLocationIf={listReviewsByLocationIf}
+      getLocationIf={getLocationIf}
+      updateLocationIf={dontUpdateLocationIf}
+      statsIf={statsIf}
+      tabIf={tabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+}
+
+test('renders stats by default', () => {
+  const { getByRole, queryByRole } = renderTabs({
+    tab: undefined,
+    setTab: dontCall,
+  })
+  getByRole('heading', { name })
+  getByRole('heading', { name: 'Statistics' })
+  assertDeepEqual(queryByRole('heading', { name: 'Reviews' }), null)
+})
+
+test('renders reviews on the reviews tab', () => {
+  const { getByRole, queryByRole } = renderTabs({
+    tab: 'reviews',
+    setTab: dontCall,
+  })
+  getByRole('heading', { name: 'Reviews' })
+  assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
+})
+
+test('offers no storage tab', () => {
+  const { getByRole, queryByRole } = renderTabs({
+    tab: undefined,
+    setTab: dontCall,
+  })
+  getByRole('button', { name: 'Stats' })
+  getByRole('button', { name: 'Reviews' })
+  assertDeepEqual(queryByRole('button', { name: /^Storage/ }), null)
+})
+
+test('selects a tab', async () => {
+  const user = setupUser()
+  const setTab = mockFunction<[tab: string]>()
+  const { getByRole } = renderTabs({ tab: undefined, setTab })
+  await user.click(getByRole('button', { name: 'Reviews' }))
+  assertCalledWith(setTab, ['reviews'])
 })

@@ -258,6 +258,7 @@ function RouterApp(props: Props): React.JSX.Element {
                       getLocationIf={getLocationIf}
                       listReviewsByLocationIf={listReviewsByLocationIf}
                       statsIf={statsIf}
+                      tabIf={tabIf}
                       updateLocationIf={updateLocationIf}
                       useUrlPathParams={props.useUrlPathParams}
                     />

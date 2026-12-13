@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useState } from 'react'
 
-import type { UseUrlPathParams } from '../types/types'
+import type { TabIf, UseUrlPathParams } from '../types/types'
 
 import type {
   Location as LocationType,
@@ -22,12 +22,16 @@ import Stats from '../stats/Stats'
 import type { ListReviewsByIf } from '../types/review/types'
 import ReviewsBy from '../internal/review/ReviewsBy'
 import type { LinkComponent } from '../common/link'
+import TabButtonRow from '../internal/common/TabButtonRow'
+import { selectedTab } from '../internal/common/selected-tab'
+import { locationTabs } from '../internal/location/location-tab'
 
 interface Props {
   linkComponent: LinkComponent
   listReviewsByLocationIf: ListReviewsByIf
   getLocationIf: GetLocationIf
   statsIf: StatsIf
+  tabIf: TabIf
   updateLocationIf: UpdateLocationIf
   useUrlPathParams: UseUrlPathParams
 }
@@ -42,6 +46,11 @@ function Location(props: Props): React.JSX.Element {
     throw new Error('Location component without locationId. Should not happen.')
   }
   const { location, isLoading } = props.getLocationIf.useGet(locationId)
+  const tab = selectedTab(
+    props.tabIf.useUrlSearchParams().get('tab'),
+    locationTabs,
+    'stats',
+  )
   if (isLoading) return <LoadingIndicator isLoading={true} />
   if (location === undefined) return <NotFound />
   return (
@@ -76,18 +85,28 @@ function Location(props: Props): React.JSX.Element {
           }}
         />
       )}
-      <Stats
-        linkComponent={props.linkComponent}
-        statsIf={props.statsIf}
-        breweryId={undefined}
-        locationId={locationId}
-        styleId={undefined}
+      <TabButtonRow
+        tabs={locationTabs}
+        selected={tab}
+        select={props.tabIf.setTab}
       />
-      <ReviewsBy
-        linkComponent={props.linkComponent}
-        id={locationId}
-        listReviewsByIf={props.listReviewsByLocationIf}
-      />
+      <hr />
+      {tab === 'stats' && (
+        <Stats
+          linkComponent={props.linkComponent}
+          statsIf={props.statsIf}
+          breweryId={undefined}
+          locationId={locationId}
+          styleId={undefined}
+        />
+      )}
+      {tab === 'reviews' && (
+        <ReviewsBy
+          linkComponent={props.linkComponent}
+          id={locationId}
+          listReviewsByIf={props.listReviewsByLocationIf}
+        />
+      )}
     </div>
   )
 }
