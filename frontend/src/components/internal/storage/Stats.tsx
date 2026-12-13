@@ -4,6 +4,8 @@ import TabButton from '../common/TabButton'
 import AnnualStats from './AnnualStats'
 import MonthlyStats from './MonthlyStats'
 
+import './Stats.css'
+
 type Mode = 'annual' | 'monthly'
 
 interface Props {
@@ -55,7 +57,7 @@ function Stats(props: Props): React.JSX.Element | null {
   return (
     <div>
       <h4>Statistics</h4>
-      <div className='StatsModeContainer'>
+      <div className='StorageStatsModes'>
         {buttons.map((model) => (
           <TabButton
             key={model.title}
