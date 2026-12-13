@@ -1,7 +1,11 @@
 import { test } from '../../test'
-import { assertDeepEqual, assertThrowsWithMessage } from '../../assert'
+import {
+  assertCalledWith,
+  assertDeepEqual,
+  assertThrowsWithMessage,
+} from '../../assert'
 import { mockFunction } from '../../mock'
-import { render } from '../../render'
+import { render, type RenderResult } from '../../render'
 import { setupUser } from '../../user-event'
 import Beer from '../../../src/components/beer/Beer'
 import { Role } from '../../../src/components/types/user/types'
@@ -14,7 +18,10 @@ import type {
   SetSearch,
   UpdateReviewIf,
 } from '../../../src/components/types/review/types'
-import type { ListStoragesByIf } from '../../../src/components/types/storage/types'
+import type {
+  ListStoragesByIf,
+  Storage,
+} from '../../../src/components/types/storage/types'
 import type {
   UseDebounce,
   UseUrlSearchParams,
@@ -28,12 +35,16 @@ import type {
   GetBeerIf,
   UpdateBeerLoginIf,
 } from '../../../src/components/types/beer/types'
-import type { UseUrlPathParams } from '../../../src/components/types/types'
+import type {
+  TabIf,
+  UseUrlPathParams,
+} from '../../../src/components/types/types'
 import { loadingIndicatorText } from '../../../src/components/internal/common/LoadingIndicator'
 import { testTimes } from '../filter-time'
 import { dontCall } from '../../dont-call'
 import { buildContainer } from '../types/container/builders'
 import { buildLogin } from '../types/login/builders'
+import { buildStorage } from '../types/storage/builders'
 import { buildJoinedReview, buildReview } from '../types/review/builders'
 import { buildUser } from '../types/user/builders'
 import { testLink } from '../link'
@@ -224,6 +235,11 @@ const listStoragesByBeerIf: ListStoragesByIf = {
   },
 }
 
+const dontSelectTabIf: TabIf = {
+  setTab: dontCall,
+  useUrlSearchParams,
+}
+
 const editBeerIf: EditBeerIf = {
   selectBreweryIf: {
     create: {
@@ -279,6 +295,7 @@ test('renders beer', async () => {
       listReviewsByBeerIf={getListReviewsIf([joinedReview])}
       listStoragesByBeerIf={listStoragesByBeerIf}
       getBeerIf={getBeerIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -300,6 +317,7 @@ test('throw on missing id', async () => {
           listReviewsByBeerIf={getListReviewsIf([joinedReview])}
           listStoragesByBeerIf={listStoragesByBeerIf}
           getBeerIf={getBeerIf}
+          tabIf={dontSelectTabIf}
           useUrlPathParams={() => ({})}
         />,
       ),
@@ -326,6 +344,7 @@ test('updates beer', async () => {
       listReviewsByBeerIf={getListReviewsIf([])}
       listStoragesByBeerIf={listStoragesByBeerIf}
       getBeerIf={getBeerIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -359,6 +378,7 @@ test('cancel update', async () => {
       listReviewsByBeerIf={getListReviewsIf([])}
       listStoragesByBeerIf={listStoragesByBeerIf}
       getBeerIf={getBeerIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -383,6 +403,7 @@ test('render loading', async () => {
           isLoading: true,
         }),
       }}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -402,6 +423,7 @@ test('render not found', async () => {
           isLoading: false,
         }),
       }}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -433,6 +455,7 @@ test('load reviews', async () => {
       }}
       listStoragesByBeerIf={listStoragesByBeerIf}
       getBeerIf={getBeerIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -477,6 +500,7 @@ test('sort reviews', async () => {
       }}
       listStoragesByBeerIf={listStoragesByBeerIf}
       getBeerIf={getBeerIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
@@ -525,8 +549,96 @@ test('show loading indicator', async () => {
       }}
       listStoragesByBeerIf={listStoragesByBeerIf}
       getBeerIf={getBeerIf}
+      tabIf={dontSelectTabIf}
       useUrlPathParams={useUrlPathParams}
     />,
   )
   getByText(loadingIndicatorText)
+})
+
+interface RenderTabsProps {
+  tab: string | undefined
+  setTab: (tab: string) => void
+  storages: Storage[] | undefined
+}
+
+function renderTabs(props: RenderTabsProps): RenderResult {
+  const tabIf: TabIf = {
+    setTab: props.setTab,
+    useUrlSearchParams: () => ({
+      get: (key: string): string | undefined =>
+        key === 'tab' ? props.tab : undefined,
+    }),
+  }
+  return render(
+    <Beer
+      linkComponent={testLink}
+      updateBeerLoginIf={dontUpdateBeerIf}
+      listReviewsByBeerIf={getListReviewsIf([joinedReview])}
+      listStoragesByBeerIf={{
+        ...listStoragesByBeerIf,
+        useList: () => ({
+          storages:
+            props.storages === undefined
+              ? undefined
+              : { storages: props.storages },
+          isLoading: props.storages === undefined,
+        }),
+      }}
+      getBeerIf={getBeerIf}
+      tabIf={tabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+}
+
+const storage = buildStorage({
+  beerName: beer.name,
+  breweries: [brewery],
+  hasReview: true,
+  styles: [style],
+})
+
+test('renders reviews by default', () => {
+  const { getByRole, getByText, queryByRole } = renderTabs({
+    tab: undefined,
+    setTab: dontCall,
+    storages: [storage],
+  })
+  getByRole('heading', { name: 'Reviews' })
+  getByText(joinedReview.additionalInfo)
+  assertDeepEqual(queryByRole('heading', { name: 'Storage (0/1)' }), null)
+})
+
+test('renders storage beers on the storage tab', () => {
+  const { getByRole, getByText, queryByRole } = renderTabs({
+    tab: 'storage',
+    setTab: dontCall,
+    storages: [storage],
+  })
+  getByRole('heading', { name: 'Storage (0/1)' })
+  getByRole('button', { name: 'Storage (0/1)' })
+  getByText(storage.bestBefore.split('T')[0])
+  assertDeepEqual(queryByRole('heading', { name: 'Reviews' }), null)
+})
+
+test('titles the storage tab without a count while loading', () => {
+  const { getByRole } = renderTabs({
+    tab: undefined,
+    setTab: dontCall,
+    storages: undefined,
+  })
+  getByRole('button', { name: 'Storage' })
+})
+
+test('selects a tab', async () => {
+  const user = setupUser()
+  const setTab = mockFunction<[tab: string]>()
+  const { getByRole } = renderTabs({
+    tab: undefined,
+    setTab,
+    storages: [storage],
+  })
+  await user.click(getByRole('button', { name: 'Storage (0/1)' }))
+  assertCalledWith(setTab, ['storage'])
 })

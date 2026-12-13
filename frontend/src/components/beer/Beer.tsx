@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useState } from 'react'
 
-import type { UseUrlPathParams } from '../types/types'
+import type { TabIf, UseUrlPathParams } from '../types/types'
 
 import type {
   GetBeerIf,
@@ -26,6 +26,9 @@ import './Beer.css'
 import BeerStorages from '../internal/beer/BeerStorages'
 import ReviewsBy from '../internal/review/ReviewsBy'
 import type { LinkComponent } from '../common/link'
+import TabButtonRow from '../internal/common/TabButtonRow'
+import { selectedTab } from '../internal/common/selected-tab'
+import { beerTabs } from '../internal/beer/beer-tab'
 
 interface Props {
   linkComponent: LinkComponent
@@ -34,6 +37,7 @@ interface Props {
   useUrlPathParams: UseUrlPathParams
   updateBeerLoginIf: UpdateBeerLoginIf
   getBeerIf: GetBeerIf
+  tabIf: TabIf
 }
 
 function Beer(props: Props): React.JSX.Element {
@@ -46,6 +50,13 @@ function Beer(props: Props): React.JSX.Element {
     throw new Error('Beer component without beerId. Should not happen.')
   }
   const { beer, isLoading } = props.getBeerIf.useGetBeer(beerId)
+  const { storages } = props.listStoragesByBeerIf.useList(beerId)
+  const tabs = beerTabs(storages?.storages)
+  const tab = selectedTab(
+    props.tabIf.useUrlSearchParams().get('tab'),
+    tabs,
+    'reviews',
+  )
   if (isLoading) return <LoadingIndicator isLoading={true} />
   if (beer === undefined) return <NotFound />
   return (
@@ -103,16 +114,22 @@ function Beer(props: Props): React.JSX.Element {
           }}
         />
       )}
-      <BeerStorages
-        linkComponent={props.linkComponent}
-        beerId={beerId}
-        listStoragesByBeerIf={props.listStoragesByBeerIf}
-      />
-      <ReviewsBy
-        linkComponent={props.linkComponent}
-        id={beerId}
-        listReviewsByIf={props.listReviewsByBeerIf}
-      />
+      <TabButtonRow tabs={tabs} selected={tab} select={props.tabIf.setTab} />
+      <hr />
+      {tab === 'reviews' && (
+        <ReviewsBy
+          linkComponent={props.linkComponent}
+          id={beerId}
+          listReviewsByIf={props.listReviewsByBeerIf}
+        />
+      )}
+      {tab === 'storage' && (
+        <BeerStorages
+          linkComponent={props.linkComponent}
+          beerId={beerId}
+          listStoragesByBeerIf={props.listStoragesByBeerIf}
+        />
+      )}
     </div>
   )
 }
