@@ -7,7 +7,7 @@ import { confirmDialog } from '../confirm'
 import StorageItem from './StorageItem'
 
 import './StorageList.css'
-import { countText } from './count-text'
+import { storageTitle } from './storage-title'
 import type { LinkComponent } from '../../common/link'
 
 interface Props {
@@ -20,11 +20,9 @@ interface Props {
 
 function StorageList(props: Props): React.JSX.Element {
   const storages = props.storages
-  const title =
-    storages === undefined ? 'Storage' : `Storage (${countText(storages)})`
   return (
     <div>
-      {props.isTitleVisible && <h4>{title}</h4>}
+      {props.isTitleVisible && <h4>{storageTitle(storages)}</h4>}
       <LoadingIndicator isLoading={props.isLoading} />
       {storages?.length === 0 && <p>No beers in storage</p>}
       {storages !== undefined && storages.length > 0 && (

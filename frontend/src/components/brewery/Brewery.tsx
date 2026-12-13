@@ -26,8 +26,8 @@ import BreweryStorages from '../internal/brewery/BreweryStorages'
 import ReviewsBy from '../internal/review/ReviewsBy'
 import NotFound from '../internal/common/NotFound'
 import TabButtonRow from '../internal/common/TabButtonRow'
-import { breweryTabs, toBreweryTab } from '../internal/brewery/brewery-tab'
-import { countText } from '../internal/storage/count-text'
+import { breweryTabs } from '../internal/brewery/brewery-tab'
+import { selectedTab } from '../internal/common/selected-tab'
 import type { LinkComponent } from '../common/link'
 
 interface Props {
@@ -52,9 +52,12 @@ function Brewery(props: Props): React.JSX.Element {
   }
   const { brewery, isLoading } = props.getBreweryIf.useGet(breweryId)
   const { storages } = props.listStoragesByBreweryIf.useList(breweryId)
-  const tab = toBreweryTab(props.tabIf.useUrlSearchParams().get('tab'))
-  const storageCount =
-    storages === undefined ? undefined : countText(storages.storages)
+  const tabs = breweryTabs(storages?.storages)
+  const tab = selectedTab(
+    props.tabIf.useUrlSearchParams().get('tab'),
+    tabs,
+    'stats',
+  )
   if (isLoading) return <LoadingIndicator isLoading={true} />
   if (brewery === undefined) return <NotFound />
   return (
@@ -93,11 +96,7 @@ function Brewery(props: Props): React.JSX.Element {
           }}
         />
       )}
-      <TabButtonRow
-        tabs={breweryTabs(storageCount)}
-        selected={tab}
-        select={props.tabIf.setTab}
-      />
+      <TabButtonRow tabs={tabs} selected={tab} select={props.tabIf.setTab} />
       <hr />
       {tab === 'stats' && (
         <Stats

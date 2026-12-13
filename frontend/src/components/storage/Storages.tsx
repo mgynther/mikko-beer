@@ -16,7 +16,8 @@ import CreateStorage from '../internal/storage/CreateStorage'
 import Stats from '../internal/storage/Stats'
 import StorageBeers from '../internal/storage/StorageBeers'
 import TabButtonRow from '../internal/common/TabButtonRow'
-import { storageTabs, toStorageTab } from '../internal/storage/storage-tab'
+import { selectedTab } from '../internal/common/selected-tab'
+import { storageTabs } from '../internal/storage/storage-tab'
 import type { LinkComponent } from '../common/link'
 
 interface Props {
@@ -35,7 +36,7 @@ function Storages(props: Props): React.JSX.Element {
   const isAdmin = login.user?.role === Role.admin
   const tabs = storageTabs(isAdmin)
   const search = props.tabIf.useUrlSearchParams()
-  const tab = toStorageTab(search.get('tab'), tabs)
+  const tab = selectedTab(search.get('tab'), tabs, 'beers')
 
   return (
     <div>

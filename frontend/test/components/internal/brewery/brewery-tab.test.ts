@@ -1,43 +1,22 @@
 import { test } from '../../../test'
-import { assertDeepEqual, assertEqual } from '../../../assert'
+import { assertDeepEqual } from '../../../assert'
 
-import {
-  breweryTabs,
-  toBreweryTab,
-} from '../../../../src/components/internal/brewery/brewery-tab'
+import { breweryTabs } from '../../../../src/components/internal/brewery/brewery-tab'
+import { buildStorage } from '../../types/storage/builders'
 
 test('offers stats, reviews and storage with its count', () => {
-  assertDeepEqual(breweryTabs('1/2'), [
+  const storages = [buildStorage({ hasReview: false })]
+  assertDeepEqual(breweryTabs(storages), [
     { value: 'stats', title: 'Stats' },
     { value: 'reviews', title: 'Reviews' },
-    { value: 'storage', title: 'Storage (1/2)' },
+    { value: 'storage', title: 'Storage (1/1)' },
   ])
 })
 
-test('titles storage without a count when there is none', () => {
+test('titles storage without a count until loaded', () => {
   assertDeepEqual(breweryTabs(undefined), [
     { value: 'stats', title: 'Stats' },
     { value: 'reviews', title: 'Reviews' },
     { value: 'storage', title: 'Storage' },
   ])
-})
-
-test('chooses reviews', () => {
-  assertEqual(toBreweryTab('reviews'), 'reviews')
-})
-
-test('chooses storage', () => {
-  assertEqual(toBreweryTab('storage'), 'storage')
-})
-
-test('chooses stats', () => {
-  assertEqual(toBreweryTab('stats'), 'stats')
-})
-
-test('chooses stats for an unknown tab', () => {
-  assertEqual(toBreweryTab('unknown'), 'stats')
-})
-
-test('chooses stats for no tab', () => {
-  assertEqual(toBreweryTab(undefined), 'stats')
 })

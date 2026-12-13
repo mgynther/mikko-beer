@@ -1,4 +1,7 @@
-export type BreweryTab = 'stats' | 'reviews' | 'storage'
+import type { Storage } from '../../types/storage/types'
+import { storageTitle } from '../storage/storage-title'
+
+type BreweryTab = 'stats' | 'reviews' | 'storage'
 
 interface BreweryTabEntry {
   value: BreweryTab
@@ -6,23 +9,11 @@ interface BreweryTabEntry {
 }
 
 export function breweryTabs(
-  storageCount: string | undefined,
+  storages: Storage[] | undefined,
 ): BreweryTabEntry[] {
-  const storageTitle =
-    storageCount === undefined ? 'Storage' : `Storage (${storageCount})`
   return [
     { value: 'stats', title: 'Stats' },
     { value: 'reviews', title: 'Reviews' },
-    { value: 'storage', title: storageTitle },
+    { value: 'storage', title: storageTitle(storages) },
   ]
-}
-
-export function toBreweryTab(value: string | undefined): BreweryTab {
-  switch (value) {
-    case 'reviews':
-      return 'reviews'
-    case 'storage':
-      return 'storage'
-  }
-  return 'stats'
 }
