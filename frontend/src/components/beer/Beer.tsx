@@ -78,22 +78,24 @@ function Beer(props: Props): React.JSX.Element {
               />
             </div>
           </div>
-          <div className='BeerInfo'>
-            <h5>Breweries</h5>
-            <div>
-              <BreweryLinks
-                linkComponent={props.linkComponent}
-                breweries={beer.breweries}
-              />
+          <div className='BeerInfoGroup'>
+            <div className='BeerInfo'>
+              <h5>Breweries</h5>
+              <div>
+                <BreweryLinks
+                  linkComponent={props.linkComponent}
+                  breweries={beer.breweries}
+                />
+              </div>
             </div>
-          </div>
-          <div className='BeerInfo'>
-            <h5>Styles</h5>
-            <div>
-              <StyleLinks
-                linkComponent={props.linkComponent}
-                styles={beer.styles}
-              />
+            <div className='BeerInfo'>
+              <h5>Styles</h5>
+              <div>
+                <StyleLinks
+                  linkComponent={props.linkComponent}
+                  styles={beer.styles}
+                />
+              </div>
             </div>
           </div>
         </>

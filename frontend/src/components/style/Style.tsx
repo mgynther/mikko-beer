@@ -96,24 +96,26 @@ function Style(props: Props): React.JSX.Element {
               />
             </div>
           </div>
-          <div className='StyleInfo'>
-            <h5>Parents</h5>
-            <div>
-              <StyleLinks
-                linkComponent={props.linkComponent}
-                styles={style.parents}
-              />
-              <NoLinks styles={style.parents} />
+          <div className='StyleInfoGroup'>
+            <div className='StyleInfo'>
+              <h5>Parents</h5>
+              <div>
+                <StyleLinks
+                  linkComponent={props.linkComponent}
+                  styles={style.parents}
+                />
+                <NoLinks styles={style.parents} />
+              </div>
             </div>
-          </div>
-          <div className='StyleInfo'>
-            <h5>Children</h5>
-            <div>
-              <StyleLinks
-                linkComponent={props.linkComponent}
-                styles={style.children}
-              />
-              <NoLinks styles={style.children} />
+            <div className='StyleInfo'>
+              <h5>Children</h5>
+              <div>
+                <StyleLinks
+                  linkComponent={props.linkComponent}
+                  styles={style.children}
+                />
+                <NoLinks styles={style.children} />
+              </div>
             </div>
           </div>
         </>
