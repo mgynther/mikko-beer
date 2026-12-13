@@ -1,5 +1,5 @@
 import { test } from '../../../test'
-import { assertCalledWith, assertIncludes } from '../../../assert'
+import { assertCalledWith } from '../../../assert'
 import { mockFunction } from '../../../mock'
 import { render } from '../../../render'
 import { setupUser } from '../../../user-event'
@@ -25,8 +25,8 @@ test('renders the selected tab as selected', () => {
   const { getByRole } = render(
     <TabButtonRow tabs={tabs} selected='monthly' select={dontCall} />,
   )
-  // TabButton marks the selected button with a class alone.
-  assertIncludes(getByRole('button', { name: 'Monthly' }).className, 'Selected')
+  getByRole('button', { name: 'Annual', pressed: false })
+  getByRole('button', { name: 'Monthly', pressed: true })
 })
 
 test('selects the tab clicked', async () => {

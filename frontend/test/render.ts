@@ -15,6 +15,7 @@ type Matcher = string | number | RegExp
 
 interface RoleOptions {
   name: string | RegExp
+  pressed?: boolean
 }
 
 export interface RenderResult {

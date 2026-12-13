@@ -19,7 +19,12 @@ function TabButton(props: TabButtonProps): React.JSX.Element {
   const className =
     `TabButton ${selectedClass} ${compactClass} ${upperCaseClass}`.trim()
   return (
-    <Button className={className} onClick={props.onClick} text={props.title} />
+    <Button
+      className={className}
+      onClick={props.onClick}
+      pressed={props.isSelected}
+      text={props.title}
+    />
   )
 }
 

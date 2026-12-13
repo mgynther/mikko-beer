@@ -36,3 +36,25 @@ test('does not enable button when onClick is missing', async () => {
   const button = getByRole('button', { name: 'Click me' })
   assertEqual(button.hasAttribute('disabled'), true)
 })
+
+test('renders a pressed toggle', () => {
+  const { getByRole } = render(
+    <Button onClick={mockFunction<[]>()} pressed={true} text='Click me' />,
+  )
+  getByRole('button', { name: 'Click me', pressed: true })
+})
+
+test('renders a toggle that is not pressed', () => {
+  const { getByRole } = render(
+    <Button onClick={mockFunction<[]>()} pressed={false} text='Click me' />,
+  )
+  getByRole('button', { name: 'Click me', pressed: false })
+})
+
+test('renders no toggle without a pressed state', () => {
+  const { getByRole, queryByRole } = render(
+    <Button onClick={mockFunction<[]>()} text='Click me' />,
+  )
+  getByRole('button', { name: 'Click me' })
+  assertEqual(queryByRole('button', { name: 'Click me', pressed: false }), null)
+})

@@ -34,3 +34,29 @@ test('renders compact selected non-uppercase', () => {
   )
   getByText(title)
 })
+
+test('renders a selected button as pressed', () => {
+  const { getByRole } = render(
+    <TabButton
+      isCompact={false}
+      isSelected={true}
+      isUpperCase={true}
+      onClick={mockFunction<[]>()}
+      title='Annual'
+    />,
+  )
+  getByRole('button', { name: 'Annual', pressed: true })
+})
+
+test('renders a button not selected as not pressed', () => {
+  const { getByRole } = render(
+    <TabButton
+      isCompact={false}
+      isSelected={false}
+      isUpperCase={true}
+      onClick={mockFunction<[]>()}
+      title='Annual'
+    />,
+  )
+  getByRole('button', { name: 'Annual', pressed: false })
+})

@@ -4,6 +4,8 @@ interface Props {
   // although it is very easy to mistakenly leave a property out that was
   // supposed to be set.
   disabled?: boolean
+  // Optional because only a toggle button has a pressed state.
+  pressed?: boolean
   text: string
   // Explicit undefined onClick is intended for temporarily excluding handler,
   // for example when one cannot be constructed due to missing data. Disables
@@ -19,6 +21,7 @@ function Button(props: Props): React.JSX.Element {
       className={props.className}
       disabled={props.disabled === true || props.onClick === undefined}
       onClick={props.onClick}
+      aria-pressed={props.pressed}
       type='button'
     >
       {props.text}
