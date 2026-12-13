@@ -70,7 +70,6 @@ import type {
   ListStoragesByIf,
   ListStoragesIf,
   StorageStatsIf,
-  StorageTabIf,
 } from '../components/types/storage/types'
 import type { StatsHookIf, StatsIf } from '../components/types/stats/types'
 import type { SearchFieldIf } from '../components/types/search/types'
@@ -288,7 +287,11 @@ import login from '../storehooks/login/login'
 import logout from '../storehooks/login/logout'
 import { createSetSearch } from '../routing/set-search'
 import { getDate, getNextMonthDate } from './date-getter.ts'
-import type { InfiniteScroll, YearMonth } from '../components/types/types.ts'
+import type {
+  InfiniteScroll,
+  TabIf,
+  YearMonth,
+} from '../components/types/types.ts'
 
 function StoreApp(props: {
   intersectionObserver: ObserverConstructor
@@ -474,7 +477,7 @@ function StoreApp(props: {
     setSearch: setSearch.stats,
     useUrlSearchParams,
   }
-  const storageTabIf: StorageTabIf = {
+  const tabIf: TabIf = {
     setTab: setSearch.tab,
     useUrlSearchParams,
   }
@@ -662,6 +665,7 @@ function StoreApp(props: {
     getLogin,
 
     navMenuIf: { useNavMenu },
+    tabIf,
     themeIf: { useTheme },
 
     getBeerIf,
@@ -707,7 +711,6 @@ function StoreApp(props: {
     listStoragesByBreweryIf,
     listStoragesByStyleIf,
     storageStatsIf,
-    storageTabIf,
 
     getStyleIf,
     listStylesIf,

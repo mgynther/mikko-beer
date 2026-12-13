@@ -58,4 +58,9 @@ export interface SearchParameters {
 
 export type UseUrlSearchParams = () => SearchParameters
 
+export interface TabIf {
+  setTab: (tab: string) => void
+  useUrlSearchParams: UseUrlSearchParams
+}
+
 export type UseUrlPathParams = () => Record<string, string | undefined>

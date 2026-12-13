@@ -8,8 +8,8 @@ import type {
   CreateStorageIf,
   ListStoragesIf,
   StorageStatsIf,
-  StorageTabIf,
 } from '../types/storage/types'
+import type { TabIf } from '../types/types'
 import { Role } from '../types/user/types'
 
 import CreateStorage from '../internal/storage/CreateStorage'
@@ -27,7 +27,7 @@ interface Props {
   createStorageIf: CreateStorageIf
   reviewContainerIf: ReviewContainerIf
   statsIf: StorageStatsIf
-  tabIf: StorageTabIf
+  tabIf: TabIf
 }
 
 function Storages(props: Props): React.JSX.Element {

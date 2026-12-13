@@ -39,16 +39,16 @@ import type {
   ListStoragesByIf,
   ListStoragesIf,
   StorageStatsIf,
-  StorageTabIf,
 } from './storage/types'
 import type { GetStyleIf, ListStylesIf, UpdateStyleIf } from './style/types'
 import type { UserIf } from './user/types'
-import type { NavMenuIf, ThemeIf } from './types'
+import type { NavMenuIf, TabIf, ThemeIf } from './types'
 
 export interface StoreIf {
   getLogin: GetLogin
 
   navMenuIf: NavMenuIf
+  tabIf: TabIf
   themeIf: ThemeIf
 
   getBeerIf: GetBeerIf
@@ -94,7 +94,6 @@ export interface StoreIf {
   listStoragesByBreweryIf: ListStoragesByIf
   listStoragesByStyleIf: ListStoragesByIf
   storageStatsIf: StorageStatsIf
-  storageTabIf: StorageTabIf
 
   getStyleIf: GetStyleIf
   listStylesIf: ListStylesIf

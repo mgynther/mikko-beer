@@ -49,6 +49,8 @@ function RouterApp(props: Props): React.JSX.Element {
   const {
     getLogin,
 
+    tabIf,
+
     getBeerIf,
     listBeersIf,
     searchBeerIf,
@@ -92,7 +94,6 @@ function RouterApp(props: Props): React.JSX.Element {
     listStoragesByBreweryIf,
     listStoragesByStyleIf,
     storageStatsIf,
-    storageTabIf,
 
     getStyleIf,
     listStylesIf,
@@ -328,7 +329,7 @@ function RouterApp(props: Props): React.JSX.Element {
                       reviewContainerIf={reviewContainerIf}
                       selectBeerIf={selectBeerIf}
                       statsIf={storageStatsIf}
-                      tabIf={storageTabIf}
+                      tabIf={tabIf}
                       createStorageIf={createStorageIf}
                     />
                   }

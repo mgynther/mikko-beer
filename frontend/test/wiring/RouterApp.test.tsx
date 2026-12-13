@@ -457,7 +457,7 @@ const storeIf: StoreIf = {
     setSearch: dontCall,
     useUrlSearchParams,
   },
-  storageTabIf: {
+  tabIf: {
     setTab: dontCall,
     useUrlSearchParams,
   },
