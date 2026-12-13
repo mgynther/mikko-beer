@@ -2,6 +2,7 @@ import { test } from '../../../test'
 import { assertDeepEqual } from '../../../assert'
 import { render } from '../../../render'
 import StorageList from '../../../../src/components/internal/storage/StorageList'
+import { loadingIndicatorText } from '../../../../src/components/internal/common/LoadingIndicator'
 import type { DeleteStorageIf } from '../../../../src/components/types/storage/types'
 import { Role } from '../../../../src/components/types/user/types'
 import { dontCall } from '../../../dont-call'
@@ -106,4 +107,20 @@ test('titles storage without a count until loaded', () => {
   getByRole('heading', { name: 'Storage' })
   assertDeepEqual(queryByText('No beers in storage'), null)
   assertDeepEqual(queryByText('Best before'), null)
+})
+
+test('does not claim to load storages that failed to load', () => {
+  // A failed request leaves the storages undefined without loading them.
+  const { getByRole, queryByText } = render(
+    <StorageList
+      linkComponent={testLink}
+      deleteStorageIf={dontDeleteStorageIf}
+      isLoading={false}
+      isTitleVisible={true}
+      storages={undefined}
+    />,
+  )
+  getByRole('heading', { name: 'Storage' })
+  assertDeepEqual(queryByText(loadingIndicatorText), null)
+  assertDeepEqual(queryByText('No beers in storage'), null)
 })
