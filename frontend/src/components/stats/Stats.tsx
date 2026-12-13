@@ -1,7 +1,7 @@
 import type React from 'react'
 
 import Annual from '../internal/stats/Annual'
-import AnnualContainerInfiniteScroll from '../internal/stats/AnnualContainer'
+import AnnualContainer from '../internal/stats/AnnualContainer'
 import Brewery from '../internal/stats/Brewery'
 import BreweryCountry from '../internal/stats/BreweryCountry'
 import Location from '../internal/stats/Location'
@@ -138,7 +138,7 @@ function Stats(props: Props): React.JSX.Element | null {
         />
       )}
       {mode === Mode.AnnualContainer && (
-        <AnnualContainerInfiniteScroll
+        <AnnualContainer
           getAnnualContainerStatsIf={props.statsIf.annualContainer}
           breweryId={props.breweryId}
           locationId={props.locationId}
