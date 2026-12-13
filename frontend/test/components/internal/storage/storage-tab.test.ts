@@ -7,10 +7,10 @@ import {
 } from '../../../../src/components/internal/storage/storage-tab'
 
 test('offers an admin every tab', () => {
-  assertDeepEqual(storageTabs(true), ['beers', 'stats', 'add'])
+  assertDeepEqual(storageTabs(true), ['beers', 'stats', 'create'])
 })
 
-test('offers a viewer every tab but add', () => {
+test('offers a viewer every tab but create', () => {
   assertDeepEqual(storageTabs(false), ['beers', 'stats'])
 })
 
@@ -19,7 +19,7 @@ test('chooses the tab offered', () => {
 })
 
 test('chooses beers for a tab not offered', () => {
-  assertEqual(toStorageTab('add', ['beers', 'stats']), 'beers')
+  assertEqual(toStorageTab('create', ['beers', 'stats']), 'beers')
 })
 
 test('chooses beers for no tab', () => {

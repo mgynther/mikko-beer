@@ -166,7 +166,7 @@ test('creates storage', async () => {
   const dateInput = getByLabelText('Best before')
   fireEvent.change(dateInput, { target: { value: date } })
 
-  const createButton = getByRole('button', { name: 'Create' })
+  const createButton = getByRole('button', { name: 'Create storage beer' })
   await user.click(createButton)
 
   assertDeepEqual(create.mock.calls, [

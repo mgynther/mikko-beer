@@ -14,7 +14,7 @@ interface Props {
 const titles: Record<StorageTab, string> = {
   beers: 'Storage beers',
   stats: 'Stats',
-  add: 'Add',
+  create: 'Create',
 }
 
 function StorageTabMenu(props: Props): React.JSX.Element {

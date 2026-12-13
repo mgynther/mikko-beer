@@ -134,7 +134,7 @@ function CreateStorage(props: Props): React.JSX.Element {
         <div>
           <input
             type='submit'
-            value='Create'
+            value='Create storage beer'
             disabled={isLoading || !isValid}
           />
         </div>

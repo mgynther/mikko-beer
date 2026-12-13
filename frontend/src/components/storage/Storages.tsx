@@ -60,7 +60,7 @@ function Storages(props: Props): React.JSX.Element {
         />
       )}
       {tab === 'stats' && <Stats statsIf={props.statsIf} />}
-      {tab === 'add' && (
+      {tab === 'create' && (
         <CreateStorage
           selectBeerIf={props.selectBeerIf}
           createStorageIf={props.createStorageIf}

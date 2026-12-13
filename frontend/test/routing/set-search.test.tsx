@@ -162,10 +162,10 @@ test('keep the tab in the url when setting stats search', async () => {
     Promise<void>
   >(async () => undefined)
   const { getByRole } = render(
-    <Helper navigate={navigate} pathname='/' urlTab='add' />,
+    <Helper navigate={navigate} pathname='/' urlTab='create' />,
   )
   await user.click(getByRole('button', { name: 'Test stats' }))
-  assertCalledWith(navigate, [`?tab=add&${statsSearch}`, { replace: true }])
+  assertCalledWith(navigate, [`?tab=create&${statsSearch}`, { replace: true }])
 })
 
 test('replace the tab in the url with the tab set', async () => {
@@ -175,7 +175,7 @@ test('replace the tab in the url with the tab set', async () => {
     Promise<void>
   >(async () => undefined)
   const { getByRole } = render(
-    <Helper navigate={navigate} pathname='/' urlTab='add' />,
+    <Helper navigate={navigate} pathname='/' urlTab='create' />,
   )
   await user.click(getByRole('button', { name: 'Test tab' }))
   assertCalledWith(navigate, ['?tab=stats', { replace: true }])
@@ -188,9 +188,9 @@ test('do not navigate for the tab in the url alone', async () => {
     Promise<void>
   >(async () => undefined)
   const { getByRole, rerender } = render(
-    <Helper navigate={navigate} pathname='/' urlTab='add' />,
+    <Helper navigate={navigate} pathname='/' urlTab='create' />,
   )
-  rerender(<Helper navigate={navigate} pathname='/storage' urlTab='add' />)
+  rerender(<Helper navigate={navigate} pathname='/storage' urlTab='create' />)
   await user.click(getByRole('button', { name: 'Test stats' }))
   // The one navigation is the stats search.
   assertCallCount(navigate, 1)

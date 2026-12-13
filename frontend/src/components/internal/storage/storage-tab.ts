@@ -1,7 +1,7 @@
-export type StorageTab = 'beers' | 'stats' | 'add'
+export type StorageTab = 'beers' | 'stats' | 'create'
 
 export function storageTabs(isAdmin: boolean): StorageTab[] {
-  return isAdmin ? ['beers', 'stats', 'add'] : ['beers', 'stats']
+  return isAdmin ? ['beers', 'stats', 'create'] : ['beers', 'stats']
 }
 
 export function toStorageTab(

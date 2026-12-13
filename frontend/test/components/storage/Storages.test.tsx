@@ -232,27 +232,27 @@ test('renders storage stats on the stats tab', () => {
   assertDeepEqual(queryByRole('heading', { name: 'Storage beers (0/1)' }), null)
 })
 
-test('renders creating a storage beer on the add tab for an admin', () => {
+test('renders creating a storage beer on the create tab for an admin', () => {
   const { getByRole, queryByRole } = renderStorages({
     role: Role.admin,
-    tab: 'add',
+    tab: 'create',
     setTab: dontCall,
   })
   getByRole('heading', { name: 'Create storage beer' })
   assertDeepEqual(queryByRole('heading', { name: 'Storage beers (0/1)' }), null)
 })
 
-test('renders storage beers on the add tab for a viewer', () => {
+test('renders storage beers on the create tab for a viewer', () => {
   const { getByRole, queryByRole } = renderStorages({
     role: Role.viewer,
-    tab: 'add',
+    tab: 'create',
     setTab: dontCall,
   })
   getByRole('heading', { name: 'Storage beers (0/1)' })
   assertDeepEqual(queryByRole('heading', { name: 'Create storage beer' }), null)
 })
 
-test('shows the add tab to an admin', () => {
+test('shows the create tab to an admin', () => {
   const { getByRole } = renderStorages({
     role: Role.admin,
     tab: undefined,
@@ -260,10 +260,10 @@ test('shows the add tab to an admin', () => {
   })
   getByRole('button', { name: 'Storage beers' })
   getByRole('button', { name: 'Stats' })
-  getByRole('button', { name: 'Add' })
+  getByRole('button', { name: 'Create' })
 })
 
-test('hides the add tab from a viewer', () => {
+test('hides the create tab from a viewer', () => {
   const { getByRole, queryByRole } = renderStorages({
     role: Role.viewer,
     tab: undefined,
@@ -271,7 +271,7 @@ test('hides the add tab from a viewer', () => {
   })
   getByRole('button', { name: 'Storage beers' })
   getByRole('button', { name: 'Stats' })
-  assertDeepEqual(queryByRole('button', { name: 'Add' }), null)
+  assertDeepEqual(queryByRole('button', { name: 'Create' }), null)
 })
 
 test('selects a tab', async () => {
@@ -282,8 +282,8 @@ test('selects a tab', async () => {
     tab: undefined,
     setTab,
   })
-  await user.click(getByRole('button', { name: 'Add' }))
-  assertCalledWith(setTab, ['add'])
+  await user.click(getByRole('button', { name: 'Create' }))
+  assertCalledWith(setTab, ['create'])
 })
 
 test('does not select the selected tab again', async () => {

@@ -12,7 +12,7 @@ import {
 test('Add storage', async ({ page }) => {
   await login(page)
   await page.getByRole('link', { name: /storage/i }).click()
-  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
 
   const beerName = `e2e test beer ${uuidv4()}`
   await page.getByRole('textbox', { name: /name/i }).fill(beerName)
@@ -25,6 +25,8 @@ test('Add storage', async ({ page }) => {
   await page.getByRole('button', { name: /create beer/i }).click()
   await page.locator('select').selectOption({ label: reviewContainer })
   await page.getByRole('textbox', { name: /best before/i }).fill('2026-05-05')
-  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Create storage beer', exact: true })
+    .click()
   await expect(page.getByRole('textbox', { name: /name/i })).toBeEmpty()
 })
