@@ -3,6 +3,8 @@ import type React from 'react'
 import TabButton from '../common/TabButton'
 import type { StorageTab } from './storage-tab'
 
+import './StorageTabMenu.css'
+
 interface Props {
   tabs: StorageTab[]
   selected: StorageTab
@@ -17,7 +19,7 @@ const titles: Record<StorageTab, string> = {
 
 function StorageTabMenu(props: Props): React.JSX.Element {
   return (
-    <div className='StatsModeContainer'>
+    <div className='StorageTabMenu'>
       {props.tabs.map((tab) => (
         <TabButton
           key={tab}

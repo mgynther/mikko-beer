@@ -1,0 +1,8 @@
+.StorageTabMenu {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.StorageTabMenu button {
+  margin-bottom: 5px;
+}
