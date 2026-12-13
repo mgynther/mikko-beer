@@ -14,10 +14,10 @@ const BeerStorages = (props: Props): React.JSX.Element => {
   const { storages, isLoading } = props.listStoragesByBeerIf.useList(
     props.beerId,
   )
-  const storageList = storages?.storages ?? []
+  const storageList = storages?.storages
   return (
     <>
-      {storageList.length > 0 && (
+      {storageList !== undefined && storageList.length > 0 && (
         <StorageList
           linkComponent={props.linkComponent}
           deleteStorageIf={props.listStoragesByBeerIf.delete}

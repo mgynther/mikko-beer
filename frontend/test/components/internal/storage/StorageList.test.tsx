@@ -93,16 +93,17 @@ test('tells there are no beers in storage', () => {
   assertDeepEqual(queryByText('Best before'), null)
 })
 
-test('titles storage without a count while loading', () => {
+test('titles storage without a count until loaded', () => {
   const { getByRole, queryByText } = render(
     <StorageList
       linkComponent={testLink}
       deleteStorageIf={dontDeleteStorageIf}
       isLoading={true}
       isTitleVisible={true}
-      storages={[]}
+      storages={undefined}
     />,
   )
   getByRole('heading', { name: 'Storage' })
   assertDeepEqual(queryByText('No beers in storage'), null)
+  assertDeepEqual(queryByText('Best before'), null)
 })

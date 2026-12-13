@@ -64,7 +64,7 @@ function Style(props: Props): React.JSX.Element {
     props.listStoragesByStyleIf.useList(styleId)
   if (isLoading) return <LoadingIndicator isLoading={true} />
   if (style === undefined) return <NotFound />
-  const storageItems = storages?.storages ?? []
+  const storageItems = storages?.storages
   return (
     <>
       {mode === EditableMode.View && (
@@ -138,7 +138,7 @@ function Style(props: Props): React.JSX.Element {
         locationId={undefined}
         styleId={styleId}
       />
-      {storageItems.length > 0 && (
+      {storageItems !== undefined && storageItems.length > 0 && (
         <StorageList
           linkComponent={props.linkComponent}
           deleteStorageIf={props.listStoragesByStyleIf.delete}

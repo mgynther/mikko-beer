@@ -14,11 +14,10 @@ interface Props {
 function StorageBeers(props: Props): React.JSX.Element {
   const { storages, isLoading } = props.listStoragesIf.useList()
 
-  const storageItems = storages === undefined ? [] : [...storages.storages]
   const title =
     storages === undefined
       ? 'Storage beers'
-      : `Storage beers (${countText(storageItems)})`
+      : `Storage beers (${countText(storages.storages)})`
 
   return (
     <div>
@@ -28,7 +27,7 @@ function StorageBeers(props: Props): React.JSX.Element {
         deleteStorageIf={props.listStoragesIf.delete}
         isLoading={isLoading}
         isTitleVisible={false}
-        storages={storageItems}
+        storages={storages?.storages}
       />
     </div>
   )
