@@ -13,7 +13,7 @@ import TabButton from '../internal/common/TabButton'
 import type { StatsIf } from '../types/stats/types'
 import Container from '../internal/stats/Container'
 
-import './StatsModeContainer.css'
+import './Stats.css'
 import type { LinkComponent } from '../common/link'
 
 enum Mode {
