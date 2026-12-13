@@ -70,7 +70,7 @@ function AnnualContainer(props: Props): React.JSX.Element {
     <>
       <AnnualContainerStatsTable
         annualContainers={loadedAnnualContainers ?? []}
-        isLoading={isLoading}
+        isLoading={loadedAnnualContainers === undefined && retry === undefined}
       />
       <LoadingFailed retry={retry} />
     </>

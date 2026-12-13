@@ -1,6 +1,6 @@
 import type React from 'react'
 import { test } from '../../../test'
-import { assertDeepEqual } from '../../../assert'
+import { assertDeepEqual, assertEqual } from '../../../assert'
 import { mockFunction } from '../../../mock'
 import { act, render, waitFor } from '../../../render'
 import AnnualContainer from '../../../../src/components/internal/stats/AnnualContainer'
@@ -13,7 +13,6 @@ import type { AnnualContainerStatsQueryParams } from '../../../../src/components
 import { answersInTurn } from '../../answers-in-turn'
 import { dontCall } from '../../../dont-call'
 import { setupUser } from '../../../user-event'
-import { loadingIndicatorText } from '../../../../src/components/internal/common/LoadingIndicator'
 import { retryText } from '../../../../src/components/internal/common/LoadingFailed'
 
 const stats2023: OneAnnualContainerStats = {
@@ -226,7 +225,7 @@ function loadingStats(
 }
 
 test('renders loading', () => {
-  const { getByText } = render(
+  const { getAllByRole } = render(
     statsElement({
       getAnnualContainerStatsIf: {
         useStats: () => ({
@@ -239,7 +238,7 @@ test('renders loading', () => {
       breweryId: undefined,
     }),
   )
-  getByText(loadingIndicatorText)
+  assertEqual(getAllByRole('cell').length, 7 * 3)
 })
 
 test('does not try to load more when there is no more', async () => {
@@ -339,6 +338,23 @@ test('stops loading after a failed page until retried', async () => {
     ],
   )
   assertDeepEqual(queryByRole('button', { name: retryText }), null)
+})
+
+test('renders no loading rows after the first page failed', async () => {
+  const stats = loadingStats(async (): Promise<never> => {
+    throw new Error('page failed')
+  }, [])
+  const { findByRole, queryAllByRole } = render(
+    statsElement({
+      getAnnualContainerStatsIf: stats.getAnnualContainerStatsIf,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  assertDeepEqual(queryAllByRole('cell'), [])
 })
 
 test('starts over for another brewery', async () => {

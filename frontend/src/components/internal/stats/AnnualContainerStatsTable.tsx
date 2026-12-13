@@ -2,10 +2,12 @@ import type React from 'react'
 
 import type { OneAnnualContainerStats } from '../../types/stats/types'
 
-import LoadingIndicator from '../common/LoadingIndicator'
+import TableSkeleton from '../common/TableSkeleton'
 
 import './StatsTable.css'
 import { asText } from '../container/ContainerInfo'
+
+const columnCount = 7
 
 interface Props {
   annualContainers: OneAnnualContainerStats[]
@@ -15,7 +17,6 @@ interface Props {
 function AnnualContainerStatsTable(props: Props): React.JSX.Element {
   return (
     <div>
-      <LoadingIndicator isLoading={props.isLoading} />
       <table className='StatsTable'>
         <thead>
           <tr>
@@ -29,6 +30,11 @@ function AnnualContainerStatsTable(props: Props): React.JSX.Element {
           </tr>
         </thead>
         <tbody>
+          <TableSkeleton
+            isLoading={props.isLoading}
+            rowCount={3}
+            columnCount={columnCount}
+          />
           {props.annualContainers.map((annualContainer) => (
             <tr key={`${annualContainer.year}-${annualContainer.containerId}`}>
               <td>{annualContainer.year}</td>
