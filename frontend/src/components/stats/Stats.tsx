@@ -110,7 +110,10 @@ function getStatsMode(stats: string | undefined): Mode {
 function Stats(props: Props): React.JSX.Element | null {
   const search = props.statsIf.useUrlSearchParams()
   const stats = search.get('stats') ?? undefined
-  const showFull = props.breweryId === undefined && props.styleId === undefined
+  const showFull =
+    props.breweryId === undefined &&
+    props.locationId === undefined &&
+    props.styleId === undefined
   const mode = getStatsMode(stats)
 
   function setMode(newMode: Mode): void {
