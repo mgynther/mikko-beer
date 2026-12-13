@@ -9,11 +9,10 @@ import Overall from '../internal/stats/Overall'
 import Rating from '../internal/stats/Rating'
 import Style from '../internal/stats/Style'
 
-import TabButton from '../internal/common/TabButton'
+import TabButtonRow from '../internal/common/TabButtonRow'
 import type { StatsIf } from '../types/stats/types'
 import Container from '../internal/stats/Container'
 
-import './Stats.css'
 import type { LinkComponent } from '../common/link'
 
 enum Mode {
@@ -37,45 +36,45 @@ interface Props {
 }
 
 interface ModeButton {
-  mode: Mode
+  value: Mode
   title: string
 }
 
 const buttons: ModeButton[] = [
   {
-    mode: Mode.Overall,
+    value: Mode.Overall,
     title: 'Overall',
   },
   {
-    mode: Mode.Annual,
+    value: Mode.Annual,
     title: 'Annual',
   },
   {
-    mode: Mode.AnnualContainer,
+    value: Mode.AnnualContainer,
     title: 'Annual & Container',
   },
   {
-    mode: Mode.Brewery,
+    value: Mode.Brewery,
     title: 'Brewery',
   },
   {
-    mode: Mode.BreweryCountry,
+    value: Mode.BreweryCountry,
     title: 'Brewery country',
   },
   {
-    mode: Mode.Container,
+    value: Mode.Container,
     title: 'Container',
   },
   {
-    mode: Mode.Location,
+    value: Mode.Location,
     title: 'Location',
   },
   {
-    mode: Mode.Rating,
+    value: Mode.Rating,
     title: 'Rating',
   },
   {
-    mode: Mode.Style,
+    value: Mode.Style,
     title: 'Style',
   },
 ]
@@ -115,9 +114,6 @@ function Stats(props: Props): React.JSX.Element | null {
   const mode = getStatsMode(stats)
 
   function setMode(newMode: Mode): void {
-    if (mode === newMode) {
-      return
-    }
     props.statsIf.setSearch(newMode, {})
   }
 
@@ -129,20 +125,7 @@ function Stats(props: Props): React.JSX.Element | null {
     <div>
       {!showFull && <h4>Statistics</h4>}
       {showFull && <h3>Statistics</h3>}
-      <div className='StatsModeContainer'>
-        {buttons.map((model) => (
-          <TabButton
-            key={model.title}
-            isCompact={false}
-            isSelected={mode === model.mode}
-            isUpperCase={true}
-            onClick={() => {
-              setMode(model.mode)
-            }}
-            title={model.title}
-          />
-        ))}
-      </div>
+      <TabButtonRow tabs={buttons} selected={mode} select={setMode} />
       {mode === Mode.Annual && (
         <Annual
           getAnnualStatsIf={props.statsIf.annual}

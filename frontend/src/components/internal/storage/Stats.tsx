@@ -1,10 +1,8 @@
 import type React from 'react'
 import type { StorageStatsIf } from '../../types/storage/types'
-import TabButton from '../common/TabButton'
+import TabButtonRow from '../common/TabButtonRow'
 import AnnualStats from './AnnualStats'
 import MonthlyStats from './MonthlyStats'
-
-import './Stats.css'
 
 type Mode = 'annual' | 'monthly'
 
@@ -13,17 +11,17 @@ interface Props {
 }
 
 interface ModeButton {
-  mode: Mode
+  value: Mode
   title: string
 }
 
 const buttons: ModeButton[] = [
   {
-    mode: 'annual',
+    value: 'annual',
     title: 'Annual',
   },
   {
-    mode: 'monthly',
+    value: 'monthly',
     title: 'Monthly',
   },
 ]
@@ -48,29 +46,13 @@ function Stats(props: Props): React.JSX.Element | null {
   const mode = getStatsMode(stats)
 
   function setMode(newMode: Mode): void {
-    if (mode === newMode) {
-      return
-    }
-    void props.statsIf.setSearch(newMode, {})
+    props.statsIf.setSearch(newMode, {})
   }
 
   return (
     <div>
       <h4>Statistics</h4>
-      <div className='StorageStatsModes'>
-        {buttons.map((model) => (
-          <TabButton
-            key={model.title}
-            isCompact={false}
-            isSelected={mode === model.mode}
-            isUpperCase={true}
-            onClick={() => {
-              setMode(model.mode)
-            }}
-            title={model.title}
-          />
-        ))}
-      </div>
+      <TabButtonRow tabs={buttons} selected={mode} select={setMode} />
       {mode === 'annual' && (
         <AnnualStats annualStatsIf={props.statsIf.annual} />
       )}

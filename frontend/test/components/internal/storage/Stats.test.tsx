@@ -135,20 +135,3 @@ test('switch to monthly storage stats', async () => {
   })
   assertCallCount(setSearch, 1)
 })
-
-test('ignore selecting current storage stats mode', async () => {
-  const user = setupUser()
-  const setSearch =
-    mockFunction<[mode: string, state: Record<string, string>]>()
-  const { getByRole } = render(
-    <Stats
-      statsIf={{
-        ...getStatsIf(annualStatsUrlParams),
-        setSearch,
-      }}
-    />,
-  )
-  const monthlyButton = getByRole('button', { name: 'Annual' })
-  await user.click(monthlyButton)
-  assertCallCount(setSearch, 0)
-})

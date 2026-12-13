@@ -285,13 +285,3 @@ test('selects a tab', async () => {
   await user.click(getByRole('button', { name: 'Create' }))
   assertCalledWith(setTab, ['create'])
 })
-
-test('does not select the selected tab again', async () => {
-  const user = setupUser()
-  const { getByRole } = renderStorages({
-    role: Role.viewer,
-    tab: 'stats',
-    setTab: dontCall,
-  })
-  await user.click(getByRole('button', { name: 'Stats' }))
-})

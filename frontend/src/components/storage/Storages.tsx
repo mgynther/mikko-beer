@@ -15,12 +15,8 @@ import { Role } from '../types/user/types'
 import CreateStorage from '../internal/storage/CreateStorage'
 import Stats from '../internal/storage/Stats'
 import StorageBeers from '../internal/storage/StorageBeers'
-import StorageTabMenu from '../internal/storage/StorageTabMenu'
-import {
-  type StorageTab,
-  storageTabs,
-  toStorageTab,
-} from '../internal/storage/storage-tab'
+import TabButtonRow from '../internal/common/TabButtonRow'
+import { storageTabs, toStorageTab } from '../internal/storage/storage-tab'
 import type { LinkComponent } from '../common/link'
 
 interface Props {
@@ -41,17 +37,10 @@ function Storages(props: Props): React.JSX.Element {
   const search = props.tabIf.useUrlSearchParams()
   const tab = toStorageTab(search.get('tab'), tabs)
 
-  function selectTab(newTab: StorageTab): void {
-    if (tab === newTab) {
-      return
-    }
-    props.tabIf.setTab(newTab)
-  }
-
   return (
     <div>
       <h3>Storage</h3>
-      <StorageTabMenu tabs={tabs} selected={tab} select={selectTab} />
+      <TabButtonRow tabs={tabs} selected={tab} select={props.tabIf.setTab} />
       <hr />
       {tab === 'beers' && (
         <StorageBeers

@@ -6,22 +6,31 @@ import {
   toStorageTab,
 } from '../../../../src/components/internal/storage/storage-tab'
 
+const viewerTabs = storageTabs(false)
+
 test('offers an admin every tab', () => {
-  assertDeepEqual(storageTabs(true), ['beers', 'stats', 'create'])
+  assertDeepEqual(storageTabs(true), [
+    { value: 'beers', title: 'Storage beers' },
+    { value: 'stats', title: 'Stats' },
+    { value: 'create', title: 'Create' },
+  ])
 })
 
 test('offers a viewer every tab but create', () => {
-  assertDeepEqual(storageTabs(false), ['beers', 'stats'])
+  assertDeepEqual(viewerTabs, [
+    { value: 'beers', title: 'Storage beers' },
+    { value: 'stats', title: 'Stats' },
+  ])
 })
 
 test('chooses the tab offered', () => {
-  assertEqual(toStorageTab('stats', ['beers', 'stats']), 'stats')
+  assertEqual(toStorageTab('stats', viewerTabs), 'stats')
 })
 
 test('chooses beers for a tab not offered', () => {
-  assertEqual(toStorageTab('create', ['beers', 'stats']), 'beers')
+  assertEqual(toStorageTab('create', viewerTabs), 'beers')
 })
 
 test('chooses beers for no tab', () => {
-  assertEqual(toStorageTab(undefined, ['beers', 'stats']), 'beers')
+  assertEqual(toStorageTab(undefined, viewerTabs), 'beers')
 })

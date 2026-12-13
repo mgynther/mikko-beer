@@ -852,25 +852,3 @@ navigationTests.forEach((testCase) => {
     assertDeepEqual(setSearch.mock.calls, [[testCase.destinationSearch, {}]])
   })
 })
-
-test('navigates from overall to overall', async () => {
-  const user = setupUser()
-  const setSearch =
-    mockFunction<[mode: string, state: Record<string, string>]>()
-  const { getByRole } = render(
-    <Stats
-      linkComponent={testLink}
-      statsIf={{
-        ...emptyStatsIf,
-        setSearch,
-        useUrlSearchParams: getUseUrlSearchParams('overall'),
-      }}
-      breweryId={undefined}
-      locationId={undefined}
-      styleId={undefined}
-    />,
-  )
-  const naviButton = getByRole('button', { name: 'Overall' })
-  await user.click(naviButton)
-  assertCallCount(setSearch, 0)
-})
