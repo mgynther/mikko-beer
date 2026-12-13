@@ -8,13 +8,19 @@ import type {
   CreateStorageIf,
   ListStoragesIf,
   StorageStatsIf,
+  StorageTabIf,
 } from '../types/storage/types'
 import { Role } from '../types/user/types'
 
 import CreateStorage from '../internal/storage/CreateStorage'
-import StorageList from '../internal/storage/StorageList'
-import { countText } from '../internal/storage/count-text'
 import Stats from '../internal/storage/Stats'
+import StorageBeers from '../internal/storage/StorageBeers'
+import StorageTabMenu from '../internal/storage/StorageTabMenu'
+import {
+  type StorageTab,
+  storageTabs,
+  toStorageTab,
+} from '../internal/storage/storage-tab'
 import type { LinkComponent } from '../common/link'
 
 interface Props {
@@ -25,39 +31,41 @@ interface Props {
   createStorageIf: CreateStorageIf
   reviewContainerIf: ReviewContainerIf
   statsIf: StorageStatsIf
+  tabIf: StorageTabIf
 }
 
 function Storages(props: Props): React.JSX.Element {
-  const { storages, isLoading } = props.listStoragesIf.useList()
   const login: Login = props.getLogin()
   const isAdmin = login.user?.role === Role.admin
+  const tabs = storageTabs(isAdmin)
+  const search = props.tabIf.useUrlSearchParams()
+  const tab = toStorageTab(search.get('tab'), tabs)
 
-  const storageItems = storages === undefined ? [] : [...storages.storages]
-  const title =
-    storages === undefined
-      ? 'Storage beers'
-      : `Storage beers (${countText(storageItems)})`
+  function selectTab(newTab: StorageTab): void {
+    if (tab === newTab) {
+      return
+    }
+    props.tabIf.setTab(newTab)
+  }
 
   return (
     <div>
-      <h3>{title}</h3>
-      <StorageList
-        linkComponent={props.linkComponent}
-        deleteStorageIf={props.listStoragesIf.delete}
-        isLoading={isLoading}
-        isTitleVisible={false}
-        storages={storageItems}
-      />
-      <Stats statsIf={props.statsIf} />
+      <h3>Storage</h3>
+      <StorageTabMenu tabs={tabs} selected={tab} select={selectTab} />
       <hr />
-      {isAdmin && (
-        <div>
-          <CreateStorage
-            selectBeerIf={props.selectBeerIf}
-            createStorageIf={props.createStorageIf}
-            reviewContainerIf={props.reviewContainerIf}
-          />
-        </div>
+      {tab === 'beers' && (
+        <StorageBeers
+          linkComponent={props.linkComponent}
+          listStoragesIf={props.listStoragesIf}
+        />
+      )}
+      {tab === 'stats' && <Stats statsIf={props.statsIf} />}
+      {tab === 'add' && (
+        <CreateStorage
+          selectBeerIf={props.selectBeerIf}
+          createStorageIf={props.createStorageIf}
+          reviewContainerIf={props.reviewContainerIf}
+        />
       )}
     </div>
   )

@@ -12,6 +12,7 @@ import {
 test('Add storage', async ({ page }) => {
   await login(page)
   await page.getByRole('link', { name: /storage/i }).click()
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
 
   const beerName = `e2e test beer ${uuidv4()}`
   await page.getByRole('textbox', { name: /name/i }).fill(beerName)

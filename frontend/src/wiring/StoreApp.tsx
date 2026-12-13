@@ -70,6 +70,7 @@ import type {
   ListStoragesByIf,
   ListStoragesIf,
   StorageStatsIf,
+  StorageTabIf,
 } from '../components/types/storage/types'
 import type { StatsHookIf, StatsIf } from '../components/types/stats/types'
 import type { SearchFieldIf } from '../components/types/search/types'
@@ -462,11 +463,19 @@ function StoreApp(props: {
       useGetMonthlyStorageStats,
       validateMonthlyStorageStatsOrUndefined,
     )
-  const setSearch = createSetSearch(window.location.pathname, navigateIf)
+  const setSearch = createSetSearch(
+    window.location.pathname,
+    navigateIf,
+    useUrlSearchParams,
+  )
   const storageStatsIf: StorageStatsIf = {
     annual: getAnnualStorageStatsIf,
     monthly: getMonthlyStorageStatsIf,
     setSearch: setSearch.stats,
+    useUrlSearchParams,
+  }
+  const storageTabIf: StorageTabIf = {
+    setTab: setSearch.tab,
     useUrlSearchParams,
   }
   const getStorageIf: GetStorageIf = getStorage(
@@ -698,6 +707,7 @@ function StoreApp(props: {
     listStoragesByBreweryIf,
     listStoragesByStyleIf,
     storageStatsIf,
+    storageTabIf,
 
     getStyleIf,
     listStylesIf,

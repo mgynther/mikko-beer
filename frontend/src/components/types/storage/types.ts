@@ -116,3 +116,8 @@ export interface StorageStatsIf {
   setSearch: (mode: string, state: Record<string, string>) => void
   useUrlSearchParams: UseUrlSearchParams
 }
+
+export interface StorageTabIf {
+  setTab: (tab: string) => void
+  useUrlSearchParams: UseUrlSearchParams
+}

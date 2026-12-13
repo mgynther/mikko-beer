@@ -449,15 +449,16 @@ const storeIf: StoreIf = {
   },
   storageStatsIf: {
     annual: {
-      useAnnualStats: () => ({
-        stats: undefined,
-        isLoading: true,
-      }),
+      useAnnualStats: dontCall,
     },
     monthly: {
       useMonthlyStats: dontCall,
     },
-    setSearch: () => undefined,
+    setSearch: dontCall,
+    useUrlSearchParams,
+  },
+  storageTabIf: {
+    setTab: dontCall,
     useUrlSearchParams,
   },
   getStyleIf: {
@@ -554,7 +555,7 @@ const navigationTests: NavigationTest[] = [
   },
   {
     linkText: 'Storage',
-    heading: 'Storage beers',
+    heading: 'Storage',
   },
 ]
 

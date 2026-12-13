@@ -1,8 +1,14 @@
 import { test } from '../../test'
-import { render } from '../../render'
+import { assertCalledWith, assertDeepEqual } from '../../assert'
+import { mockFunction } from '../../mock'
+import { render, type RenderResult } from '../../render'
+import { setupUser } from '../../user-event'
 import Storages from '../../../src/components/storage/Storages'
 import { Role } from '../../../src/components/types/user/types'
-import type { UseUrlSearchParams } from '../../../src/components/types/types'
+import type {
+  UseDebounce,
+  UseUrlSearchParams,
+} from '../../../src/components/types/types'
 import type {
   CreateBeerIf,
   SearchBeerIf,
@@ -13,6 +19,7 @@ import { buildLogin } from '../types/login/builders'
 import { buildStorage } from '../types/storage/builders'
 import { buildUser } from '../types/user/builders'
 import type { GetLogin } from '../../../src/components/types/login/types'
+import type { SearchFieldIf } from '../../../src/components/types/search/types'
 import { testLink } from '../link'
 
 const dontCreate = {
@@ -20,15 +27,22 @@ const dontCreate = {
   isLoading: false,
 }
 
+const useDebounce: UseDebounce<string> = (str) => [str, false]
+
+const searchFieldIf: SearchFieldIf = {
+  useSearchField: () => ({
+    activate: dontCall,
+    isActive: false,
+  }),
+  useDebounce,
+}
+
 const beerSearchIf: SearchBeerIf = {
   useSearch: () => ({
     search: dontCall,
     isLoading: false,
   }),
-  searchFieldIf: {
-    useSearchField: dontCall,
-    useDebounce: dontCall,
-  },
+  searchFieldIf,
 }
 
 const dontCreateBeerIf: CreateBeerIf = {
@@ -43,10 +57,7 @@ const dontCreateBeerIf: CreateBeerIf = {
           search: dontCall,
           isLoading: false,
         }),
-        searchFieldIf: {
-          useSearchField: dontCall,
-          useDebounce: dontCall,
-        },
+        searchFieldIf,
       },
     },
     selectStyleIf: {
@@ -63,10 +74,7 @@ const dontCreateBeerIf: CreateBeerIf = {
           styles: undefined,
           isLoading: false,
         }),
-        searchFieldIf: {
-          useSearchField: dontCall,
-          useDebounce: dontCall,
-        },
+        searchFieldIf,
       },
     },
   },
@@ -104,17 +112,29 @@ const reviewContainerIf: ReviewContainerIf = {
   },
 }
 
-test('renders storage', () => {
+interface RenderProps {
+  role: Role
+  tab: string | undefined
+  setTab: (tab: string) => void
+}
+
+function renderStorages(props: RenderProps): RenderResult {
+  // The storage stats show their monthly mode, which the url chooses beside
+  // the tab.
   const useUrlSearchParams: UseUrlSearchParams = () => ({
     get: (key: string): string | undefined => {
-      if (key === 'stats') {
-        return 'monthly'
+      switch (key) {
+        case 'stats':
+          return 'monthly'
+        case 'tab':
+          return props.tab
       }
+      return undefined
     },
   })
   const getLogin: GetLogin = () =>
-    buildLogin({ user: buildUser({ role: Role.viewer }) })
-  const { getByRole, getByText } = render(
+    buildLogin({ user: buildUser({ role: props.role }) })
+  return render(
     <Storages
       linkComponent={testLink}
       getLogin={getLogin}
@@ -141,10 +161,7 @@ test('renders storage', () => {
       }}
       statsIf={{
         annual: {
-          useAnnualStats: () => ({
-            stats: undefined,
-            isLoading: false,
-          }),
+          useAnnualStats: dontCall,
         },
         monthly: {
           useMonthlyStats: () => ({
@@ -160,7 +177,7 @@ test('renders storage', () => {
             isLoading: false,
           }),
         },
-        setSearch: () => undefined,
+        setSearch: dontCall,
         useUrlSearchParams,
       }}
       createStorageIf={{
@@ -171,13 +188,110 @@ test('renders storage', () => {
         }),
       }}
       reviewContainerIf={reviewContainerIf}
+      tabIf={{
+        setTab: props.setTab,
+        useUrlSearchParams,
+      }}
     />,
   )
+}
+
+test('renders storage beers by default', () => {
+  const { getByRole, getByText, queryByRole } = renderStorages({
+    role: Role.viewer,
+    tab: undefined,
+    setTab: dontCall,
+  })
+  getByRole('heading', { name: 'Storage' })
+  getByRole('heading', { name: 'Storage beers (0/1)' })
   getByRole('link', { name: brewery.name })
   getByRole('link', { name: storage.beerName })
   getByRole('link', { name: style.name })
   getByText(storage.bestBefore.split('T')[0])
+  assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
+})
+
+test('renders storage beers on an unknown tab', () => {
+  const { getByRole } = renderStorages({
+    role: Role.viewer,
+    tab: 'unknown',
+    setTab: dontCall,
+  })
   getByRole('heading', { name: 'Storage beers (0/1)' })
+})
+
+test('renders storage stats on the stats tab', () => {
+  const { getByRole, getByText, queryByRole } = renderStorages({
+    role: Role.viewer,
+    tab: 'stats',
+    setTab: dontCall,
+  })
+  getByRole('heading', { name: 'Statistics' })
   getByText('2024-04')
   getByText('15')
+  assertDeepEqual(queryByRole('heading', { name: 'Storage beers (0/1)' }), null)
+})
+
+test('renders creating a storage beer on the add tab for an admin', () => {
+  const { getByRole, queryByRole } = renderStorages({
+    role: Role.admin,
+    tab: 'add',
+    setTab: dontCall,
+  })
+  getByRole('heading', { name: 'Create storage beer' })
+  assertDeepEqual(queryByRole('heading', { name: 'Storage beers (0/1)' }), null)
+})
+
+test('renders storage beers on the add tab for a viewer', () => {
+  const { getByRole, queryByRole } = renderStorages({
+    role: Role.viewer,
+    tab: 'add',
+    setTab: dontCall,
+  })
+  getByRole('heading', { name: 'Storage beers (0/1)' })
+  assertDeepEqual(queryByRole('heading', { name: 'Create storage beer' }), null)
+})
+
+test('shows the add tab to an admin', () => {
+  const { getByRole } = renderStorages({
+    role: Role.admin,
+    tab: undefined,
+    setTab: dontCall,
+  })
+  getByRole('button', { name: 'Storage beers' })
+  getByRole('button', { name: 'Stats' })
+  getByRole('button', { name: 'Add' })
+})
+
+test('hides the add tab from a viewer', () => {
+  const { getByRole, queryByRole } = renderStorages({
+    role: Role.viewer,
+    tab: undefined,
+    setTab: dontCall,
+  })
+  getByRole('button', { name: 'Storage beers' })
+  getByRole('button', { name: 'Stats' })
+  assertDeepEqual(queryByRole('button', { name: 'Add' }), null)
+})
+
+test('selects a tab', async () => {
+  const user = setupUser()
+  const setTab = mockFunction<[tab: string]>()
+  const { getByRole } = renderStorages({
+    role: Role.admin,
+    tab: undefined,
+    setTab,
+  })
+  await user.click(getByRole('button', { name: 'Add' }))
+  assertCalledWith(setTab, ['add'])
+})
+
+test('does not select the selected tab again', async () => {
+  const user = setupUser()
+  const { getByRole } = renderStorages({
+    role: Role.viewer,
+    tab: 'stats',
+    setTab: dontCall,
+  })
+  await user.click(getByRole('button', { name: 'Stats' }))
 })

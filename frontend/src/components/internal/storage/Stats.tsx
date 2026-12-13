@@ -54,7 +54,7 @@ function Stats(props: Props): React.JSX.Element | null {
 
   return (
     <div>
-      <h3>Statistics</h3>
+      <h4>Statistics</h4>
       <div className='StatsModeContainer'>
         {buttons.map((model) => (
           <TabButton
