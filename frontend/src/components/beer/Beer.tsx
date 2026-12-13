@@ -60,7 +60,7 @@ function Beer(props: Props): React.JSX.Element {
   if (isLoading) return <LoadingIndicator isLoading={true} />
   if (beer === undefined) return <NotFound />
   return (
-    <div className='Beer'>
+    <div>
       {mode === EditableMode.View && (
         <>
           <div className='FlexRow'>
