@@ -42,9 +42,9 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/jsonwebtoken": "9.0.10",
-    "@types/koa": "3.0.4",
+    "@types/koa": "3.0.6",
     "@types/koa-compress": "4.0.7",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@typescript/native": "npm:typescript@7.0.2",
     "prettier": "3.10.2",
