@@ -1,5 +1,6 @@
+import type React from 'react'
 import { test } from '../../../test'
-import { assertCallCount, assertDeepEqual } from '../../../assert'
+import { assertCallCount, assertDeepEqual, assertEqual } from '../../../assert'
 import { mockFunction } from '../../../mock'
 import { act, render, waitFor } from '../../../render'
 import { fireEvent } from '../../../fire-event'
@@ -19,6 +20,9 @@ import type {
 import { openFilters } from '../../open-filters'
 import { testLink } from '../../link'
 import type { LocationStatsQueryParams } from '../../../../src/components/types/stats/types'
+import { answersInTurn } from '../../answers-in-turn'
+import { dontCall } from '../../../dont-call'
+import { retryText } from '../../../../src/components/internal/common/LoadingFailed'
 
 const getUseDebounce = function <T>(): UseDebounce<T> {
   return (value: T) => [value, false]
@@ -188,7 +192,7 @@ test('queries filtered location stats', async () => {
         minReviewAverage: 4,
         minReviewCount: 1,
         pagination: {
-          size: 10000,
+          size: 30,
           skip: 0,
         },
         sorting: {
@@ -481,4 +485,307 @@ test('opens filters', async () => {
   assertCallCount(setState, 2)
   const filtersOpen = setState.mock.calls.map((args) => args[0].s_filters)
   assertDeepEqual(filtersOpen, ['0', '1'])
+})
+
+interface StatsProps {
+  getLocationStatsIf: GetLocationStatsIf
+  search: SearchParameters
+  breweryId: string | undefined
+}
+
+function statsElement(props: StatsProps): React.JSX.Element {
+  return (
+    <Location
+      linkComponent={testLink}
+      getLocationStatsIf={props.getLocationStatsIf}
+      breweryId={props.breweryId}
+      locationId={undefined}
+      search={props.search}
+      setState={noOpSetState}
+      styleId={undefined}
+    />
+  )
+}
+
+interface LoadingStats {
+  getLocationStatsIf: GetLocationStatsIf
+  load: () => void
+}
+
+// What the end of the content coming into view would do, and a query that
+// answers in turn. The last page RTK Query holds is what tells whether there
+// is more to load, so it is the test's to choose.
+function loadingStats(
+  query: (params: LocationStatsQueryParams) => Promise<LocationStats>,
+  lastPage: OneLocationStats[],
+): LoadingStats {
+  let loadCallback: () => void = () => undefined
+  return {
+    getLocationStatsIf: {
+      useStats: () => ({
+        query,
+        stats: { location: lastPage },
+        isLoading: false,
+      }),
+      infiniteScroll: (cb) => {
+        loadCallback = cb
+        return (): undefined => undefined
+      },
+      minTime,
+      maxTime,
+      getUseDebounce,
+    },
+    load: (): void => {
+      loadCallback()
+    },
+  }
+}
+
+test('queries the next page after the loaded ones', async () => {
+  const query = mockFunction<[params: LocationStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<LocationStatsQueryParams, LocationStats>(query, [
+      { location: [plevna] },
+      { location: [oluthuone] },
+    ]),
+    [plevna],
+  )
+  const { findByText } = render(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(plevna.locationName)
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(oluthuone.locationName)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+})
+
+test('renders loading', () => {
+  const { getAllByRole } = render(
+    statsElement({
+      getLocationStatsIf: {
+        ...usedStats,
+        useStats: () => ({
+          query: dontCall,
+          stats: undefined,
+          isLoading: true,
+        }),
+        infiniteScroll: () => (): undefined => undefined,
+      },
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  assertEqual(getAllByRole('cell').length, 9)
+})
+
+test('does not try to load more when there is no more', async () => {
+  const query = mockFunction<[params: LocationStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<LocationStatsQueryParams, LocationStats>(query, [
+      { location: [plevna] },
+    ]),
+    [],
+  )
+  const { findByText } = render(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(plevna.locationName)
+  await act(async () => {
+    stats.load()
+  })
+  assertEqual(query.mock.calls.length, 1)
+})
+
+test('does not try to load more when loading', () => {
+  let loadCallback: () => void = () => undefined
+  render(
+    statsElement({
+      getLocationStatsIf: {
+        ...usedStats,
+        useStats: () => ({
+          query: dontCall,
+          stats: undefined,
+          isLoading: true,
+        }),
+        infiniteScroll: (cb) => {
+          loadCallback = cb
+          return (): undefined => undefined
+        },
+      },
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  loadCallback()
+})
+
+test('stops loading after a failed page until retried', async () => {
+  const user = setupUser()
+  const query = mockFunction<[params: LocationStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<LocationStatsQueryParams, LocationStats>(query, [
+      { location: [plevna] },
+      new Error('page failed'),
+      { location: [oluthuone] },
+    ]),
+    [plevna],
+  )
+  const { findByRole, findByText, getByRole, queryByRole } = render(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(plevna.locationName)
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  // The end of the content is still in view, and the failed page is not asked
+  // for again.
+  await act(async () => {
+    stats.load()
+  })
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  await user.click(getByRole('button', { name: retryText }))
+  await findByText(oluthuone.locationName)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => params.pagination),
+    [
+      { skip: 0, size: 30 },
+      { skip: 1, size: 30 },
+      { skip: 1, size: 30 },
+    ],
+  )
+  assertDeepEqual(queryByRole('button', { name: retryText }), null)
+})
+
+test('renders no loading rows after the first page failed', async () => {
+  const stats = loadingStats(async (): Promise<never> => {
+    throw new Error('page failed')
+  }, [])
+  const { findByRole, queryAllByRole } = render(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: emptySearchParameters,
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  assertDeepEqual(queryAllByRole('cell'), [])
+})
+
+test('loads again after another sort clears a failed page', async () => {
+  const query = mockFunction<
+    [params: LocationStatsQueryParams],
+    Promise<LocationStats>
+  >(async () => {
+    throw new Error('page failed')
+  })
+  const stats = loadingStats(query, [])
+  const { findByRole, queryByRole, rerender } = render(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: toSearchParams(defaultSearchParams),
+      breweryId: undefined,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByRole('button', { name: retryText })
+  rerender(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: toSearchParams({ ...defaultSearchParams, s_direction: 'desc' }),
+      breweryId: undefined,
+    }),
+  )
+  await waitFor(() => {
+    assertDeepEqual(queryByRole('button', { name: retryText }), null)
+  })
+  await act(async () => {
+    stats.load()
+  })
+  assertEqual(query.mock.calls.length, 2)
+})
+
+test('starts over for another brewery', async () => {
+  // The page of one brewery shows the stats of another after a search from
+  // the navigation menu, and the component stays mounted for it.
+  const koskipanimoId = 'ad11fad9-951a-473f-9c2e-88084589c4f7'
+  const leheId = '1d6505ea-9cbd-4215-bc5c-bd80b2a27af8'
+  const query = mockFunction<[params: LocationStatsQueryParams]>()
+  const stats = loadingStats(
+    answersInTurn<LocationStatsQueryParams, LocationStats>(query, [
+      { location: [plevna] },
+      { location: [oluthuone] },
+    ]),
+    [],
+  )
+  const { findByText, queryByText, rerender } = render(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: emptySearchParameters,
+      breweryId: koskipanimoId,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(plevna.locationName)
+  rerender(
+    statsElement({
+      getLocationStatsIf: stats.getLocationStatsIf,
+      search: emptySearchParameters,
+      breweryId: leheId,
+    }),
+  )
+  await act(async () => {
+    stats.load()
+  })
+  await findByText(oluthuone.locationName)
+  assertDeepEqual(queryByText(plevna.locationName), null)
+  assertDeepEqual(
+    query.mock.calls.map(([params]) => [params.breweryId, params.pagination]),
+    [
+      [koskipanimoId, { skip: 0, size: 30 }],
+      [leheId, { skip: 0, size: 30 }],
+    ],
+  )
 })
