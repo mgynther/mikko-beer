@@ -8,9 +8,13 @@ import type {
   UpdateStyleIf,
 } from '../../style/style.js'
 
-import { parentStyleNotFoundError, styleNotFoundError } from '../../errors.js'
+import {
+  cyclicRelationshipError,
+  parentStyleNotFoundError,
+  styleNotFoundError,
+} from '../../errors.js'
 import type { log } from '../../log.js'
-import { checkCyclicRelationships } from './style.util.js'
+import { createsCycle } from '../graph/creates-cycle.js'
 import { areKeysEqual } from '../../internal/key.js'
 import type { LockIds } from '../../db.js'
 
@@ -110,7 +114,9 @@ function validateRelationships(
   styleId: string,
   parents: string[],
 ): void {
-  checkCyclicRelationships(allRelationships, styleId, parents)
+  if (createsCycle(allRelationships, styleId, parents)) {
+    throw cyclicRelationshipError
+  }
 }
 
 async function lockParents(

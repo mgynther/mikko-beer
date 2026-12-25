@@ -1,11 +1,11 @@
 import { suite, test } from '../../../test.js'
 import { assertEqual } from '../../../assert.js'
-import { hasCycleDfs } from '../../../../src/logic/internal/style/style-tree-dfs.js'
-import type { StyleRelationship } from '../../../../src/logic/style/style.js'
+import { hasCycle } from '../../../../src/logic/internal/graph/has-cycle.js'
+import type { Edge } from '../../../../src/logic/internal/graph/edge.js'
 
-suite('style tree depth-first search unit tests', () => {
-  // Although uuids are actually used in the implementation, here we work on
-  // human-readable style names to make it easier to debug if needed.
+suite('graph cycle unit tests', () => {
+  // The nodes are ids in the application. Style names read more easily, and
+  // their hierarchy is a real one.
   const ale = 'ale'
   const ipa = 'ipa'
   const americanIpa = 'american ipa'
@@ -14,26 +14,26 @@ suite('style tree depth-first search unit tests', () => {
   const westCoastIpa = 'west coast ipa'
 
   test('no cycle in no relationships', () => {
-    assertEqual(hasCycleDfs([]), false)
+    assertEqual(hasCycle([]), false)
   })
 
   test('cycle in self relationship', () => {
-    assertEqual(hasCycleDfs([{ parent: 'same', child: 'same' }]), true)
+    assertEqual(hasCycle([{ parent: 'same', child: 'same' }]), true)
   })
 
-  const basicRelationships: StyleRelationship[] = [
+  const basicRelationships: Edge[] = [
     {
       parent: ale,
       child: ipa,
     },
   ]
   test('no cycle in single relationship', () => {
-    assertEqual(hasCycleDfs(basicRelationships), false)
+    assertEqual(hasCycle(basicRelationships), false)
   })
 
   test('cycle in simple cycle', () => {
     assertEqual(
-      hasCycleDfs([
+      hasCycle([
         { parent: '1', child: '2' },
         { parent: '2', child: '1' },
       ]),
@@ -41,7 +41,7 @@ suite('style tree depth-first search unit tests', () => {
     )
   })
 
-  const threeLevelRelationships: StyleRelationship[] = [
+  const threeLevelRelationships: Edge[] = [
     ...basicRelationships,
     {
       parent: ipa,
@@ -50,10 +50,10 @@ suite('style tree depth-first search unit tests', () => {
   ]
 
   test('no cycle in three level relationship', () => {
-    assertEqual(hasCycleDfs(threeLevelRelationships), false)
+    assertEqual(hasCycle(threeLevelRelationships), false)
   })
 
-  const commonParentRelationships: StyleRelationship[] = [
+  const commonParentRelationships: Edge[] = [
     ...threeLevelRelationships,
     {
       parent: americanIpa,
@@ -66,10 +66,10 @@ suite('style tree depth-first search unit tests', () => {
   ]
 
   test('no cycle in common parent relationship', () => {
-    assertEqual(hasCycleDfs(commonParentRelationships), false)
+    assertEqual(hasCycle(commonParentRelationships), false)
   })
 
-  const diamondRelationships: StyleRelationship[] = [
+  const diamondRelationships: Edge[] = [
     ...commonParentRelationships,
     {
       parent: ipa,
@@ -82,7 +82,7 @@ suite('style tree depth-first search unit tests', () => {
   ]
 
   test('no cycle in diamond relationships', () => {
-    assertEqual(hasCycleDfs(diamondRelationships), false)
+    assertEqual(hasCycle(diamondRelationships), false)
   })
 
   test('cycle in complex graph', () => {
@@ -93,6 +93,6 @@ suite('style tree depth-first search unit tests', () => {
         child: ale,
       },
     ]
-    assertEqual(hasCycleDfs(relationships), true)
+    assertEqual(hasCycle(relationships), true)
   })
 })
