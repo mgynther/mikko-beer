@@ -15,17 +15,6 @@ export function formatDateString(dateString: string): string {
   return `${year}-${month}-${dayOfMonth}`
 }
 
-interface NamedItem {
-  name: string
-}
-
-export function joinSortedNames(array: NamedItem[]): string {
-  return array
-    .map((i) => i.name)
-    .sort()
-    .join(', ')
-}
-
 // Didn't find a way to add type to this while keeping it generic.
 export const useDebounce = <T>(value: T, delay = 300): [T, boolean] => {
   const [debouncedValue, setDebouncedValue] = useState(value)

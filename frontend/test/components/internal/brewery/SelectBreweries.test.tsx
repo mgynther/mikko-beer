@@ -95,3 +95,47 @@ test('removes selected brewery', async () => {
   const finalSelectedCalls = onSelect.mock.calls
   assertDeepEqual(finalSelectedCalls, [[[]], [[]], [[anotherBrewery.id]]])
 })
+
+test('shows the country flag of each selected brewery', () => {
+  const { getByText } = render(
+    <SelectBreweries
+      initialBreweries={[{ ...brewery, country: 'FI' }, anotherBrewery]}
+      select={mockFunction<[breweries: string[]]>()}
+      selectBreweryIf={{
+        create: { useCreate },
+        search: getSearch('inactive'),
+      }}
+    />,
+  )
+  getByText(`${brewery.name} \u{1F1EB}\u{1F1EE}`)
+  getByText(anotherBrewery.name)
+})
+
+test('shows the country flag of a brewery found and selected', async () => {
+  const user = setupUser()
+  const finnishBrewery: Brewery = { ...anotherBrewery, country: 'FI' }
+  const searchFinnishBrewery: SearchBreweryIf = {
+    ...getSearch('active'),
+    useSearch: () => ({
+      search: async () => [finnishBrewery],
+      isLoading: false,
+    }),
+  }
+  const { findByRole, getByPlaceholderText, getByText } = render(
+    <SelectBreweries
+      initialBreweries={[]}
+      select={mockFunction<[breweries: string[]]>()}
+      selectBreweryIf={{
+        create: { useCreate },
+        search: searchFinnishBrewery,
+      }}
+    />,
+  )
+  await user.type(getByPlaceholderText('Search brewery'), 'Mallas')
+  await user.click(
+    await findByRole('option', {
+      name: `${finnishBrewery.name} \u{1F1EB}\u{1F1EE}`,
+    }),
+  )
+  getByText(`${finnishBrewery.name} \u{1F1EB}\u{1F1EE}`)
+})

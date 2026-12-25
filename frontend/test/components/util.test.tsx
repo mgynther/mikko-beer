@@ -4,7 +4,6 @@ import { render, waitFor } from '../render'
 import {
   formatDateString,
   getUseDebounce,
-  joinSortedNames,
   pad,
   useDebounce,
 } from '../../src/components/util'
@@ -22,20 +21,6 @@ test('do not pad 10', () => {
 
 test('formatDateString', () => {
   assertEqual(formatDateString('2024-12-10T12:00:00.000Z'), '2024-12-10')
-})
-
-test('joinSortedNames', () => {
-  assertEqual(
-    joinSortedNames([
-      {
-        name: 'one',
-      },
-      {
-        name: 'two',
-      },
-    ]),
-    'one, two',
-  )
 })
 
 function DebounceHelper(): React.JSX.Element {

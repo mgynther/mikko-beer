@@ -308,6 +308,28 @@ test('renders beer', async () => {
   getByText(asText(joinedReview.container))
 })
 
+test('shows the country flag of each brewery', () => {
+  const finnishBeer = {
+    ...beer,
+    breweries: [{ ...brewery, country: 'FI' }],
+  }
+  const { getByRole } = render(
+    <Beer
+      linkComponent={testLink}
+      updateBeerLoginIf={dontUpdateBeerIf}
+      listReviewsByBeerIf={getListReviewsIf([joinedReview])}
+      listStoragesByBeerIf={listStoragesByBeerIf}
+      getBeerIf={{
+        useGetBeer: () => ({ beer: finnishBeer, isLoading: false }),
+      }}
+      tabIf={dontSelectTabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+
+  getByRole('link', { name: `${brewery.name} \u{1F1EB}\u{1F1EE}` })
+})
+
 test('throw on missing id', async () => {
   assertThrowsWithMessage(
     () =>

@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid'
 import type { Brewery, SelectBreweryIf } from '../../types/brewery/types'
 
 import Button from '../common/Button'
+import { nameWithFlag } from '../common/name-with-flag'
 import SelectBrewery from './SelectBrewery'
 
 import '../common/SelectedItem.css'
@@ -44,7 +45,7 @@ function SelectionItem(props: SelectionItemProps): React.JSX.Element {
       )}
       {props.brewery !== undefined && (
         <div className='SelectedItem'>
-          <div>{props.brewery.name}</div>
+          <div>{nameWithFlag(props.brewery.name, props.brewery.country)}</div>
           <Button onClick={props.clear} text='Change' />
         </div>
       )}

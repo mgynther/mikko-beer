@@ -16,7 +16,10 @@ import { EditableMode } from '../internal/common/EditableMode'
 import EditButton from '../internal/common/EditButton'
 
 import Links from '../internal/common/Links'
-import { breweryLinkItems, styleLinkItems } from '../internal/link-items'
+import {
+  breweryLinkItemsWithFlags,
+  styleLinkItems,
+} from '../internal/link-items'
 import LoadingIndicator from '../internal/common/LoadingIndicator'
 import NotFound from '../internal/common/NotFound'
 
@@ -84,7 +87,7 @@ function Beer(props: Props): React.JSX.Element {
               <div>
                 <Links
                   linkComponent={props.linkComponent}
-                  items={breweryLinkItems(beer.breweries)}
+                  items={breweryLinkItemsWithFlags(beer.breweries)}
                 />
               </div>
             </div>

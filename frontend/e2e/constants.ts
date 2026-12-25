@@ -19,9 +19,9 @@ export const testPassword = 'e2eadmin'
 
 export const beerName = 'Aaa E2E Remarkable IPA'
 export const beerSearch = 'aaa e2e rema'
-// A beer option is `beer (brewery)`.
+// A beer option is `beer (brewery flag)`.
 export const beerOption =
-  /^aaa e2e remarkable ipa \(aaa e2e remarkable ales co\)$/i
+  /^aaa e2e remarkable ipa \(aaa e2e remarkable ales co 🇫🇮\)$/iu
 
 export const breweryName = 'Aaa E2E Remarkable Ales Co'
 export const brewerySearch = 'aaa e2e rem'

@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react'
 import type { Beer, BeerWithIds, SearchBeerIf } from '../../types/beer/types'
 
 import SearchBox from '../common/SearchBox'
-
-import { joinSortedNames } from '../../util'
+import { joinBreweryNamesWithFlags } from '../brewery/brewery-names-with-flags'
 
 import './SelectBeer.css'
 import { createErrorLogger } from '../error-logger'
@@ -43,8 +42,7 @@ function SearchBeer(props: Props): React.JSX.Element {
         currentOptions={results}
         customSort={undefined}
         formatter={(beer: Beer) => {
-          const breweryStr = joinSortedNames(beer.breweries)
-          return `${beer.name} (${breweryStr})`
+          return `${beer.name} (${joinBreweryNamesWithFlags(beer.breweries)})`
         }}
         isLoading={isLoading}
         searchFieldIf={props.searchBeerIf.searchFieldIf}
