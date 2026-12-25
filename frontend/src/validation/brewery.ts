@@ -11,6 +11,11 @@ export interface Brewery {
   country: string | undefined
 }
 
+export interface BreweryWithParentsAndChildren extends Brewery {
+  children: Brewery[]
+  parents: Brewery[]
+}
+
 export interface BreweryList {
   breweries: Brewery[]
 }
@@ -19,6 +24,14 @@ export const ValidatedBrewery = t.type({
   id: t.string,
   name: t.string,
   country: t.union([t.string, t.undefined]),
+})
+
+const ValidatedBreweryWithParentsAndChildren = t.type({
+  id: t.string,
+  name: t.string,
+  country: t.union([t.string, t.undefined]),
+  children: t.array(ValidatedBrewery),
+  parents: t.array(ValidatedBrewery),
 })
 
 const ValidatedBreweryList = t.type({
@@ -35,13 +48,29 @@ export function toBrewery(brewery: t.TypeOf<typeof ValidatedBrewery>): Brewery {
   }
 }
 
-export function validateBreweryOrUndefined(
+function toBreweryWithParentsAndChildren(
+  brewery: t.TypeOf<typeof ValidatedBreweryWithParentsAndChildren>,
+): BreweryWithParentsAndChildren {
+  return {
+    id: brewery.id,
+    name: brewery.name,
+    country: brewery.country,
+    children: brewery.children.map(toBrewery),
+    parents: brewery.parents.map(toBrewery),
+  }
+}
+
+export function validateBreweryWithParentsAndChildrenOrUndefined(
   result: unknown,
-): Brewery | undefined {
+): BreweryWithParentsAndChildren | undefined {
   if (typeof result === 'undefined') {
     return undefined
   }
-  return validateBrewery(result)
+  const decoded = ValidatedBreweryWithParentsAndChildren.decode(result)
+  if (isLeft(decoded)) {
+    throw Error(formatError(decoded))
+  }
+  return toBreweryWithParentsAndChildren(decoded.right)
 }
 
 export function validateBrewery(result: unknown): Brewery {

@@ -44,6 +44,7 @@ const breweryApi = emptySplitApi.injectEndpoints({
         body: {
           name: brewery.name,
           country: brewery.country,
+          parents: brewery.parents,
         },
       }),
       invalidatesTags: [BreweryTags.Brewery],
@@ -55,6 +56,7 @@ const breweryApi = emptySplitApi.injectEndpoints({
         body: {
           name: brewery.name,
           country: brewery.country,
+          parents: brewery.parents,
         },
       }),
       invalidatesTags: [

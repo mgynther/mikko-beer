@@ -5,6 +5,7 @@ import type { TabIf, UseUrlPathParams } from '../types/types'
 
 import type {
   Brewery as BreweryType,
+  BreweryWithParents,
   GetBreweryIf,
   UpdateBreweryIf,
 } from '../types/brewery/types'
@@ -18,9 +19,12 @@ import LoadingIndicator from '../internal/common/LoadingIndicator'
 
 import Stats from '../stats/Stats'
 
+import Links from '../internal/common/Links'
+import { breweryLinkItemsWithFlags } from '../internal/link-items'
 import UpdateBrewery from '../internal/brewery/UpdateBrewery'
 
 import '../common/FlexRow.css'
+import './Brewery.css'
 import type { StatsIf } from '../types/stats/types'
 import BreweryStorages from '../internal/brewery/BreweryStorages'
 import ReviewsBy from '../internal/review/ReviewsBy'
@@ -29,6 +33,15 @@ import TabButtonRow from '../internal/common/TabButtonRow'
 import { breweryTabs } from '../internal/brewery/brewery-tab'
 import { selectedTab } from '../internal/common/selected-tab'
 import type { LinkComponent } from '../common/link'
+
+interface NoLinksProps {
+  breweries: BreweryType[]
+}
+
+function NoLinks(props: NoLinksProps): React.JSX.Element | null {
+  if (props.breweries.length > 0) return null
+  return <>-</>
+}
 
 interface Props {
   linkComponent: LinkComponent
@@ -44,9 +57,9 @@ interface Props {
 function Brewery(props: Props): React.JSX.Element {
   const { breweryId } = props.useUrlPathParams()
   const [mode, setMode] = useState(EditableMode.View)
-  const [initialBrewery, setInitialBrewery] = useState<BreweryType | undefined>(
-    undefined,
-  )
+  const [initialBrewery, setInitialBrewery] = useState<
+    BreweryWithParents | undefined
+  >(undefined)
   if (breweryId === undefined) {
     throw new Error('Brewery component without breweryId. Should not happen.')
   }
@@ -63,29 +76,59 @@ function Brewery(props: Props): React.JSX.Element {
   return (
     <div>
       {mode === EditableMode.View && (
-        <div className='FlexRow'>
-          <div>
-            <h3>
-              {brewery.name} <Flag country={brewery.country} />
-            </h3>
+        <>
+          <div className='FlexRow'>
+            <div>
+              <h3>
+                {brewery.name} <Flag country={brewery.country} />
+              </h3>
+            </div>
+            <div>
+              <EditButton
+                disabled={false}
+                getLogin={props.updateBreweryIf.getLogin}
+                onClick={() => {
+                  setMode(EditableMode.Edit)
+                  setInitialBrewery({
+                    id: brewery.id,
+                    name: brewery.name,
+                    country: brewery.country,
+                    parents: brewery.parents,
+                  })
+                }}
+              />
+            </div>
           </div>
-          <div>
-            <EditButton
-              disabled={false}
-              getLogin={props.updateBreweryIf.getLogin}
-              onClick={() => {
-                setMode(EditableMode.Edit)
-                setInitialBrewery({ ...brewery })
-              }}
-            />
+          <div className='BreweryInfoGroup'>
+            <div className='BreweryInfo'>
+              <h5>Parents</h5>
+              <div>
+                <Links
+                  linkComponent={props.linkComponent}
+                  items={breweryLinkItemsWithFlags(brewery.parents)}
+                />
+                <NoLinks breweries={brewery.parents} />
+              </div>
+            </div>
+            <div className='BreweryInfo'>
+              <h5>Children</h5>
+              <div>
+                <Links
+                  linkComponent={props.linkComponent}
+                  items={breweryLinkItemsWithFlags(brewery.children)}
+                />
+                <NoLinks breweries={brewery.children} />
+              </div>
+            </div>
           </div>
-        </div>
+        </>
       )}
       {mode === EditableMode.Edit && initialBrewery !== undefined && (
         <UpdateBrewery
           updateBreweryHookIf={{
             useUpdate: props.updateBreweryIf.useUpdate,
           }}
+          searchBreweryIf={props.updateBreweryIf.searchBreweryIf}
           initialBrewery={initialBrewery}
           onCancel={() => {
             setInitialBrewery(undefined)

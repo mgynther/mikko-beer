@@ -5,12 +5,26 @@ import type { Pagination, InfiniteScroll } from '../types'
 export interface CreateBreweryRequest {
   name: string
   country: string | undefined
+  parents: string[]
 }
 
 export interface Brewery {
   id: string
   name: string
   country: string | undefined
+}
+
+export interface BreweryWithParentIds extends Brewery {
+  parents: string[]
+}
+
+export interface BreweryWithParents extends Brewery {
+  parents: Brewery[]
+}
+
+export interface BreweryWithParentsAndChildren extends Brewery {
+  children: Brewery[]
+  parents: Brewery[]
 }
 
 export interface BreweryList {
@@ -26,7 +40,7 @@ export interface CreateBreweryIf {
 
 export interface GetBreweryIf {
   useGet: (breweryId: string) => {
-    brewery: Brewery | undefined
+    brewery: BreweryWithParentsAndChildren | undefined
     isLoading: boolean
   }
 }
@@ -44,8 +58,10 @@ export interface ListBreweriesIf {
 }
 
 type UseUpdateBrewery = () => {
-  update: (breweryRequest: Brewery) => Promise<void>
+  update: (breweryRequest: BreweryWithParentIds) => Promise<void>
+  hasError: boolean
   isLoading: boolean
+  isSuccess: boolean
 }
 
 export interface UpdateBreweryHookIf {
@@ -55,6 +71,7 @@ export interface UpdateBreweryHookIf {
 export interface UpdateBreweryIf {
   useUpdate: UseUpdateBrewery
   getLogin: GetLogin
+  searchBreweryIf: SearchBreweryIf
 }
 
 type UseSearchBrewery = () => {

@@ -29,6 +29,7 @@ function CreateBrewery(props: Props): React.JSX.Element {
     const result = await create({
       name: newBrewery.name,
       country: newBrewery.country,
+      parents: [],
     })
     props.select(result)
   }

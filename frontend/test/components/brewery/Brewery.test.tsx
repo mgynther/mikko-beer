@@ -39,8 +39,10 @@ import type {
 } from '../../../src/components/types/review/types'
 import type { ListStoragesByIf } from '../../../src/components/types/storage/types'
 import type {
-  Brewery as BreweryType,
+  BreweryWithParentIds,
+  BreweryWithParentsAndChildren,
   GetBreweryIf,
+  SearchBreweryIf,
   UpdateBreweryIf,
 } from '../../../src/components/types/brewery/types'
 import type { SearchFieldIf } from '../../../src/components/types/search/types'
@@ -256,16 +258,60 @@ const getBreweryIf: GetBreweryIf = {
       id,
       name,
       country: undefined,
+      children: [],
+      parents: [],
     },
     isLoading: false,
   }),
 }
 
+const noSearchBreweryIf: SearchBreweryIf = {
+  useSearch: () => ({
+    search: dontCall,
+    isLoading: false,
+  }),
+  searchFieldIf: {
+    useSearchField: () => ({
+      activate: dontCall,
+      isActive: false,
+    }),
+    useDebounce,
+  },
+}
+
+const mikkeller = {
+  id: '5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902',
+  name: 'Mikkeller',
+  country: 'DK',
+}
+
+const aleSmith = {
+  id: 'd4a7c2e8-6f19-4b3d-9c05-7e8a1b2f3c64',
+  name: 'AleSmith',
+  country: 'US',
+}
+
+const mikkellerUsa = {
+  id: 'a992b512-c636-486c-a85f-33938da9101c',
+  name: 'Mikkeller USA',
+  country: 'US',
+}
+
+function getBrewery(brewery: BreweryWithParentsAndChildren): GetBreweryIf {
+  return {
+    useGet: () => ({
+      brewery,
+      isLoading: false,
+    }),
+  }
+}
+
 test('updates brewery', async () => {
   const user = setupUser()
-  const update = mockFunction<[breweryRequest: BreweryType], Promise<void>>(
-    async () => undefined,
-  )
+  const update = mockFunction<
+    [breweryRequest: BreweryWithParentIds],
+    Promise<void>
+  >(async () => undefined)
   const { getByPlaceholderText, getByRole } = render(
     <Brewery
       linkComponent={testLink}
@@ -275,9 +321,12 @@ test('updates brewery', async () => {
       updateBreweryIf={{
         useUpdate: () => ({
           update,
+          hasError: false,
           isLoading: false,
+          isSuccess: false,
         }),
         getLogin: getLogin(),
+        searchBreweryIf: noSearchBreweryIf,
       }}
       statsIf={statsIf}
       tabIf={dontSelectTabIf}
@@ -303,6 +352,7 @@ test('updates brewery', async () => {
         id,
         name: newName,
         country: undefined,
+        parents: [],
       },
     ],
   ])
@@ -311,10 +361,148 @@ test('updates brewery', async () => {
 const dontUpdateBreweryIf: UpdateBreweryIf = {
   useUpdate: () => ({
     update: dontCall,
+    hasError: false,
     isLoading: false,
+    isSuccess: false,
   }),
   getLogin: getLogin(),
+  searchBreweryIf: noSearchBreweryIf,
 }
+
+test('renders parents and children as links with flags', () => {
+  const { getByRole } = render(
+    <Brewery
+      linkComponent={testLink}
+      listReviewsByBreweryIf={listReviewsByBreweryIf}
+      listStoragesByBreweryIf={listStoragesByBreweryIf}
+      getBreweryIf={getBrewery({
+        ...mikkeller,
+        children: [mikkellerUsa],
+        parents: [],
+      })}
+      updateBreweryIf={dontUpdateBreweryIf}
+      statsIf={statsIf}
+      tabIf={dontSelectTabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  const child = getByRole('link', { name: 'Mikkeller USA \u{1F1FA}\u{1F1F8}' })
+  assertEqual(child.getAttribute('href'), `/breweries/${mikkellerUsa.id}`)
+})
+
+test('renders parents in the parents section', () => {
+  const { getByRole } = render(
+    <Brewery
+      linkComponent={testLink}
+      listReviewsByBreweryIf={listReviewsByBreweryIf}
+      listStoragesByBreweryIf={listStoragesByBreweryIf}
+      getBreweryIf={getBrewery({
+        ...mikkellerUsa,
+        children: [],
+        parents: [mikkeller, aleSmith],
+      })}
+      updateBreweryIf={dontUpdateBreweryIf}
+      statsIf={statsIf}
+      tabIf={dontSelectTabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  const parents = getByRole('heading', { name: 'Parents' }).parentElement
+  assertDefined(parents ?? undefined)
+  assertEqual(
+    parents?.textContent,
+    'ParentsAleSmith \u{1F1FA}\u{1F1F8}, Mikkeller \u{1F1E9}\u{1F1F0}',
+  )
+})
+
+test('renders a placeholder for no parents and no children', () => {
+  const { getAllByText } = render(
+    <Brewery
+      linkComponent={testLink}
+      listReviewsByBreweryIf={listReviewsByBreweryIf}
+      listStoragesByBreweryIf={listStoragesByBreweryIf}
+      getBreweryIf={getBreweryIf}
+      updateBreweryIf={dontUpdateBreweryIf}
+      statsIf={statsIf}
+      tabIf={dontSelectTabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  assertEqual(getAllByText('-').length, 2)
+})
+
+test('edits the parents the brewery has', async () => {
+  const user = setupUser()
+  const update = mockFunction<
+    [breweryRequest: BreweryWithParentIds],
+    Promise<void>
+  >(async () => undefined)
+  const { getAllByRole, getByRole } = render(
+    <Brewery
+      linkComponent={testLink}
+      listReviewsByBreweryIf={listReviewsByBreweryIf}
+      listStoragesByBreweryIf={listStoragesByBreweryIf}
+      getBreweryIf={getBrewery({
+        ...mikkellerUsa,
+        children: [],
+        parents: [mikkeller, aleSmith],
+      })}
+      updateBreweryIf={{
+        ...dontUpdateBreweryIf,
+        useUpdate: () => ({
+          update,
+          hasError: false,
+          isLoading: false,
+          isSuccess: false,
+        }),
+      }}
+      statsIf={statsIf}
+      tabIf={dontSelectTabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  await user.click(getByRole('button', { name: 'Edit' }))
+  await user.click(getAllByRole('button', { name: 'Remove' })[0])
+  await user.click(getByRole('button', { name: 'Save' }))
+  assertDeepEqual(update.mock.calls, [
+    [
+      {
+        id: mikkellerUsa.id,
+        name: mikkellerUsa.name,
+        country: 'US',
+        parents: [aleSmith.id],
+      },
+    ],
+  ])
+})
+
+// An update that has succeeded is what the store reports from the moment it
+// does, so a hook reporting success from the start stands for one.
+test('returns to the brewery once the update succeeds', async () => {
+  const user = setupUser()
+  const { findByRole, getByRole } = render(
+    <Brewery
+      linkComponent={testLink}
+      listReviewsByBreweryIf={listReviewsByBreweryIf}
+      listStoragesByBreweryIf={listStoragesByBreweryIf}
+      getBreweryIf={getBreweryIf}
+      updateBreweryIf={{
+        ...dontUpdateBreweryIf,
+        useUpdate: () => ({
+          update: dontCall,
+          hasError: false,
+          isLoading: false,
+          isSuccess: true,
+        }),
+      }}
+      statsIf={statsIf}
+      tabIf={dontSelectTabIf}
+      useUrlPathParams={useUrlPathParams}
+    />,
+  )
+  await user.click(getByRole('button', { name: 'Edit' }))
+  assertDefined(await findByRole('button', { name: 'Edit' }))
+})
 
 test('cancel update', async () => {
   const user = setupUser()
@@ -414,6 +602,8 @@ test('renders brewery country flag', () => {
             id,
             name,
             country: 'FI',
+            children: [],
+            parents: [],
           },
           isLoading: false,
         }),

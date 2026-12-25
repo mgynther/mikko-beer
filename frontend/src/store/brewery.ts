@@ -38,7 +38,9 @@ export interface CreateBreweryResult {
 
 export interface UpdateBreweryResult {
   update: (brewery: UpdateBreweryRequest) => Promise<unknown>
+  hasError: boolean
   isLoading: boolean
+  isSuccess: boolean
 }
 
 export function useGetBrewery(breweryId: string): GetBreweryResult {
@@ -80,10 +82,13 @@ export function useCreateBrewery(): CreateBreweryResult {
 }
 
 export function useUpdateBrewery(): UpdateBreweryResult {
-  const [updateBrewery, { isLoading }] = useUpdateBreweryMutation()
+  const [updateBrewery, { isError, isLoading, isSuccess }] =
+    useUpdateBreweryMutation()
   return {
     update: async (brewery: UpdateBreweryRequest): Promise<unknown> =>
       await updateBrewery(brewery).unwrap(),
+    hasError: isError,
     isLoading,
+    isSuccess,
   }
 }

@@ -1,5 +1,5 @@
 import type {
-  Brewery,
+  BreweryWithParentIds,
   UpdateBreweryHookIf,
   UseUpdateBrewery,
   ValidateBrewery,
@@ -12,13 +12,15 @@ const updateBrewery: (
 ) => UpdateBreweryHookIf = (useUpdateBrewery, validateBrewery) => {
   const updateBreweryIf: UpdateBreweryHookIf = {
     useUpdate: () => {
-      const { update, isLoading } = useUpdateBrewery()
+      const { update, hasError, isLoading, isSuccess } = useUpdateBrewery()
       return {
-        update: async (breweryRequest: Brewery): Promise<void> => {
+        update: async (breweryRequest: BreweryWithParentIds): Promise<void> => {
           const result = await update(breweryRequest)
           validateBrewery(unwrapMember(result, 'brewery'))
         },
+        hasError,
         isLoading,
+        isSuccess,
       }
     },
   }

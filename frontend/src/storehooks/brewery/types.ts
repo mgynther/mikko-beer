@@ -9,6 +9,15 @@ export interface Brewery {
   country: string | undefined
 }
 
+export interface BreweryWithParentIds extends Brewery {
+  parents: string[]
+}
+
+export interface BreweryWithParentsAndChildren extends Brewery {
+  children: Brewery[]
+  parents: Brewery[]
+}
+
 export interface BreweryList {
   breweries: Brewery[]
 }
@@ -16,6 +25,7 @@ export interface BreweryList {
 export interface CreateBreweryRequest {
   name: string
   country: string | undefined
+  parents: string[]
 }
 
 // The store functions these hooks are given. Each one is a hook and is
@@ -44,15 +54,17 @@ export type UseCreateBrewery = () => {
 }
 
 export type UseUpdateBrewery = () => {
-  update: (brewery: Brewery) => Promise<unknown>
+  update: (brewery: BreweryWithParentIds) => Promise<unknown>
+  hasError: boolean
   isLoading: boolean
+  isSuccess: boolean
 }
 
 export type ValidateBrewery = (result: unknown) => Brewery
 
-export type ValidateBreweryOrUndefined = (
+export type ValidateBreweryWithParentsAndChildrenOrUndefined = (
   result: unknown,
-) => Brewery | undefined
+) => BreweryWithParentsAndChildren | undefined
 
 export type ValidateBreweryList = (result: unknown) => BreweryList
 
@@ -69,7 +81,7 @@ export interface CreateBreweryHookIf {
 
 export interface GetBreweryHookIf {
   useGet: (breweryId: string) => {
-    brewery: Brewery | undefined
+    brewery: BreweryWithParentsAndChildren | undefined
     isLoading: boolean
   }
 }
@@ -92,7 +104,9 @@ export interface SearchBreweryHookIf {
 
 export interface UpdateBreweryHookIf {
   useUpdate: () => {
-    update: (breweryRequest: Brewery) => Promise<void>
+    update: (breweryRequest: BreweryWithParentIds) => Promise<void>
+    hasError: boolean
     isLoading: boolean
+    isSuccess: boolean
   }
 }

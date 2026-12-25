@@ -22,8 +22,9 @@ test('creates brewery', async () => {
   const createBreweryIf: CreateBreweryIf = {
     useCreate: () => ({
       create: async (brewery: CreateBreweryRequest) => ({
-        ...brewery,
         id,
+        name: brewery.name,
+        country: brewery.country,
       }),
       isLoading: false,
     }),
@@ -67,8 +68,9 @@ test('creates brewery with country', async () => {
   const createBreweryIf: CreateBreweryIf = {
     useCreate: () => ({
       create: async (brewery: CreateBreweryRequest) => ({
-        ...brewery,
         id,
+        name: brewery.name,
+        country: brewery.country,
       }),
       isLoading: false,
     }),
@@ -92,5 +94,24 @@ test('creates brewery with country', async () => {
         country: 'FI',
       },
     ],
+  ])
+})
+
+test('creates brewery without parents', async () => {
+  const user = setupUser()
+  const create = mockFunction<
+    [brewery: CreateBreweryRequest],
+    Promise<Brewery>
+  >(async () => ({ id, name: 'Salama Brewing', country: undefined }))
+  const { getByPlaceholderText, getByRole } = render(
+    <CreateBrewery
+      select={() => undefined}
+      createBreweryIf={{ useCreate: () => ({ create, isLoading: false }) }}
+    />,
+  )
+  await user.type(getByPlaceholderText(namePlaceholder), 'Salama Brewing')
+  await user.click(getByRole('button', { name: 'Create' }))
+  assertDeepEqual(create.mock.calls, [
+    [{ name: 'Salama Brewing', country: undefined, parents: [] }],
   ])
 })

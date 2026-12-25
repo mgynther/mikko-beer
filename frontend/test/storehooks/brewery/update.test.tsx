@@ -10,13 +10,13 @@ import { render, waitFor } from '../../render'
 
 import updateBrewery from '../../../src/storehooks/brewery/update'
 import type {
-  Brewery,
+  BreweryWithParentIds,
   UseUpdateBrewery,
   ValidateBrewery,
 } from '../../../src/storehooks/brewery/types'
 import { setupUser } from '../../user-event'
 import { createErrorLogger } from '../../error-logger'
-import { buildBrewery } from './builders'
+import { buildBrewery, buildBreweryWithParentIds } from './builders'
 
 // Stubs for the store function and the validator, for the reason given in
 // get.test.tsx.
@@ -24,10 +24,14 @@ const validatedBrewery = buildBrewery()
 
 const updated = { brewery: { id: 'updated', name: 'Updated brewery' } }
 
-const brewery = buildBrewery()
+const brewery = buildBreweryWithParentIds({
+  parents: ['b3a1c9d2-5e4f-4a6b-8c7d-9e0f1a2b3c4d'],
+})
 
 interface HelperProps {
-  onUpdate: (brewery: Brewery) => void
+  hasError?: boolean
+  isSuccess?: boolean
+  onUpdate: (brewery: BreweryWithParentIds) => void
   onUpdated: () => void
   onError: () => void
   validate: ValidateBrewery
@@ -35,19 +39,23 @@ interface HelperProps {
 
 function Helper(props: HelperProps): React.JSX.Element {
   const useStoreUpdate: UseUpdateBrewery = () => ({
-    update: async (updatedBrewery: Brewery): Promise<unknown> => {
+    update: async (updatedBrewery: BreweryWithParentIds): Promise<unknown> => {
       props.onUpdate(updatedBrewery)
       return updated
     },
+    hasError: props.hasError ?? false,
     isLoading: false,
+    isSuccess: props.isSuccess ?? false,
   })
-  const { update, isLoading } = updateBrewery(
+  const { update, hasError, isLoading, isSuccess } = updateBrewery(
     useStoreUpdate,
     props.validate,
   ).useUpdate()
   return (
     <div>
       <div>{isLoading ? 'Loading' : 'Not loading'}</div>
+      <div>{hasError ? 'Failed' : 'Not failed'}</div>
+      <div>{isSuccess ? 'Succeeded' : 'Not succeeded'}</div>
       <button
         type='button'
         onClick={() => {
@@ -69,7 +77,7 @@ function Helper(props: HelperProps): React.JSX.Element {
 
 test('update brewery', async () => {
   const user = setupUser()
-  const onUpdate = mockFunction<[brewery: Brewery]>()
+  const onUpdate = mockFunction<[brewery: BreweryWithParentIds]>()
   const onUpdated = mockFunction<[]>()
   const onValidate = mockFunction<[result: unknown]>()
   const validate: ValidateBrewery = (result: unknown) => {
@@ -119,4 +127,32 @@ test('fail to update brewery that does not validate', async () => {
     assertCalled(onError)
   })
   assertCallCount(onUpdated, 0)
+})
+
+test('pass on whether the update failed or succeeded', () => {
+  const { getByText, rerender } = render(
+    <Helper
+      hasError={true}
+      isSuccess={false}
+      onUpdate={() => undefined}
+      onUpdated={() => undefined}
+      onError={() => undefined}
+      validate={() => validatedBrewery}
+    />,
+  )
+  assertDefined(getByText('Failed'))
+  assertDefined(getByText('Not succeeded'))
+
+  rerender(
+    <Helper
+      hasError={false}
+      isSuccess={true}
+      onUpdate={() => undefined}
+      onUpdated={() => undefined}
+      onError={() => undefined}
+      validate={() => validatedBrewery}
+    />,
+  )
+  assertDefined(getByText('Not failed'))
+  assertDefined(getByText('Succeeded'))
 })

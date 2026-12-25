@@ -1,10 +1,14 @@
 import { test } from '../test'
 import { assertDeepEqual, assertEqual, assertThrows } from '../assert'
 
-import type { Brewery, BreweryList } from '../../src/validation/brewery'
+import type {
+  Brewery,
+  BreweryList,
+  BreweryWithParentsAndChildren,
+} from '../../src/validation/brewery'
 
 import {
-  validateBreweryOrUndefined,
+  validateBreweryWithParentsAndChildrenOrUndefined,
   validateBrewery,
   validateBreweryListOrUndefined,
   validateBreweryList,
@@ -16,29 +20,104 @@ const validBrewery: Brewery = {
   country: undefined,
 }
 
-test('validateBreweryOrUndefined returns undefined for undefined', () => {
-  assertDeepEqual(validateBreweryOrUndefined(undefined), undefined)
+const mikkeller: Brewery = {
+  id: '5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902',
+  name: 'Mikkeller',
+  country: 'DK',
+}
+
+const aleSmith: Brewery = {
+  id: 'd4a7c2e8-6f19-4b3d-9c05-7e8a1b2f3c64',
+  name: 'AleSmith',
+  country: 'US',
+}
+
+const mikkellerUsa: BreweryWithParentsAndChildren = {
+  id: '71886b01-da24-41a0-9d98-6d485f2bb166',
+  name: 'Mikkeller USA',
+  country: 'US',
+  children: [],
+  parents: [aleSmith, mikkeller],
+}
+
+test('validate missing brewery with parents and children as undefined', () => {
+  assertDeepEqual(
+    validateBreweryWithParentsAndChildrenOrUndefined(undefined),
+    undefined,
+  )
 })
 
-test('validateBreweryOrUndefined returns brewery for valid input', () => {
-  assertDeepEqual(validateBreweryOrUndefined(validBrewery), validBrewery)
+test('validate brewery with parents and children', () => {
+  assertDeepEqual(
+    validateBreweryWithParentsAndChildrenOrUndefined(mikkellerUsa),
+    mikkellerUsa,
+  )
+  assertDeepEqual(
+    validateBreweryWithParentsAndChildrenOrUndefined({
+      ...mikkeller,
+      children: [mikkellerUsa],
+      parents: [],
+    }),
+    {
+      ...mikkeller,
+      children: [
+        { id: mikkellerUsa.id, name: mikkellerUsa.name, country: 'US' },
+      ],
+      parents: [],
+    },
+  )
 })
 
-test('validateBreweryOrUndefined throws for invalid input', () => {
-  assertThrows(() => validateBreweryOrUndefined({ id: 123 }))
+test('set missing countries of brewery and parents undefined', () => {
+  const result = validateBreweryWithParentsAndChildrenOrUndefined({
+    id: mikkellerUsa.id,
+    name: mikkellerUsa.name,
+    children: [],
+    parents: [{ id: mikkeller.id, name: mikkeller.name }],
+  })
+  assertEqual(Object.hasOwn(result ?? {}, 'country'), true)
+  assertEqual(Object.hasOwn(result?.parents[0] ?? {}, 'country'), true)
 })
 
-test('validateBreweryOrUndefined throws for missing name', () => {
+test('fail to validate brewery without parents', () => {
   assertThrows(() =>
-    validateBreweryOrUndefined({
+    validateBreweryWithParentsAndChildrenOrUndefined({
+      ...mikkeller,
+      children: [],
+    }),
+  )
+})
+
+test('fail to validate brewery without children', () => {
+  assertThrows(() =>
+    validateBreweryWithParentsAndChildrenOrUndefined({
+      ...mikkeller,
+      parents: [],
+    }),
+  )
+})
+
+test('fail to validate brewery with an invalid parent', () => {
+  assertThrows(() =>
+    validateBreweryWithParentsAndChildrenOrUndefined({
+      ...mikkeller,
+      children: [],
+      parents: [{ id: aleSmith.id }],
+    }),
+  )
+})
+
+test('validateBrewery throws for missing name', () => {
+  assertThrows(() =>
+    validateBrewery({
       id: 'ff5a9ed2-f0dc-4759-8e97-1a06e31c50d3',
     }),
   )
 })
 
-test('validateBreweryOrUndefined throws for missing id', () => {
+test('validateBrewery throws for missing id', () => {
   assertThrows(() =>
-    validateBreweryOrUndefined({
+    validateBrewery({
       name: 'Test Brewery',
     }),
   )

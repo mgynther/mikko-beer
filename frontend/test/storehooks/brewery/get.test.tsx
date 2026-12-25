@@ -6,16 +6,18 @@ import { render } from '../../render'
 import getBrewery from '../../../src/storehooks/brewery/get'
 import type {
   UseGetBrewery,
-  ValidateBreweryOrUndefined,
+  ValidateBreweryWithParentsAndChildrenOrUndefined,
 } from '../../../src/storehooks/brewery/types'
-import { buildBrewery } from './builders'
+import { buildBreweryWithParentsAndChildren } from './builders'
 
 // Both the store function and the validator are stubs. What the request looks
 // like is proven in the store layer and what a valid brewery looks like in
 // the validation layer; what is proven here is that the response reaches the
 // validator through the envelope and that the validator's result reaches the
 // interface.
-const validatedBrewery = buildBrewery({ name: 'Validated brewery' })
+const validatedBrewery = buildBreweryWithParentsAndChildren({
+  name: 'Validated brewery',
+})
 
 const breweryId = 'ef20147e-c396-48c6-a314-ceef15a42ca5'
 
@@ -31,7 +33,9 @@ function Helper(props: HelperProps): React.JSX.Element {
     props.onGet(id)
     return { data: props.data, isLoading: props.isLoading }
   }
-  const validate: ValidateBreweryOrUndefined = (result: unknown) => {
+  const validate: ValidateBreweryWithParentsAndChildrenOrUndefined = (
+    result: unknown,
+  ) => {
     props.onValidate(result)
     return result === undefined ? undefined : validatedBrewery
   }

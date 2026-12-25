@@ -112,7 +112,7 @@ import {
   validateBrewery,
   validateBreweryList,
   validateBreweryListOrUndefined,
-  validateBreweryOrUndefined,
+  validateBreweryWithParentsAndChildrenOrUndefined,
 } from '../validation/brewery'
 
 import createBrewery from '../storehooks/brewery/create'
@@ -305,7 +305,7 @@ function StoreApp(props: {
   )
   const getBreweryIf: GetBreweryIf = getBrewery(
     useGetBrewery,
-    validateBreweryOrUndefined,
+    validateBreweryWithParentsAndChildrenOrUndefined,
   )
   const listBreweriesIf: ListBreweriesIf = {
     ...listBreweries(
@@ -330,6 +330,7 @@ function StoreApp(props: {
   const updateBreweryIf: UpdateBreweryIf = {
     ...updateBrewery(useUpdateBrewery, validateBrewery),
     getLogin,
+    searchBreweryIf,
   }
   const selectBreweryIf: SelectBreweryIf = {
     create: createBreweryIf,

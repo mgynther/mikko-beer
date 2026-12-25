@@ -3,12 +3,14 @@ import {
   assertCallCount,
   assertCalled,
   assertCalledWith,
+  assertDeepEqual,
   assertDefined,
 } from '../assert'
 import { mockFunction } from '../mock'
 import { render, waitFor } from '../render'
 
 import { createServer } from './server'
+import type { ReceivedRequest } from './server'
 import { createMemoryStorage } from '../memory-storage'
 import { setupUser } from '../user-event'
 
@@ -37,6 +39,7 @@ const brewery = {
   country: 'Finland',
 }
 const breweryResponse = { brewery }
+const parents = ['b3a1c9d2-5e4f-4a6b-8c7d-9e0f1a2b3c4d']
 const breweryListResponse = { breweries: [brewery] }
 
 function GetBreweryHelper(props: { breweryId: string }): React.JSX.Element {
@@ -256,6 +259,7 @@ function CreateBreweryHelper(props: TriggerProps): React.JSX.Element {
               await create({
                 name: brewery.name,
                 country: brewery.country,
+                parents,
               }),
             )
           })().catch(createErrorLogger('create failed', console.error))
@@ -271,11 +275,13 @@ test('create brewery', async () => {
   const server = await createServer()
   const webStorage = createMemoryStorage()
   const user = setupUser()
+  const onRequest = mockFunction<[request: ReceivedRequest]>()
   server.addResponse({
     method: 'POST',
     pathname: '/api/v1/brewery',
     response: breweryResponse,
     status: 201,
+    onRequest,
   })
 
   const onResult = mockFunction<[result: unknown]>()
@@ -290,21 +296,32 @@ test('create brewery', async () => {
   await waitFor(() => {
     assertCalledWith(onResult, [breweryResponse])
   })
+  assertDeepEqual(onRequest.mock.calls[0]?.[0].body, {
+    name: brewery.name,
+    country: brewery.country,
+    parents,
+  })
   await waitFor(() => {
     assertDefined(getByText('Not loading'))
   })
 })
 
 function UpdateBreweryHelper(props: TriggerProps): React.JSX.Element {
-  const { update, isLoading } = useUpdateBrewery()
+  const { update, hasError, isLoading, isSuccess } = useUpdateBrewery()
   return (
     <div>
       <div>{isLoading ? 'Loading' : 'Not loading'}</div>
+      <div>{hasError ? 'Failed' : 'Not failed'}</div>
+      <div>{isSuccess ? 'Succeeded' : 'Not succeeded'}</div>
       <button
         type='button'
         onClick={() => {
           ;(async (): Promise<void> => {
-            props.onResult(await update(brewery))
+            try {
+              props.onResult(await update({ ...brewery, parents }))
+            } catch {
+              props.onError()
+            }
           })().catch(createErrorLogger('update failed', console.error))
         }}
       >
@@ -318,11 +335,13 @@ test('update brewery', async () => {
   const server = await createServer()
   const webStorage = createMemoryStorage()
   const user = setupUser()
+  const onRequest = mockFunction<[request: ReceivedRequest]>()
   server.addResponse({
     method: 'PUT',
     pathname: `/api/v1/brewery/${breweryId}`,
     response: breweryResponse,
     status: 200,
+    onRequest,
   })
 
   const onResult = mockFunction<[result: unknown]>()
@@ -338,6 +357,41 @@ test('update brewery', async () => {
     assertCalledWith(onResult, [breweryResponse])
   })
   await waitFor(() => {
-    assertDefined(getByText('Not loading'))
+    assertDefined(getByText('Succeeded'))
   })
+  assertDefined(getByText('Not failed'))
+  assertDefined(getByText('Not loading'))
+  assertDeepEqual(onRequest.mock.calls[0]?.[0].body, {
+    name: brewery.name,
+    country: brewery.country,
+    parents,
+  })
+})
+
+// The update rejects as well, and the form reads the outcome from hasError.
+test('fail to update brewery', async () => {
+  const server = await createServer()
+  const webStorage = createMemoryStorage()
+  const user = setupUser()
+  server.addResponse({
+    method: 'PUT',
+    pathname: `/api/v1/brewery/${breweryId}`,
+    response: { error: { code: 'CyclicBreweryRelationship' } },
+    status: 400,
+  })
+
+  const onError = mockFunction<[]>()
+  const StoreProvider = createStoreProvider(server.url, webStorage)
+  const { getByRole, getByText } = render(
+    <StoreProvider>
+      <UpdateBreweryHelper onResult={() => undefined} onError={onError} />
+    </StoreProvider>,
+  )
+
+  await user.click(getByRole('button', { name: 'Update' }))
+  await waitFor(() => {
+    assertDefined(getByText('Failed'))
+  })
+  assertCalled(onError)
+  assertDefined(getByText('Not succeeded'))
 })

@@ -265,6 +265,7 @@ const storeIf: StoreIf = {
   updateBreweryIf: {
     useUpdate: dontCall,
     getLogin: getUndefinedLogin,
+    searchBreweryIf,
   },
   listContainersIf: {
     useList: () => ({
