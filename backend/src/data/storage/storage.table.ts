@@ -20,6 +20,7 @@ export interface DbJoinedStorage {
   breweries: Array<{
     brewery_id: string
     name: string
+    country: string | null
   }>
   best_before: Date
   container_id: string

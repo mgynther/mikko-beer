@@ -39,7 +39,9 @@ function read(id: string, name: string, { brewery, style }: Origin): ReadBeer {
   return {
     id,
     name,
-    breweries: [{ id: brewery.id, name: brewery.name }],
+    breweries: [
+      { id: brewery.id, name: brewery.name, country: brewery.country },
+    ],
     styles: [{ id: style.id, name: style.name }],
   }
 }
@@ -55,6 +57,7 @@ suite('beer tests', () => {
 
   async function createOrigin(
     breweryName: string,
+    country: string,
     styleName: string,
   ): Promise<Origin> {
     const [styleRes, breweryRes] = await Promise.all([
@@ -65,7 +68,7 @@ suite('beer tests', () => {
       ),
       ctx.request.post<{ brewery: CreatedOrUpdatedBrewery }>(
         `/api/v1/brewery`,
-        { name: breweryName },
+        { name: breweryName, country },
         ctx.adminAuthHeaders(),
       ),
     ])
@@ -85,7 +88,7 @@ suite('beer tests', () => {
   }
 
   test('create a beer', async () => {
-    const origin = await createOrigin('Lindemans', 'Kriek')
+    const origin = await createOrigin('Lindemans', 'BE', 'Kriek')
     const request = beerRequest('Lindemans Kriek', origin)
 
     const res = await ctx.request.post<BeerBody>(
@@ -99,7 +102,7 @@ suite('beer tests', () => {
   })
 
   test('find a beer', async () => {
-    const origin = await createOrigin('Lindemans', 'Kriek')
+    const origin = await createOrigin('Lindemans', 'BE', 'Kriek')
     const id = await createBeer(beerRequest('Lindemans Kriek', origin))
 
     const res = await ctx.request.get<ReadBeerBody>(
@@ -115,8 +118,8 @@ suite('beer tests', () => {
   // which only reading it back shows.
   test('update a beer', async () => {
     const [kriek, ipa] = await Promise.all([
-      createOrigin('Lindemans', 'Kriek'),
-      createOrigin('Sierra Nevada', 'IPA'),
+      createOrigin('Lindemans', 'BE', 'Kriek'),
+      createOrigin('Sierra Nevada', 'US', 'IPA'),
     ])
     const id = await createBeer(beerRequest('Lindemans Kriek', kriek))
     const update = beerRequest('Torpedo', ipa)
@@ -137,7 +140,7 @@ suite('beer tests', () => {
   })
 
   test('list beers', async () => {
-    const origin = await createOrigin('Lindemans', 'Kriek')
+    const origin = await createOrigin('Lindemans', 'BE', 'Kriek')
     const id = await createBeer(beerRequest('Lindemans Kriek', origin))
 
     const res = await ctx.request.get<BeerListBody>(
@@ -154,8 +157,8 @@ suite('beer tests', () => {
 
   test('search beers', async () => {
     const [kriek, ipa] = await Promise.all([
-      createOrigin('Lindemans', 'Kriek'),
-      createOrigin('Sierra Nevada', 'IPA'),
+      createOrigin('Lindemans', 'BE', 'Kriek'),
+      createOrigin('Sierra Nevada', 'US', 'IPA'),
     ])
     const [id] = await Promise.all([
       createBeer(beerRequest('Lindemans Kriek', kriek)),

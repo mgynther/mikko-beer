@@ -19,6 +19,7 @@ export interface ReadBeer {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   styles: Array<{
     id: string

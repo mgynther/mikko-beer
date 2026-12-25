@@ -43,7 +43,7 @@ const readStorage: ReadStorage = {
   beerId,
   beerName: 'Pilsner Urquell',
   bestBefore: '2027-06-30T00:00:00.000Z',
-  breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj' }],
+  breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj', country: 'CZ' }],
   container: { id: containerId, type: 'bottle', size: '0.50' },
   createdAt: '2026-09-01T12:00:00.000Z',
   hasReview: false,

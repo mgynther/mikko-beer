@@ -45,6 +45,7 @@ export interface BeerWithBreweriesAndStyles {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   styles: Style[]
 }

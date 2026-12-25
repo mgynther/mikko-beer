@@ -33,6 +33,7 @@ export interface ReadStorage {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   container: {
     id: string

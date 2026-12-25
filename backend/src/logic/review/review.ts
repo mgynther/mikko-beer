@@ -49,6 +49,7 @@ export interface JoinedReview {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   container: Container
   location:

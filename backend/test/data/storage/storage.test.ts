@@ -84,22 +84,23 @@ interface Shelf {
 // A Lindemans kriek, a cream ale that Nokian Panimo brews with Sonnisaari
 // and that is both an ale and a lager, and a Nokian Panimo IPA, which is an
 // ale. Their best before dates are in that order. The cream ale's breweries
-// and styles are linked in reverse order of their names.
+// and styles are linked in reverse order of their names. Sonnisaari has no
+// country.
 async function insertShelf(db: Database): Promise<Shelf> {
   return await db.executeReadWriteTransaction(async (trx: Transaction) => {
     const [lindemans, nokian, sonnisaari, kriekStyle, ale, lager, container] =
       await Promise.all([
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Lindemans' }),
+          buildNewBrewery({ name: 'Lindemans', country: 'BE' }),
         ),
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Nokian Panimo' }),
+          buildNewBrewery({ name: 'Nokian Panimo', country: 'FI' }),
         ),
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Sonnisaari' }),
+          buildNewBrewery({ name: 'Sonnisaari', country: undefined }),
         ),
         styleRepository.insertStyle(trx, buildNewStyle({ name: 'Kriek' })),
         styleRepository.insertStyle(trx, buildNewStyle({ name: 'Ale' })),
@@ -109,7 +110,11 @@ async function insertShelf(db: Database): Promise<Shelf> {
 
     async function insertShelvedBeer(
       name: string,
-      breweries: Array<{ id: string; name: string }>,
+      breweries: Array<{
+        id: string
+        name: string
+        country: string | undefined
+      }>,
       styles: Array<{ id: string; name: string }>,
       bestBefore: string,
     ): Promise<JoinedWithoutCreation> {
@@ -130,7 +135,7 @@ async function insertShelf(db: Database): Promise<Shelf> {
         beerId: beer.id,
         beerName: beer.name,
         bestBefore: storage.bestBefore,
-        breweries: byName(breweries).map(({ id, name }) => ({ id, name })),
+        breweries: byName(breweries),
         container,
         hasReview: false,
         styles: byName(styles).map(({ id, name }) => ({ id, name })),

@@ -289,6 +289,7 @@ type ListPossibleColumns =
   | 'beer.name as beer_name'
   | 'brewery.brewery_id as brewery_id'
   | 'brewery.name as brewery_name'
+  | 'brewery.country as brewery_country'
   | 'style.style_id as style_id'
   | 'style.name as style_name'
   | 'container.container_id as container_id'
@@ -308,6 +309,7 @@ const listColumns: ListPossibleColumns[] = [
   'beer.name as beer_name',
   'brewery.brewery_id as brewery_id',
   'brewery.name as brewery_name',
+  'brewery.country as brewery_country',
   'style.style_id as style_id',
   'style.name as style_name',
   'container.container_id as container_id',
@@ -325,6 +327,7 @@ export interface JoinedReview {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   container: {
     id: string
@@ -478,6 +481,7 @@ interface InternalJoinedReview {
   beer_name: string
   brewery_id: string
   brewery_name: string
+  brewery_country: string | null
   container_id: string
   container_size: string
   container_type: string
@@ -505,6 +509,7 @@ function parseReviewRows(reviews: InternalJoinedReview[]): DbJoinedReview[] {
         existing.breweries.push({
           brewery_id: review.brewery_id,
           name: review.brewery_name,
+          country: review.brewery_country,
         })
       }
       if (
@@ -531,6 +536,7 @@ function parseReviewRows(reviews: InternalJoinedReview[]): DbJoinedReview[] {
           {
             brewery_id: review.brewery_id,
             name: review.brewery_name,
+            country: review.brewery_country,
           },
         ],
         styles: [
@@ -575,6 +581,7 @@ function toJoinedReviews(reviewRows: DbJoinedReview[]): JoinedReview[] {
     breweries: row.breweries.map((brewery) => ({
       id: brewery.brewery_id,
       name: brewery.name,
+      country: brewery.country ?? undefined,
     })),
     container: {
       id: row.container_id,

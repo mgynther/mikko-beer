@@ -36,6 +36,7 @@ export interface DbJoinedReview {
   breweries: Array<{
     brewery_id: string
     name: string
+    country: string | null
   }>
   additional_info: string
   container_id: string

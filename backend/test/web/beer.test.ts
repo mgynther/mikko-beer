@@ -36,7 +36,7 @@ const beerBody: BeerBody = {
 const readBeer: ReadBeer = {
   id: beerId,
   name: 'Pilsner Urquell',
-  breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj' }],
+  breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj', country: 'CZ' }],
   styles: [{ id: styleId, name: 'Lager' }],
 }
 

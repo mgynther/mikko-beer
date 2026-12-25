@@ -83,10 +83,7 @@ suite('beer tests', () => {
         ])
         return {
           beers: [severinBeer, smörreBeer],
-          breweries: [koskipanimoBrewery, fabrikenBrewery].map((brewery) => ({
-            id: brewery.id,
-            name: brewery.name,
-          })),
+          breweries: [koskipanimoBrewery, fabrikenBrewery],
           style,
         }
       },
@@ -322,18 +319,19 @@ suite('beer tests', () => {
   }
 
   // A cream ale by two breweries, both an ale and a lager, linked in reverse
-  // order of the names. The breweries and styles are returned by name.
+  // order of the names. The breweries and styles are returned by name, and
+  // only one of the breweries has a country.
   async function insertCreamAle(db: Database): Promise<CreamAle> {
     return await db.executeReadWriteTransaction(async (trx: Transaction) => {
       const [beer, sierraNevada, brewdog, lager, ale] = await Promise.all([
         beerRepository.insertBeer(trx, buildNewBeer({ name: 'Cream Ale' })),
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Sierra Nevada' }),
+          buildNewBrewery({ name: 'Sierra Nevada', country: 'US' }),
         ),
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Brewdog' }),
+          buildNewBrewery({ name: 'Brewdog', country: undefined }),
         ),
         styleRepository.insertStyle(trx, buildNewStyle({ name: 'Lager' })),
         styleRepository.insertStyle(trx, buildNewStyle({ name: 'Ale' })),
@@ -350,10 +348,7 @@ suite('beer tests', () => {
       ])
       return {
         beer,
-        breweries: [brewdog, sierraNevada].map(({ id, name }) => ({
-          id,
-          name,
-        })),
+        breweries: [brewdog, sierraNevada],
         styles: [ale, lager],
       }
     })
@@ -482,7 +477,7 @@ suite('beer tests', () => {
         ])
         return beers.map((beer: Beer) => ({
           ...beer,
-          breweries: [{ id: brewery.id, name: brewery.name }],
+          breweries: [brewery],
           styles: [style],
         }))
       },

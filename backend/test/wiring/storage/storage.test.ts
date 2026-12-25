@@ -27,6 +27,7 @@ import type { CreatedOrUpdatedStyle } from '../../../src/web/style/style.js'
 interface Names {
   beer: string
   brewery: string
+  country: string
   style: string
 }
 
@@ -46,12 +47,14 @@ interface StorageRequest {
 const lindemansKriek: Names = {
   beer: 'Lindemans Kriek',
   brewery: 'Lindemans',
+  country: 'BE',
   style: 'Kriek',
 }
 
 const nokianIpa: Names = {
   beer: 'Nokian IPA',
   brewery: 'Nokian Panimo',
+  country: 'FI',
   style: 'IPA',
 }
 
@@ -79,7 +82,9 @@ function read(
     beerId: beer.id,
     beerName: beer.name,
     bestBefore: storage.bestBefore,
-    breweries: [{ id: brewery.id, name: brewery.name }],
+    breweries: [
+      { id: brewery.id, name: brewery.name, country: brewery.country },
+    ],
     container,
     createdAt,
     hasReview: false,
@@ -117,7 +122,7 @@ suite('storage tests', () => {
       ),
       ctx.request.post<{ brewery: CreatedOrUpdatedBrewery }>(
         `/api/v1/brewery`,
-        { name: names.brewery },
+        { name: names.brewery, country: names.country },
         ctx.adminAuthHeaders(),
       ),
     ])

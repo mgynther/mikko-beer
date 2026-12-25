@@ -36,6 +36,7 @@ export interface JoinedStorage {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   container: Container
   createdAt: Date

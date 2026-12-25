@@ -79,6 +79,7 @@ export interface JoinedStorage {
   breweries: Array<{
     id: string
     name: string
+    country: string | undefined
   }>
   container: {
     id: string
@@ -116,6 +117,7 @@ export async function findStorageById(
       'beer.name as beer_name',
       'brewery.brewery_id as brewery_id',
       'brewery.name as brewery_name',
+      'brewery.country as brewery_country',
       'container.container_id as container_id',
       'container.size as container_size',
       'container.type as container_type',
@@ -164,6 +166,7 @@ type PossibleListColumns =
   | 'beer.name as beer_name'
   | 'brewery.brewery_id as brewery_id'
   | 'brewery.name as brewery_name'
+  | 'brewery.country as brewery_country'
   | 'style.style_id as style_id'
   | 'style.name as style_name'
   | 'container.container_id as container_id'
@@ -179,6 +182,7 @@ const listColumns: PossibleListColumns[] = [
   'beer.name as beer_name',
   'brewery.brewery_id as brewery_id',
   'brewery.name as brewery_name',
+  'brewery.country as brewery_country',
   'style.style_id as style_id',
   'style.name as style_name',
   'container.container_id as container_id',
@@ -348,6 +352,7 @@ interface InternalJoinedStorage {
   beer_name: string
   brewery_id: string
   brewery_name: string
+  brewery_country: string | null
   container_id: string
   container_size: string
   container_type: string
@@ -375,6 +380,7 @@ function parseBreweryStorageRows(
         existing.breweries.push({
           brewery_id: storage.brewery_id,
           name: storage.brewery_name,
+          country: storage.brewery_country,
         })
       }
       if (
@@ -395,6 +401,7 @@ function parseBreweryStorageRows(
           {
             brewery_id: storage.brewery_id,
             name: storage.brewery_name,
+            country: storage.brewery_country,
           },
         ],
         styles: [
@@ -434,6 +441,7 @@ function toJoinedStorages(storageRows: DbJoinedStorage[]): JoinedStorage[] {
     breweries: row.breweries.map((brewery) => ({
       id: brewery.brewery_id,
       name: brewery.name,
+      country: brewery.country ?? undefined,
     })),
     container: {
       id: row.container_id,

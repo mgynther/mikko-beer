@@ -47,7 +47,7 @@ const listedReview: ListedReview = {
   additionalInfo: '',
   beerId,
   beerName: 'Pilsner Urquell',
-  breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj' }],
+  breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj', country: 'CZ' }],
   container: { id: containerId, type: 'bottle', size: '0.50' },
   location: { id: locationId, name: 'Pivovarský dům' },
   rating: 8,

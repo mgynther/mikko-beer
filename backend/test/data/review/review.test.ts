@@ -172,18 +172,19 @@ interface Collaboration {
 // Nokian Panimo and Sonnisaari brew a cream ale together, which is both an
 // ale and a lager, so a review of it joins to two breweries and two styles.
 // It is reviewed at Kuja and later without a location. The breweries and
-// styles are linked in reverse order of their names.
+// styles are linked in reverse order of their names, and only Nokian Panimo
+// has a country.
 async function insertCollaboration(db: Database): Promise<Collaboration> {
   return await db.executeReadWriteTransaction(async (trx: Transaction) => {
     const [nokian, sonnisaari, ale, lager, container, kuja, creamAle] =
       await Promise.all([
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Nokian Panimo' }),
+          buildNewBrewery({ name: 'Nokian Panimo', country: 'FI' }),
         ),
         breweryRepository.insertBrewery(
           trx,
-          buildNewBrewery({ name: 'Sonnisaari' }),
+          buildNewBrewery({ name: 'Sonnisaari', country: undefined }),
         ),
         styleRepository.insertStyle(trx, buildNewStyle({ name: 'Ale' })),
         styleRepository.insertStyle(trx, buildNewStyle({ name: 'Lager' })),
@@ -246,7 +247,7 @@ function joined(collaboration: Collaboration, review: Review): JoinedReview {
     additionalInfo: review.additionalInfo,
     beerId: creamAle.id,
     beerName: creamAle.name,
-    breweries: breweries.map(({ id, name }) => ({ id, name })),
+    breweries,
     container,
     location: review.location === kuja.id ? kuja : undefined,
     rating: review.rating,

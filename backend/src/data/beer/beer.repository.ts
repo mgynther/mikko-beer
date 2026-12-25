@@ -118,6 +118,7 @@ export async function updateBeer(
 export interface Brewery {
   id: string
   name: string
+  country: string | undefined
 }
 
 export interface Style {
@@ -150,6 +151,7 @@ export async function findBeerById(
       'beer.created_at',
       'brewery.brewery_id as brewery_id',
       'brewery.name as brewery_name',
+      'brewery.country as brewery_country',
       'style.style_id as style_id',
       'style.name as style_name',
     ])
@@ -170,7 +172,11 @@ export async function findBeerById(
   beerRows.forEach((row) => {
     if (!breweryIds[row.brewery_id]) {
       breweryIds[row.brewery_id] = true
-      breweries.push({ id: row.brewery_id, name: row.brewery_name })
+      breweries.push({
+        id: row.brewery_id,
+        name: row.brewery_name,
+        country: row.brewery_country ?? undefined,
+      })
     }
     if (!styleIds[row.style_id]) {
       styleIds[row.style_id] = true
@@ -195,6 +201,7 @@ interface JoinedBeerRow {
   created_at: Date
   brewery_id: string
   brewery_name: string
+  brewery_country: string | null
   style_id: string
   style_name: string
 }
@@ -216,6 +223,7 @@ type BeerListPossibleColumns =
   | 'beer.created_at'
   | 'brewery.brewery_id as brewery_id'
   | 'brewery.name as brewery_name'
+  | 'brewery.country as brewery_country'
   | 'style.style_id as style_id'
   | 'style.name as style_name'
 
@@ -225,6 +233,7 @@ const beerListColumns: BeerListPossibleColumns[] = [
   'beer.created_at',
   'brewery.brewery_id as brewery_id',
   'brewery.name as brewery_name',
+  'brewery.country as brewery_country',
   'style.style_id as style_id',
   'style.name as style_name',
 ]
@@ -300,6 +309,7 @@ function toBeersWithBreweriesAndStyles(
       beerMap[beer.beer_id].breweries.push({
         id: beer.brewery_id,
         name: beer.brewery_name,
+        country: beer.brewery_country ?? undefined,
       })
     }
     function isMatchingStyle(style: Style): boolean {
