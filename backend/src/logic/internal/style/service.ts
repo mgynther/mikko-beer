@@ -28,6 +28,7 @@ export async function createStyle(
   )
   const styleId = 'validation id for new style'
 
+  await createStyleIf.lockRelationships()
   if (request.parents.length > 0) {
     await lockParents(createStyleIf.lockStyles, request.parents)
   }
@@ -57,6 +58,7 @@ export async function updateStyle(
   log: log,
 ): Promise<StyleWithParentIds> {
   log('INFO', 'update style', styleId)
+  await updateStyleIf.lockRelationships()
   if (request.parents.length > 0) {
     await lockParents(updateStyleIf.lockStyles, request.parents)
   }

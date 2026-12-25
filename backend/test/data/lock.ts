@@ -30,3 +30,32 @@ export async function assertLockHoldsOffWrite(
 
   assertDeepEqual(events, ['locking transaction ended', 'written'])
 }
+
+// The counterpart of assertLockHoldsOffWrite: while one transaction holds the
+// lock, the access in another finishes before the locking one ends.
+export async function assertLockLetsThrough(
+  db: Database,
+  lock: (trx: Transaction) => Promise<unknown>,
+  access: (trx: Transaction) => Promise<unknown>,
+): Promise<void> {
+  const events: string[] = []
+  let locked: () => void = () => undefined
+  const wasLocked = new Promise<void>((resolve) => {
+    locked = resolve
+  })
+
+  const locking = db.executeReadWriteTransaction(async (trx: Transaction) => {
+    await lock(trx)
+    locked()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    events.push('locking transaction ended')
+  })
+  await wasLocked
+  const accessing = db.executeReadWriteTransaction(async (trx: Transaction) => {
+    await access(trx)
+    events.push('accessed')
+  })
+  await Promise.all([locking, accessing])
+
+  assertDeepEqual(events, ['accessed', 'locking transaction ended'])
+}

@@ -7,7 +7,7 @@ import {
   afterEach,
 } from '../../test.js'
 
-import { assertLockHoldsOffWrite } from '../lock.js'
+import { assertLockHoldsOffWrite, assertLockLetsThrough } from '../lock.js'
 import { TestContext } from '../test-context.js'
 import type { Database, Transaction } from '../../../src/data/database.js'
 import * as styleRepository from '../../../src/data/style/style.repository.js'
@@ -232,6 +232,39 @@ suite('style tests', () => {
         await styleRepository.lockStyles(trx, [style.id]),
       async (trx: Transaction) =>
         await styleRepository.updateStyle(trx, { ...style, name: 'IPA' }),
+    )
+  })
+
+  test('keep relationships from being written while they are locked', async () => {
+    const [ale, ipa] = await insertStyles(['Ale', 'IPA'])
+    await assertLockHoldsOffWrite(
+      ctx.db,
+      async (trx: Transaction) =>
+        await styleRepository.lockStyleRelationships(trx),
+      async (trx: Transaction) =>
+        await styleRepository.insertStyleRelationships(trx, [
+          { parent: ale.id, child: ipa.id },
+        ]),
+    )
+  })
+
+  test('keep relationships from being locked again while they are locked', async () => {
+    await assertLockHoldsOffWrite(
+      ctx.db,
+      async (trx: Transaction) =>
+        await styleRepository.lockStyleRelationships(trx),
+      async (trx: Transaction) =>
+        await styleRepository.lockStyleRelationships(trx),
+    )
+  })
+
+  test('let locked relationships be read', async () => {
+    await assertLockLetsThrough(
+      ctx.db,
+      async (trx: Transaction) =>
+        await styleRepository.lockStyleRelationships(trx),
+      async (trx: Transaction) =>
+        await styleRepository.listStyleRelationships(trx),
     )
   })
 

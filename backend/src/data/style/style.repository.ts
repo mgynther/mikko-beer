@@ -1,3 +1,5 @@
+import { sql } from 'kysely'
+
 import type { Database, Transaction } from '../database.js'
 import type { StyleRow, StyleRelationshipRow } from './style.table.js'
 import { contains } from '../record.js'
@@ -56,6 +58,17 @@ export async function deleteStyleChildRelationships(
     .deleteFrom('style_relationship')
     .where('style_relationship.child', '=', childStyleId)
     .execute()
+}
+
+// Holds off another lock like it and every write to the table until the
+// transaction ends, and lets reads through. At READ COMMITTED, which the
+// transactions run at, each statement after the lock is granted sees all the
+// relationships committed before it, so a check that reads them then works on
+// the current hierarchy.
+export async function lockStyleRelationships(trx: Transaction): Promise<void> {
+  await sql`LOCK TABLE style_relationship IN SHARE ROW EXCLUSIVE MODE`.execute(
+    trx.trx(),
+  )
 }
 
 export async function listStyleRelationships(

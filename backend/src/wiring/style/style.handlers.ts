@@ -48,6 +48,7 @@ export function createStyleHandlers(context: Context): StyleHandlers {
             const createIf: CreateStyleIf = {
               create: async (style: NewStyle): Promise<Style> =>
                 await styleRepository.insertStyle(trx, style),
+              lockRelationships: createRelationshipLocker(trx),
               lockStyles: createStyleLocker(trx),
               insertParents: createParentInserter(trx),
               listAllRelationships: createLister(trx),
@@ -75,6 +76,7 @@ export function createStyleHandlers(context: Context): StyleHandlers {
             const updateIf: UpdateStyleIf = {
               update: async (style: Style): Promise<Style | undefined> =>
                 await styleRepository.updateStyle(trx, style),
+              lockRelationships: createRelationshipLocker(trx),
               lockStyles: createStyleLocker(trx),
               insertParents: createParentInserter(trx),
               listAllRelationships: createLister(trx),
@@ -149,6 +151,12 @@ function createParentInserter(
 function createLister(trx: Transaction): () => Promise<StyleRelationship[]> {
   return async function (): Promise<StyleRelationship[]> {
     return await styleRepository.listStyleRelationships(trx)
+  }
+}
+
+function createRelationshipLocker(trx: Transaction): () => Promise<void> {
+  return async function (): Promise<void> {
+    await styleRepository.lockStyleRelationships(trx)
   }
 }
 

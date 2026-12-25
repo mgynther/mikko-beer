@@ -60,6 +60,8 @@ suite('style service unit tests', () => {
     return []
   }
 
+  async function lockRelationships(): Promise<void> {}
+
   async function noRelationships(): Promise<StyleRelationship[]> {
     return []
   }
@@ -82,6 +84,7 @@ suite('style service unit tests', () => {
       parents: [],
     }
     const createStyleIf: CreateStyleIf = {
+      lockRelationships,
       create,
       insertParents: notCalled,
       listAllRelationships: noRelationships,
@@ -100,6 +103,7 @@ suite('style service unit tests', () => {
 
   test('create style with parent', async () => {
     const createIf: CreateStyleIf = {
+      lockRelationships,
       create,
       lockStyles: lockParent,
       insertParents: insertRelationship,
@@ -119,6 +123,7 @@ suite('style service unit tests', () => {
 
   test('fail to create style with invalid parent', async () => {
     const createIf: CreateStyleIf = {
+      lockRelationships,
       create,
       lockStyles: async () => {
         return []
@@ -137,6 +142,7 @@ suite('style service unit tests', () => {
       parents: [parentStyle.id],
     }
     const createIf: CreateStyleIf = {
+      lockRelationships,
       create,
       lockStyles: lockParent,
       insertParents: notCalled,
@@ -154,6 +160,31 @@ suite('style service unit tests', () => {
     }, cyclicRelationshipError)
   })
 
+  test('create locks the relationships before the parents and reading them', async () => {
+    const events: string[] = []
+    const createIf: CreateStyleIf = {
+      create,
+      lockRelationships: async () => {
+        events.push('relationships locked')
+      },
+      lockStyles: async (parents: string[]) => {
+        events.push('parents locked')
+        return parents
+      },
+      insertParents: insertRelationship,
+      listAllRelationships: async () => {
+        events.push('relationships read')
+        return []
+      },
+    }
+    await styleService.createStyle(createIf, createWithParentRequest, log)
+    assertDeepEqual(events, [
+      'relationships locked',
+      'parents locked',
+      'relationships read',
+    ])
+  })
+
   async function deleteStyleChildRelationships(styleId: string): Promise<void> {
     assertEqual(styleId, style.id)
   }
@@ -169,6 +200,7 @@ suite('style service unit tests', () => {
       parents: [],
     }
     const updateIf: UpdateStyleIf = {
+      lockRelationships,
       update,
       lockStyles: noParentLocking,
       insertParents: notCalled,
@@ -190,6 +222,7 @@ suite('style service unit tests', () => {
 
   test('update with parent', async () => {
     const updateIf: UpdateStyleIf = {
+      lockRelationships,
       update,
       lockStyles: lockParent,
       insertParents: insertRelationship,
@@ -212,6 +245,7 @@ suite('style service unit tests', () => {
   // Its relationships are left alone, as there is no style to have them.
   test('fail to update style that does not exist', async () => {
     const updateIf: UpdateStyleIf = {
+      lockRelationships,
       update: async () => undefined,
       lockStyles: lockParent,
       insertParents: notCalled,
@@ -230,6 +264,7 @@ suite('style service unit tests', () => {
 
   test('fail to update with invalid parent', async () => {
     const updateIf: UpdateStyleIf = {
+      lockRelationships,
       update,
       lockStyles: async () => {
         return []
@@ -254,6 +289,7 @@ suite('style service unit tests', () => {
       parents: [parentStyle.id],
     }
     const updateIf: UpdateStyleIf = {
+      lockRelationships,
       update,
       lockStyles: lockParent,
       insertParents: notCalled,
@@ -270,6 +306,37 @@ suite('style service unit tests', () => {
     await expectReject(async () => {
       await styleService.updateStyle(updateIf, style.id, request, log)
     }, cyclicRelationshipError)
+  })
+
+  test('update locks the relationships before the parents and reading them', async () => {
+    const events: string[] = []
+    const updateIf: UpdateStyleIf = {
+      update,
+      lockRelationships: async () => {
+        events.push('relationships locked')
+      },
+      lockStyles: async (parents: string[]) => {
+        events.push('parents locked')
+        return parents
+      },
+      insertParents: insertRelationship,
+      deleteStyleChildRelationships,
+      listAllRelationships: async () => {
+        events.push('relationships read')
+        return []
+      },
+    }
+    await styleService.updateStyle(
+      updateIf,
+      style.id,
+      updateWithParentRequest,
+      log,
+    )
+    assertDeepEqual(events, [
+      'relationships locked',
+      'parents locked',
+      'relationships read',
+    ])
   })
 
   test('find style', async () => {

@@ -33,6 +33,7 @@ const invalidStyleRequest = {
 // Every parent a request refers to exists.
 const createIf: CreateStyleIf = {
   create: async () => style,
+  lockRelationships: async () => {},
   lockStyles: async (ids: string[]) => ids,
   insertParents: async () => {},
   listAllRelationships: async () => [],
@@ -40,6 +41,7 @@ const createIf: CreateStyleIf = {
 
 const updateIf: UpdateStyleIf = {
   update: async () => style,
+  lockRelationships: async () => {},
   lockStyles: async (ids: string[]) => ids,
   insertParents: async () => {},
   listAllRelationships: async () => [],
