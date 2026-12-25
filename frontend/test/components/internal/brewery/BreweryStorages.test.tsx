@@ -17,6 +17,7 @@ const breweryId = '6abf9c04-2aaa-42da-b8cb-a5eaa6bb0ff8'
 const brewery = {
   id: breweryId,
   name: 'Koskipanimo',
+  country: undefined,
 }
 
 const style = {

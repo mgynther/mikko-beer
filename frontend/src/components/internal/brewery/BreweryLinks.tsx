@@ -3,10 +3,10 @@ import type React from 'react'
 import { Links } from '../common/Links'
 import type { LinkComponent } from '../../common/link'
 
-import type { BreweryBasics } from '../../types/brewery/types'
+import type { Brewery } from '../../types/brewery/types'
 
 interface Props {
-  breweries: BreweryBasics[]
+  breweries: Brewery[]
   linkComponent: LinkComponent
 }
 

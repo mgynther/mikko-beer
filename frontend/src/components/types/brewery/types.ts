@@ -7,13 +7,9 @@ export interface CreateBreweryRequest {
   country: string | undefined
 }
 
-// Breweries referred to by other entities are not known by their country.
-export interface BreweryBasics {
+export interface Brewery {
   id: string
   name: string
-}
-
-export interface Brewery extends BreweryBasics {
   country: string | undefined
 }
 

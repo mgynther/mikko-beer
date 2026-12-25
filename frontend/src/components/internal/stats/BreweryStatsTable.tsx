@@ -131,6 +131,7 @@ function BreweryStatsTable(props: Props): React.JSX.Element {
                     {
                       id: brewery.breweryId,
                       name: brewery.breweryName,
+                      country: brewery.breweryCountry,
                     },
                   ]}
                 />{' '}

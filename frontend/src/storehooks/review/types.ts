@@ -1,3 +1,4 @@
+import type { Brewery } from '../brewery/types'
 import type { Container } from '../container/types'
 import type { Location } from '../location/types'
 import type { Pagination } from '../types'
@@ -17,11 +18,6 @@ export interface Review {
   time: string
 }
 
-interface JoinedReviewBrewery {
-  id: string
-  name: string
-}
-
 interface JoinedReviewStyle {
   id: string
   name: string
@@ -32,7 +28,7 @@ export interface JoinedReview {
   additionalInfo: string
   beerId: string
   beerName: string
-  breweries: JoinedReviewBrewery[]
+  breweries: Brewery[]
   container: Container
   location: Location | undefined
   rating: number

@@ -34,6 +34,7 @@ const activeSearch: SearchFieldIf = {
 const brewery = {
   id: '8e8f7718-f494-4787-b497-c6f1ad7a6e3c',
   name: 'Mad Hopper',
+  country: undefined,
 }
 
 const breweries = [brewery]

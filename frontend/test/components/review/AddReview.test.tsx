@@ -43,6 +43,7 @@ const beerSearchResult = {
     {
       id: '2eaa6fcc-60b5-4516-9dd8-4828c45efb03',
       name: 'Koskipanimo',
+      country: undefined,
     },
   ],
   styles: [

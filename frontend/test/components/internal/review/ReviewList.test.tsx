@@ -116,7 +116,11 @@ const joinedReview = buildJoinedReview({
   id: 'a2b1bef8-717c-4323-979c-cf220745666c',
   beerName: 'Siperia',
   breweries: [
-    { id: 'dd236932-aba3-488e-a685-e99a8e7c8972', name: 'Koskipanimo' },
+    {
+      id: 'dd236932-aba3-488e-a685-e99a8e7c8972',
+      name: 'Koskipanimo',
+      country: undefined,
+    },
   ],
   location: undefined,
   rating: 9,
@@ -137,7 +141,11 @@ const anotherJoinedReview = buildJoinedReview({
   id: '40df563a-e3bb-46eb-b5c2-85a1b079ee74',
   beerName: 'CCCCC IPA',
   breweries: [
-    { id: 'fddab316-81a6-4d49-abc1-3e96e2b37442', name: 'Beer Hunters' },
+    {
+      id: 'fddab316-81a6-4d49-abc1-3e96e2b37442',
+      name: 'Beer Hunters',
+      country: undefined,
+    },
   ],
   styles: [
     { id: '9e67df6d-3bde-4b5b-ba02-b17a9a743b49', name: 'american ipa' },

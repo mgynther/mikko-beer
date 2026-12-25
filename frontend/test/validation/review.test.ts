@@ -68,6 +68,7 @@ const validJoinedReview: JoinedReview = {
     {
       id: '33445566-7788-99aa-bbcc-ddeeff001122',
       name: 'Kansen Brewing',
+      country: undefined,
     },
   ],
   container: {
@@ -150,4 +151,40 @@ test('validateJoinedReviewList makes a missing location undefined', () => {
   const review = validated.reviews[0]
   assertDeepEqual(review.location, undefined)
   assertEqual('location' in review, true)
+})
+
+test('validateJoinedReviewList returns the country of each brewery', () => {
+  const list: JoinedReviewList = {
+    reviews: [
+      {
+        ...validJoinedReview,
+        breweries: [
+          {
+            id: '33445566-7788-99aa-bbcc-ddeeff001122',
+            name: 'Nokian Panimo',
+            country: 'FI',
+          },
+        ],
+      },
+    ],
+    sorting: { order: 'time', direction: 'desc' },
+  }
+  assertDeepEqual(validateJoinedReviewList(list), list)
+})
+
+test('validateJoinedReviewList sets missing brewery country undefined', () => {
+  const validated = validateJoinedReviewList({
+    reviews: [
+      {
+        ...validJoinedReview,
+        breweries: [
+          { id: '33445566-7788-99aa-bbcc-ddeeff001122', name: 'Nokian Panimo' },
+        ],
+      },
+    ],
+    sorting: { order: 'time', direction: 'desc' },
+  })
+  const brewery = validated.reviews[0].breweries[0]
+  assertEqual('country' in brewery, true)
+  assertEqual(brewery.country, undefined)
 })

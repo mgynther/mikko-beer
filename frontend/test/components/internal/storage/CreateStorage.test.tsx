@@ -34,7 +34,11 @@ const beerSearchResult = buildBeer({
   id: beerId,
   name: beerName,
   breweries: [
-    { id: '95ba8194-8263-4f98-9cfc-5a26a07ecc10', name: 'Koskipanimo' },
+    {
+      id: '95ba8194-8263-4f98-9cfc-5a26a07ecc10',
+      name: 'Koskipanimo',
+      country: undefined,
+    },
   ],
 })
 

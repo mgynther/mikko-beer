@@ -1,5 +1,5 @@
 import { test } from '../test'
-import { assertDeepEqual, assertThrows } from '../assert'
+import { assertDeepEqual, assertEqual, assertThrows } from '../assert'
 
 import type {
   AnnualStats,
@@ -50,6 +50,7 @@ const validStorage: Storage = {
     {
       id: 'c3d4e5f6-a7b8-9012-cdef-123456789012',
       name: 'Koskipanimo',
+      country: undefined,
     },
   ],
   container: {
@@ -161,4 +162,30 @@ test('validateMonthlyStorageStatsOrUndefined throws for invalid', () => {
       monthly: [{ year: '2024' }],
     }),
   )
+})
+
+test('validateStorage returns the country of each brewery', () => {
+  const storage: Storage = {
+    ...validStorage,
+    breweries: [
+      {
+        id: 'c3d4e5f6-a7b8-9012-cdef-123456789012',
+        name: 'Koskipanimo',
+        country: 'FI',
+      },
+    ],
+  }
+  assertDeepEqual(validateStorage(storage), storage)
+})
+
+test('validateStorage sets missing brewery country undefined', () => {
+  const storage = validateStorage({
+    ...validStorage,
+    breweries: [
+      { id: 'c3d4e5f6-a7b8-9012-cdef-123456789012', name: 'Koskipanimo' },
+    ],
+  })
+  const brewery = storage.breweries[0]
+  assertEqual('country' in brewery, true)
+  assertEqual(brewery.country, undefined)
 })

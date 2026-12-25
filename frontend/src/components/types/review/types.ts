@@ -1,4 +1,5 @@
 import type { SelectBeerIf } from '../beer/types'
+import type { Brewery } from '../brewery/types'
 import type {
   CreateContainerIf,
   ListContainersIf,
@@ -47,11 +48,6 @@ export interface Review {
   time: string
 }
 
-interface JoinedReviewBrewery {
-  id: string
-  name: string
-}
-
 interface JoinedReviewStyle {
   id: string
   name: string
@@ -62,7 +58,7 @@ export interface JoinedReview {
   additionalInfo: string
   beerId: string
   beerName: string
-  breweries: JoinedReviewBrewery[]
+  breweries: Brewery[]
   container: Container
   location: Location | undefined
   rating: number

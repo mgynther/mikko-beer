@@ -1,5 +1,5 @@
 import { test } from '../test'
-import { assertDeepEqual, assertThrows } from '../assert'
+import { assertDeepEqual, assertEqual, assertThrows } from '../assert'
 
 import type { Beer, BeerList, BeerWithIds } from '../../src/validation/beer'
 
@@ -17,6 +17,7 @@ const validBeer: Beer = {
     {
       id: 'd2c99660-0334-4201-aaa5-207020ab18f8',
       name: 'Test Brewery',
+      country: undefined,
     },
   ],
   styles: [
@@ -197,6 +198,7 @@ test('validateBeerList returns list with multiple beers', () => {
           {
             id: '00bef9e6-e4e7-4ae0-9331-4ba29408acf7',
             name: 'Another Brewery',
+            country: undefined,
           },
         ],
         styles: [],
@@ -204,4 +206,30 @@ test('validateBeerList returns list with multiple beers', () => {
     ],
   }
   assertDeepEqual(validateBeerList(list), list)
+})
+
+test('validateBeerOrUndefined returns the country of each brewery', () => {
+  const beer: Beer = {
+    ...validBeer,
+    breweries: [
+      {
+        id: '5d3b8e0f-7c49-4b8e-9a51-2f0c6d1e4a77',
+        name: 'Koskipanimo',
+        country: 'FI',
+      },
+    ],
+  }
+  assertDeepEqual(validateBeerOrUndefined(beer), beer)
+})
+
+test('validateBeerOrUndefined sets missing brewery country undefined', () => {
+  const beer = validateBeerOrUndefined({
+    ...validBeer,
+    breweries: [
+      { id: '5d3b8e0f-7c49-4b8e-9a51-2f0c6d1e4a77', name: 'Koskipanimo' },
+    ],
+  })
+  const brewery = beer?.breweries[0]
+  assertEqual(brewery !== undefined && 'country' in brewery, true)
+  assertEqual(brewery?.country, undefined)
 })

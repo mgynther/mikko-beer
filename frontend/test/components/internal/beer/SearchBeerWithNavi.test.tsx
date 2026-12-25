@@ -22,6 +22,7 @@ const activeSearch: SearchFieldIf = {
 const brewery = {
   id: 'a3fe0c43-e1be-4f28-b091-d53746044895',
   name: 'Lehe Pruulikoda',
+  country: undefined,
 }
 
 const breweries = [brewery]

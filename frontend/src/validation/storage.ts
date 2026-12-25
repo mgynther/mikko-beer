@@ -2,8 +2,8 @@ import * as t from 'io-ts'
 import { isLeft } from 'fp-ts/Either'
 
 import { formatError } from './format-error'
-import type { BreweryBasics } from './brewery'
-import { ValidatedBreweryBasics, toBreweryBasics } from './brewery'
+import type { Brewery } from './brewery'
+import { ValidatedBrewery, toBrewery } from './brewery'
 import type { Container } from './container'
 import { ValidatedContainer, toContainer } from './container'
 import type { Style } from './style'
@@ -23,7 +23,7 @@ export interface Storage {
   beerId: string
   beerName: string
   bestBefore: string
-  breweries: BreweryBasics[]
+  breweries: Brewery[]
   container: Container
   createdAt: string
   hasReview: boolean
@@ -65,7 +65,7 @@ const ValidatedStorage = t.type({
   beerId: t.string,
   beerName: t.string,
   bestBefore: t.string,
-  breweries: t.array(ValidatedBreweryBasics),
+  breweries: t.array(ValidatedBrewery),
   container: ValidatedContainer,
   createdAt: t.string,
   hasReview: t.boolean,
@@ -101,7 +101,7 @@ function toStorage(storage: t.TypeOf<typeof ValidatedStorage>): Storage {
     beerId: storage.beerId,
     beerName: storage.beerName,
     bestBefore: storage.bestBefore,
-    breweries: storage.breweries.map(toBreweryBasics),
+    breweries: storage.breweries.map(toBrewery),
     container: toContainer(storage.container),
     createdAt: storage.createdAt,
     hasReview: storage.hasReview,

@@ -369,7 +369,11 @@ test('renders review', async () => {
     additionalInfo: 'Additional info',
     beerName: 'Siperia',
     breweries: [
-      { id: 'dd236932-aba3-488e-a685-e99a8e7c8972', name: 'Koskipanimo' },
+      {
+        id: 'dd236932-aba3-488e-a685-e99a8e7c8972',
+        name: 'Koskipanimo',
+        country: undefined,
+      },
     ],
     container,
     location: { id: '7170c079-724d-4099-963b-85cd868dfa49', name: 'Oluthuone' },

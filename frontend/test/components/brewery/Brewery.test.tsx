@@ -490,7 +490,7 @@ function renderTabs(props: RenderTabsProps): RenderResult {
 
 const storage = buildStorage({
   beerName: 'Severin',
-  breweries: [{ id, name }],
+  breweries: [{ id, name, country: undefined }],
   hasReview: false,
 })
 

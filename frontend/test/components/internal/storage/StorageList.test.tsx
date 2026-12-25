@@ -14,11 +14,13 @@ import { buildUser } from '../../types/user/builders'
 const breweryOne = {
   id: 'a2725b45-e4d8-4892-a54b-e610f5b72aa9',
   name: 'Koskipanimo',
+  country: undefined,
 }
 
 const breweryTwo = {
   id: 'cb968974-3471-4c2c-8553-10dfd7236404',
   name: 'Mallaskoski',
+  country: undefined,
 }
 
 const styleOne = {

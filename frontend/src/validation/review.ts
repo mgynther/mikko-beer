@@ -2,6 +2,8 @@ import * as t from 'io-ts'
 import { isLeft } from 'fp-ts/Either'
 
 import { formatError } from './format-error'
+import type { Brewery } from './brewery'
+import { ValidatedBrewery, toBrewery } from './brewery'
 import type { Container } from './container'
 import { ValidatedContainer, toContainer } from './container'
 import type { Location } from './location'
@@ -21,11 +23,6 @@ export interface Review {
   time: string
 }
 
-interface JoinedReviewBrewery {
-  id: string
-  name: string
-}
-
 interface JoinedReviewStyle {
   id: string
   name: string
@@ -36,7 +33,7 @@ export interface JoinedReview {
   additionalInfo: string
   beerId: string
   beerName: string
-  breweries: JoinedReviewBrewery[]
+  breweries: Brewery[]
   container: Container
   location: Location | undefined
   rating: number
@@ -71,11 +68,6 @@ const ValidatedReview = t.type({
   time: t.string,
 })
 
-const ValidatedJoinedReviewBrewery = t.type({
-  id: t.string,
-  name: t.string,
-})
-
 const ValidatedJoinedReviewStyle = t.type({
   id: t.string,
   name: t.string,
@@ -86,7 +78,7 @@ const ValidatedJoinedReview = t.type({
   additionalInfo: t.string,
   beerId: t.string,
   beerName: t.string,
-  breweries: t.array(ValidatedJoinedReviewBrewery),
+  breweries: t.array(ValidatedBrewery),
   container: ValidatedContainer,
   location: t.union([ValidatedLocation, t.undefined]),
   rating: t.number,
@@ -109,15 +101,6 @@ const ValidatedJoinedReviewList = t.type({
   sorting: ValidatedSorting,
 })
 
-function toJoinedReviewBrewery(
-  brewery: t.TypeOf<typeof ValidatedJoinedReviewBrewery>,
-): JoinedReviewBrewery {
-  return {
-    id: brewery.id,
-    name: brewery.name,
-  }
-}
-
 function toJoinedReviewStyle(
   style: t.TypeOf<typeof ValidatedJoinedReviewStyle>,
 ): JoinedReviewStyle {
@@ -137,7 +120,7 @@ function toJoinedReview(
     additionalInfo: review.additionalInfo,
     beerId: review.beerId,
     beerName: review.beerName,
-    breweries: review.breweries.map(toJoinedReviewBrewery),
+    breweries: review.breweries.map(toBrewery),
     container: toContainer(review.container),
     location:
       review.location === undefined ? undefined : toLocation(review.location),

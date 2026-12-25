@@ -15,6 +15,7 @@ import { buildUser } from '../../types/user/builders'
 const brewery = {
   id: 'd23d7310-98af-4ea4-ac19-06a19c745e9a',
   name: 'Koskipanimo',
+  country: undefined,
 }
 
 const style = {

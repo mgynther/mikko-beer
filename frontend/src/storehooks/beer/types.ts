@@ -1,4 +1,4 @@
-import type { BreweryBasics } from '../brewery/types'
+import type { Brewery } from '../brewery/types'
 import type { Style } from '../style/types'
 import type { Pagination } from '../types'
 
@@ -8,7 +8,7 @@ import type { Pagination } from '../types'
 export interface Beer {
   id: string
   name: string
-  breweries: BreweryBasics[]
+  breweries: Brewery[]
   styles: Style[]
 }
 

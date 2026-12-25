@@ -83,6 +83,7 @@ const dontCreateBeerIf: CreateBeerIf = {
 const brewery = {
   id: '9eaf401e-58fc-467f-b400-693d4dda4cf9',
   name: 'Koskipanimo',
+  country: undefined,
 }
 
 const style = {

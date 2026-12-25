@@ -1,4 +1,4 @@
-import type { BreweryBasics } from '../brewery/types'
+import type { Brewery } from '../brewery/types'
 import type { Container } from '../container/types'
 import type { Style } from '../style/types'
 
@@ -17,7 +17,7 @@ export interface Storage {
   beerId: string
   beerName: string
   bestBefore: string
-  breweries: BreweryBasics[]
+  breweries: Brewery[]
   container: Container
   createdAt: string
   hasReview: boolean

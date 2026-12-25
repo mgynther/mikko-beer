@@ -5,14 +5,9 @@ import { formatError } from './format-error'
 
 // This layer's own view of a valid brewery, declared here rather than
 // imported from types/. See the comment in style.ts.
-//
-// Breweries referred to by other entities are not known by their country.
-export interface BreweryBasics {
+export interface Brewery {
   id: string
   name: string
-}
-
-export interface Brewery extends BreweryBasics {
   country: string | undefined
 }
 
@@ -20,12 +15,7 @@ export interface BreweryList {
   breweries: Brewery[]
 }
 
-export const ValidatedBreweryBasics = t.type({
-  id: t.string,
-  name: t.string,
-})
-
-const ValidatedBrewery = t.type({
+export const ValidatedBrewery = t.type({
   id: t.string,
   name: t.string,
   country: t.union([t.string, t.undefined]),
@@ -35,18 +25,9 @@ const ValidatedBreweryList = t.type({
   breweries: t.array(ValidatedBrewery),
 })
 
-export function toBreweryBasics(
-  brewery: t.TypeOf<typeof ValidatedBreweryBasics>,
-): BreweryBasics {
-  return {
-    id: brewery.id,
-    name: brewery.name,
-  }
-}
-
 // A country missing from the response is an explicit undefined from here on,
 // so that no layer can forget to pass it along.
-function toBrewery(brewery: t.TypeOf<typeof ValidatedBrewery>): Brewery {
+export function toBrewery(brewery: t.TypeOf<typeof ValidatedBrewery>): Brewery {
   return {
     id: brewery.id,
     name: brewery.name,

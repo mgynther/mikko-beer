@@ -2,8 +2,8 @@ import * as t from 'io-ts'
 import { isLeft } from 'fp-ts/Either'
 
 import { formatError } from './format-error'
-import type { BreweryBasics } from './brewery'
-import { ValidatedBreweryBasics, toBreweryBasics } from './brewery'
+import type { Brewery } from './brewery'
+import { ValidatedBrewery, toBrewery } from './brewery'
 import type { Style } from './style'
 import { ValidatedStyle, toStyle } from './style'
 
@@ -12,7 +12,7 @@ import { ValidatedStyle, toStyle } from './style'
 export interface Beer {
   id: string
   name: string
-  breweries: BreweryBasics[]
+  breweries: Brewery[]
   styles: Style[]
 }
 
@@ -30,7 +30,7 @@ export interface BeerList {
 const ValidatedBeer = t.type({
   id: t.string,
   name: t.string,
-  breweries: t.array(ValidatedBreweryBasics),
+  breweries: t.array(ValidatedBrewery),
   styles: t.array(ValidatedStyle),
 })
 
@@ -49,7 +49,7 @@ function toBeer(beer: t.TypeOf<typeof ValidatedBeer>): Beer {
   return {
     id: beer.id,
     name: beer.name,
-    breweries: beer.breweries.map(toBreweryBasics),
+    breweries: beer.breweries.map(toBrewery),
     styles: beer.styles.map(toStyle),
   }
 }

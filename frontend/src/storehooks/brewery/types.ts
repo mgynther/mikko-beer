@@ -3,14 +3,9 @@ import type { Pagination } from '../types'
 // The shapes these hooks work on and the validators they are given, declared
 // here rather than imported from types/. See the comment in
 // storehooks/style/types.ts.
-//
-// Breweries referred to by other entities are not known by their country.
-export interface BreweryBasics {
+export interface Brewery {
   id: string
   name: string
-}
-
-export interface Brewery extends BreweryBasics {
   country: string | undefined
 }
 
