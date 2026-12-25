@@ -22,7 +22,7 @@ const created = { brewery: { id: 'created', name: 'Created brewery' } }
 
 const request: CreateBreweryRequest = {
   name: 'Test brewery',
-  country: 'Finland',
+  country: 'FI',
   parents: [],
 }
 

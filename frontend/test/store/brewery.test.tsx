@@ -36,7 +36,7 @@ const breweryId = 'e7c7d6a5-4f3b-4c8d-a0e1-2f3a4b5c6d7e'
 const brewery = {
   id: breweryId,
   name: 'Test brewery',
-  country: 'Finland',
+  country: 'FI',
 }
 const breweryResponse = { brewery }
 const parents = ['b3a1c9d2-5e4f-4a6b-8c7d-9e0f1a2b3c4d']

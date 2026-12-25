@@ -12,7 +12,7 @@ export function buildBrewery(overrides: Partial<Brewery> = {}): Brewery {
   return {
     id: '8a7b6c5d-4e3f-4210-9876-5a4b3c2d1e0f',
     name: 'Brewery',
-    country: 'Finland',
+    country: 'FI',
     ...overrides,
   }
 }
@@ -27,7 +27,7 @@ export function buildBreweryWithParentIds(
   return {
     id: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
     name: 'Brewery',
-    country: 'Finland',
+    country: 'FI',
     parents: [],
     ...overrides,
   }
@@ -43,7 +43,7 @@ export function buildBreweryWithParentsAndChildren(
   return {
     id: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
     name: 'Brewery',
-    country: 'Finland',
+    country: 'FI',
     children: [],
     parents: [],
     ...overrides,
