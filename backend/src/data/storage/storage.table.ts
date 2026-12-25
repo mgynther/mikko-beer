@@ -6,6 +6,7 @@ export interface StorageTable {
   best_before: Date
   container: Generated<string>
   created_at: Generated<Date>
+  updated_at: Generated<Date>
   added_at: Generated<Date>
 }
 

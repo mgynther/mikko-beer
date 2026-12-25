@@ -20,6 +20,7 @@ export interface ReviewTable {
   rating: number
   time: Date
   created_at: Generated<Date>
+  updated_at: Generated<Date>
   smell: string
   taste: string
 }

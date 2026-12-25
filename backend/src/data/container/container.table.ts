@@ -5,6 +5,7 @@ export interface ContainerTable {
   type: string
   size: string
   created_at: Generated<Date>
+  updated_at: Generated<Date>
 }
 
 export type ContainerRow = Selectable<ContainerTable>

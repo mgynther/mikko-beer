@@ -4,6 +4,7 @@ export interface StyleTable {
   style_id: Generated<string>
   name: string
   created_at: Generated<Date>
+  updated_at: Generated<Date>
 }
 
 export interface StyleRelationshipTable {

@@ -5,6 +5,7 @@ export interface BreweryTable {
   name: string
   country: string | null
   created_at: Generated<Date>
+  updated_at: Generated<Date>
 }
 
 export interface BreweryRelationshipTable {
