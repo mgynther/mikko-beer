@@ -70,15 +70,15 @@ async function insertStorage(
 
 type ShelvedBeer = 'kriek' | 'creamAle' | 'ipa'
 
-// A storage as it is joined, apart from when it was created, which the
+// A storage as it is joined, apart from when it was added, which the
 // database decides.
-type JoinedWithoutCreation = Omit<JoinedStorage, 'createdAt'>
+type JoinedWithoutAddedAt = Omit<JoinedStorage, 'addedAt'>
 
 interface Shelf {
   breweries: { lindemans: string; nokian: string; sonnisaari: string }
   styles: { kriek: string; ale: string; lager: string }
   beers: Record<ShelvedBeer, string>
-  storages: Record<ShelvedBeer, JoinedWithoutCreation>
+  storages: Record<ShelvedBeer, JoinedWithoutAddedAt>
 }
 
 // A Lindemans kriek, a cream ale that Nokian Panimo brews with Sonnisaari
@@ -117,7 +117,7 @@ async function insertShelf(db: Database): Promise<Shelf> {
       }>,
       styles: Array<{ id: string; name: string }>,
       bestBefore: string,
-    ): Promise<JoinedWithoutCreation> {
+    ): Promise<JoinedWithoutAddedAt> {
       const beer = await beerRepository.insertBeer(trx, buildNewBeer({ name }))
       await Promise.all([
         beerRepository.insertBeerBreweries(
@@ -178,8 +178,8 @@ function byName<T extends { name: string }>(items: T[]): T[] {
   return items.toSorted((a: T, b: T) => a.name.localeCompare(b.name))
 }
 
-function withoutCreation(storage: JoinedStorage): JoinedWithoutCreation {
-  const { createdAt, ...joined } = storage
+function withoutAddedAt(storage: JoinedStorage): JoinedWithoutAddedAt {
+  const { addedAt, ...joined } = storage
   return joined
 }
 
@@ -411,7 +411,7 @@ suite('storage tests', () => {
       ctx.db,
       shelf.storages.creamAle.id,
     )
-    assertDeepEqual(found && withoutCreation(found), shelf.storages.creamAle)
+    assertDeepEqual(found && withoutAddedAt(found), shelf.storages.creamAle)
   })
 
   // The page is cut from the same order it is listed in, so a page of the
@@ -422,7 +422,7 @@ suite('storage tests', () => {
       size: 2,
       skip: 1,
     })
-    assertDeepEqual(storages.map(withoutCreation), [
+    assertDeepEqual(storages.map(withoutAddedAt), [
       shelf.storages.creamAle,
       shelf.storages.ipa,
     ])
@@ -473,7 +473,7 @@ suite('storage tests', () => {
       const shelf = await insertShelf(ctx.db)
       const storages = await list(shelf)
       assertDeepEqual(
-        storages.map(withoutCreation),
+        storages.map(withoutAddedAt),
         expected.map((beer) => shelf.storages[beer]),
       )
     })

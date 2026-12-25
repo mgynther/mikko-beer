@@ -40,7 +40,7 @@ export interface ReadStorage {
     type: string
     size: string
   }
-  createdAt: string
+  addedAt: string
   hasReview: boolean
   styles: Array<{
     id: string

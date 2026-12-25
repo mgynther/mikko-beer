@@ -6,6 +6,7 @@ export interface StorageTable {
   best_before: Date
   container: Generated<string>
   created_at: Generated<Date>
+  added_at: Generated<Date>
 }
 
 export type StorageRow = Selectable<StorageTable>
@@ -31,5 +32,5 @@ export interface DbJoinedStorage {
     style_id: string
     name: string
   }>
-  created_at: Date
+  added_at: Date
 }

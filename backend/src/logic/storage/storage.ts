@@ -39,7 +39,7 @@ export interface JoinedStorage {
     country: string | undefined
   }>
   container: Container
-  createdAt: Date
+  addedAt: Date
   hasReview: boolean
   styles: Array<{
     id: string

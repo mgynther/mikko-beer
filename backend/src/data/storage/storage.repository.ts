@@ -86,7 +86,7 @@ export interface JoinedStorage {
     type: string
     size: string
   }
-  createdAt: Date
+  addedAt: Date
   hasReview: boolean
   styles: Array<{
     id: string
@@ -111,7 +111,7 @@ export async function findStorageById(
     .where('storage_id', '=', id)
     .select([
       'storage_id',
-      'storage.created_at as created_at',
+      'storage.added_at',
       'best_before',
       'beer.beer_id as beer_id',
       'beer.name as beer_name',
@@ -161,7 +161,7 @@ const listByBestBefore = sql<StorageTableRn>`(
 type PossibleListColumns =
   | 'storage.storage_id'
   | 'storage.best_before'
-  | 'storage.created_at'
+  | 'storage.added_at'
   | 'beer.beer_id as beer_id'
   | 'beer.name as beer_name'
   | 'brewery.brewery_id as brewery_id'
@@ -177,7 +177,7 @@ type PossibleListColumns =
 const listColumns: PossibleListColumns[] = [
   'storage.storage_id',
   'storage.best_before',
-  'storage.created_at',
+  'storage.added_at',
   'beer.beer_id as beer_id',
   'beer.name as beer_name',
   'brewery.brewery_id as brewery_id',
@@ -356,7 +356,7 @@ interface InternalJoinedStorage {
   container_id: string
   container_size: string
   container_type: string
-  created_at: Date
+  added_at: Date
   review_id: string | null
   style_id: string
   style_name: string
@@ -448,7 +448,7 @@ function toJoinedStorages(storageRows: DbJoinedStorage[]): JoinedStorage[] {
       size: row.container_size,
       type: row.container_type,
     },
-    createdAt: row.created_at,
+    addedAt: row.added_at,
     hasReview: row.has_review,
     styles: row.styles.map((style) => ({
       id: style.style_id,

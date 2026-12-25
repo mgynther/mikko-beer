@@ -45,7 +45,7 @@ const readStorage: ReadStorage = {
   bestBefore: '2027-06-30T00:00:00.000Z',
   breweries: [{ id: breweryId, name: 'Plzeňský Prazdroj', country: 'CZ' }],
   container: { id: containerId, type: 'bottle', size: '0.50' },
-  createdAt: '2026-09-01T12:00:00.000Z',
+  addedAt: '2026-09-01T12:00:00.000Z',
   hasReview: false,
   styles: [{ id: styleId, name: 'Lager' }],
 }

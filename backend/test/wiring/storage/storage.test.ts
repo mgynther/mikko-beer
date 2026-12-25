@@ -69,13 +69,13 @@ function storageRequest(
   }
 }
 
-// When the storage was created is the database's to decide, so it is taken
+// When the storage was added is the database's to decide, so it is taken
 // from what was read.
 function read(
   { beer, brewery, style }: StorableBeer,
   container: CreatedOrUpdatedContainer,
   storage: CreatedOrUpdatedStorage,
-  createdAt: string,
+  addedAt: string,
 ): ReadStorage {
   return {
     id: storage.id,
@@ -86,7 +86,7 @@ function read(
       { id: brewery.id, name: brewery.name, country: brewery.country },
     ],
     container,
-    createdAt,
+    addedAt,
     hasReview: false,
     styles: [{ id: style.id, name: style.name }],
   }
@@ -234,7 +234,7 @@ suite('storage tests', () => {
 
     assertEqual(res.status, 200)
     assertDeepEqual(res.data, {
-      storage: read(beer, container, storage, res.data.storage.createdAt),
+      storage: read(beer, container, storage, res.data.storage.addedAt),
     })
   })
 
@@ -252,9 +252,7 @@ suite('storage tests', () => {
 
     assertEqual(res.status, 200)
     assertDeepEqual(res.data, {
-      storages: [
-        read(beer, container, storage, res.data.storages[0]?.createdAt),
-      ],
+      storages: [read(beer, container, storage, res.data.storages[0]?.addedAt)],
       pagination: { size: 10, skip: 0 },
     })
   })
@@ -288,7 +286,7 @@ suite('storage tests', () => {
       assertEqual(res.status, 200)
       assertDeepEqual(res.data, {
         storages: [
-          read(kriek, container, kriekStorage, res.data.storages[0]?.createdAt),
+          read(kriek, container, kriekStorage, res.data.storages[0]?.addedAt),
         ],
       })
     }),
