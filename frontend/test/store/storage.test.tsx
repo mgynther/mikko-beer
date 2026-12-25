@@ -35,7 +35,7 @@ const storage = {
     type: 'bottle',
     size: '0.33',
   },
-  createdAt: '2025-01-01T00:00:00.000Z',
+  addedAt: '2025-01-01T00:00:00.000Z',
   hasReview: false,
   styles: [],
 }

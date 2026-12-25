@@ -60,6 +60,20 @@ test('renders storage', async () => {
   assertEqual(reviewLink.getAttribute('href'), path)
 })
 
+test('shows the day the storage was added once opened', async () => {
+  const user = setupUser()
+  const { getByRole, getByText } = render(
+    <StorageItem
+      linkComponent={testLink}
+      deleteStorageIf={dontDelete}
+      confirm={dontCall}
+      storage={{ ...storage, addedAt: '2023-06-14T12:00:00.000' }}
+    />,
+  )
+  await user.click(getByRole('button', { name: 'Open ▼' }))
+  getByText('Added on 2023-06-14')
+})
+
 test('renders storage with review', async () => {
   const { getByRole, getByText } = render(
     <StorageItem

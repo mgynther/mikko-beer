@@ -82,7 +82,7 @@ function StorageItem(props: Props): React.JSX.Element {
       {isOpen && (
         <div className='StorageItem-secondary-row'>
           <ContainerInfo container={storage.container} />
-          <div>Added on {formatDateString(storage.createdAt)}</div>
+          <div>Added on {formatDateString(storage.addedAt)}</div>
           {isAdmin && (
             <>
               <div>

@@ -16,7 +16,7 @@ export function buildStorage(overrides: Partial<Storage> = {}): Storage {
     bestBefore: '2026-01-01T00:00:00.000Z',
     breweries: [],
     container: buildContainer(),
-    createdAt: '2025-01-01T00:00:00.000Z',
+    addedAt: '2025-01-01T00:00:00.000Z',
     hasReview: false,
     styles: [],
     ...overrides,

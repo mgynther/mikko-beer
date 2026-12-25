@@ -24,7 +24,7 @@ export interface Storage {
   bestBefore: string
   breweries: Brewery[]
   container: Container
-  createdAt: string
+  addedAt: string
   hasReview: boolean
   styles: Style[]
 }

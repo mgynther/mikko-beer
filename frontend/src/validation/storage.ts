@@ -25,7 +25,7 @@ export interface Storage {
   bestBefore: string
   breweries: Brewery[]
   container: Container
-  createdAt: string
+  addedAt: string
   hasReview: boolean
   styles: Style[]
 }
@@ -67,7 +67,7 @@ const ValidatedStorage = t.type({
   bestBefore: t.string,
   breweries: t.array(ValidatedBrewery),
   container: ValidatedContainer,
-  createdAt: t.string,
+  addedAt: t.string,
   hasReview: t.boolean,
   styles: t.array(ValidatedStyle),
 })
@@ -103,7 +103,7 @@ function toStorage(storage: t.TypeOf<typeof ValidatedStorage>): Storage {
     bestBefore: storage.bestBefore,
     breweries: storage.breweries.map(toBrewery),
     container: toContainer(storage.container),
-    createdAt: storage.createdAt,
+    addedAt: storage.addedAt,
     hasReview: storage.hasReview,
     styles: storage.styles.map(toStyle),
   }

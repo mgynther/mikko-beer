@@ -58,7 +58,7 @@ const validStorage: Storage = {
     type: 'bottle',
     size: '0.33',
   },
-  createdAt: '2024-06-15T18:30:00.000Z',
+  addedAt: '2024-06-15T18:30:00.000Z',
   hasReview: true,
   styles: [
     {
