@@ -16,7 +16,7 @@ interface Props {
 
 function EditActions(props: Props): React.JSX.Element | null {
   return (
-    <span className='EditActions'>
+    <div className='EditActions'>
       <Button
         onClick={() => {
           props.onCancel()
@@ -33,7 +33,7 @@ function EditActions(props: Props): React.JSX.Element | null {
         text='Save'
       />
       <LoadingIndicator isLoading={props.isSaving} />
-    </span>
+    </div>
   )
 }
 

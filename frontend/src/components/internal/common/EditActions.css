@@ -1,3 +1,7 @@
 .EditActions button {
   margin-right: 30px;
 }
+
+.EditActions {
+  margin-bottom: 20px;
+}
