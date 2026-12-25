@@ -284,7 +284,6 @@ type ListPossibleColumns =
   | 'review.location'
   | 'review.rating'
   | 'review.time'
-  | 'review.created_at'
   | 'beer.beer_id as beer_id'
   | 'beer.name as beer_name'
   | 'brewery.brewery_id as brewery_id'
@@ -304,7 +303,6 @@ const listColumns: ListPossibleColumns[] = [
   'review.location',
   'review.rating',
   'review.time',
-  'review.created_at',
   'beer.beer_id as beer_id',
   'beer.name as beer_name',
   'brewery.brewery_id as brewery_id',
@@ -489,7 +487,6 @@ interface InternalJoinedReview {
   location_name: string | null
   rating: number
   time: Date
-  created_at: Date
   style_id: string
   style_name: string
 }

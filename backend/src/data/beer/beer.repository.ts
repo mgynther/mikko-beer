@@ -148,7 +148,6 @@ export async function findBeerById(
     .select([
       'beer.beer_id',
       'beer.name',
-      'beer.created_at',
       'brewery.brewery_id as brewery_id',
       'brewery.name as brewery_name',
       'brewery.country as brewery_country',
@@ -198,7 +197,6 @@ export async function findBeerById(
 interface JoinedBeerRow {
   beer_id: string
   name: string
-  created_at: Date
   brewery_id: string
   brewery_name: string
   brewery_country: string | null
@@ -220,7 +218,6 @@ const listByNameAsc: RawBuilder<BeerTableRn> = sql<BeerTableRn>`(
 type BeerListPossibleColumns =
   | 'beer.beer_id'
   | 'beer.name'
-  | 'beer.created_at'
   | 'brewery.brewery_id as brewery_id'
   | 'brewery.name as brewery_name'
   | 'brewery.country as brewery_country'
@@ -230,7 +227,6 @@ type BeerListPossibleColumns =
 const beerListColumns: BeerListPossibleColumns[] = [
   'beer.beer_id',
   'beer.name',
-  'beer.created_at',
   'brewery.brewery_id as brewery_id',
   'brewery.name as brewery_name',
   'brewery.country as brewery_country',

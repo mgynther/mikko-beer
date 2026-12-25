@@ -194,7 +194,6 @@ export async function listStyles(db: Database): Promise<StyleWithParentIds[]> {
     .select([
       'style.style_id',
       'style.name',
-      'style.created_at',
       'style_relationship.parent as parent',
     ])
     .orderBy('style.name')

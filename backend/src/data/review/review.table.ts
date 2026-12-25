@@ -52,5 +52,4 @@ export interface DbJoinedReview {
     name: string
   }>
   time: Date
-  created_at: Date
 }

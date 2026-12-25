@@ -1,5 +1,4 @@
 import type { Database, Transaction } from '../database.js'
-import type { ContainerRow } from './container.table.js'
 
 export interface Container {
   id: string
@@ -54,7 +53,7 @@ export async function findContainerById(
     .getDb()
     .selectFrom('container')
     .where('container.container_id', '=', id)
-    .select(['container_id', 'type', 'size', 'container.created_at'])
+    .select(['container_id', 'type', 'size'])
     .executeTakeFirst()
 
   if (container === undefined) return undefined
@@ -81,7 +80,7 @@ export async function listContainers(db: Database): Promise<Container[]> {
   const containers = await db
     .getDb()
     .selectFrom('container')
-    .select(['container_id', 'type', 'size', 'container.created_at'])
+    .select(['container_id', 'type', 'size'])
     .orderBy('type', 'asc')
     .orderBy('size', 'asc')
     .execute()
@@ -89,7 +88,13 @@ export async function listContainers(db: Database): Promise<Container[]> {
   return containers.map(toContainer)
 }
 
-function toContainer(row: ContainerRow): Container {
+interface SelectedContainer {
+  container_id: string
+  type: string
+  size: string
+}
+
+function toContainer(row: SelectedContainer): Container {
   return {
     id: row.container_id,
     type: row.type,
