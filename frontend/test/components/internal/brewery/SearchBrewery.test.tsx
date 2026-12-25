@@ -34,6 +34,31 @@ const anotherBrewery = {
 
 const breweries = [brewery, anotherBrewery]
 
+test('shows the country flag of each brewery found', async () => {
+  const user = setupUser()
+  const withCountry = { ...brewery, country: 'FI' }
+  const searchBreweryIf: SearchBreweryIf = {
+    useSearch: () => ({
+      search: async () => [withCountry, anotherBrewery],
+      isLoading: false,
+    }),
+    searchFieldIf: activeSearch,
+  }
+  const { getByRole } = render(
+    <SearchBrewery
+      searchBreweryIf={searchBreweryIf}
+      select={mockFunction<[brewery: Brewery]>()}
+    />,
+  )
+
+  await user.type(getByRole('combobox'), 'a')
+
+  assertDefined(
+    getByRole('option', { name: `${withCountry.name} \u{1F1EB}\u{1F1EE}` }),
+  )
+  assertDefined(getByRole('option', { name: anotherBrewery.name }))
+})
+
 test('selects brewery', async () => {
   const user = setupUser()
   const selector = mockFunction<[brewery: Brewery]>()

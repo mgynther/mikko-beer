@@ -25,7 +25,8 @@ export const beerOption =
 
 export const breweryName = 'Aaa E2E Remarkable Ales Co'
 export const brewerySearch = 'aaa e2e rem'
-export const breweryOption = /^aaa e2e remarkable ales co$/i
+// A brewery option is `brewery flag`.
+export const breweryOption = /^aaa e2e remarkable ales co 🇫🇮$/iu
 export const breweryCountry = 'FI 🇫🇮'
 
 export const styleName = 'Aaa E2E American IPA'

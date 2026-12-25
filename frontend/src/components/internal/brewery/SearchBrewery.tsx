@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 
 import type { Brewery, SearchBreweryIf } from '../../types/brewery/types'
 
-import SearchBox, { nameFormatter } from '../common/SearchBox'
+import SearchBox from '../common/SearchBox'
+import { nameWithFlag } from '../common/name-with-flag'
 import { createErrorLogger } from '../error-logger'
 
 export interface Props {
@@ -39,7 +40,9 @@ function SearchBrewery(props: Props): React.JSX.Element {
         currentFilter={filter}
         currentOptions={results}
         customSort={undefined}
-        formatter={nameFormatter}
+        formatter={(brewery: Brewery) =>
+          nameWithFlag(brewery.name, brewery.country)
+        }
         isLoading={isLoading}
         searchFieldIf={props.searchBreweryIf.searchFieldIf}
         setFilter={(filter: string) => {
