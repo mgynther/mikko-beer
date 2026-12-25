@@ -15,10 +15,10 @@ import type { ListStoragesByIf } from '../types/storage/types'
 import { EditableMode } from '../internal/common/EditableMode'
 import EditButton from '../internal/common/EditButton'
 
-import BreweryLinks from '../internal/brewery/BreweryLinks'
+import Links from '../internal/common/Links'
+import { breweryLinkItems, styleLinkItems } from '../internal/link-items'
 import LoadingIndicator from '../internal/common/LoadingIndicator'
 import NotFound from '../internal/common/NotFound'
-import StyleLinks from '../internal/style/StyleLinks'
 
 import UpdateBeer from '../internal/beer/UpdateBeer'
 
@@ -82,18 +82,18 @@ function Beer(props: Props): React.JSX.Element {
             <div className='BeerInfo'>
               <h5>Breweries</h5>
               <div>
-                <BreweryLinks
+                <Links
                   linkComponent={props.linkComponent}
-                  breweries={beer.breweries}
+                  items={breweryLinkItems(beer.breweries)}
                 />
               </div>
             </div>
             <div className='BeerInfo'>
               <h5>Styles</h5>
               <div>
-                <StyleLinks
+                <Links
                   linkComponent={props.linkComponent}
-                  styles={beer.styles}
+                  items={styleLinkItems(beer.styles)}
                 />
               </div>
             </div>

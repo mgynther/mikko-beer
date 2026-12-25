@@ -7,10 +7,10 @@ import { Role } from '../../types/user/types'
 import { formatDateString } from '../../util'
 
 import BeerLink from '../beer/BeerLink'
-import BreweryLinks from '../brewery/BreweryLinks'
+import Links from '../common/Links'
+import { breweryLinkItems, styleLinkItems } from '../link-items'
 import Button from '../common/Button'
 import LinkLikeButton from '../common/LinkLikeButton'
-import StyleLinks from '../style/StyleLinks'
 
 import './StorageList.css'
 import ContainerInfo from '../container/ContainerInfo'
@@ -47,9 +47,9 @@ function StorageItem(props: Props): React.JSX.Element {
     <div className='StorageRow RowLike'>
       <div className='StorageItem-primary-row'>
         <div className='BeerBreweries'>
-          <BreweryLinks
+          <Links
             linkComponent={props.linkComponent}
-            breweries={storage.breweries}
+            items={breweryLinkItems(storage.breweries)}
           />
         </div>
         <div className='BeerName'>
@@ -63,9 +63,9 @@ function StorageItem(props: Props): React.JSX.Element {
           {storage.hasReview ? ' *' : null}
         </div>
         <div className='BeerStyles'>
-          <StyleLinks
+          <Links
             linkComponent={props.linkComponent}
-            styles={storage.styles}
+            items={styleLinkItems(storage.styles)}
           />
         </div>
         <div className='BestBefore'>{formatDateString(storage.bestBefore)}</div>

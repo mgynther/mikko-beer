@@ -21,7 +21,8 @@ import LoadingIndicator from '../internal/common/LoadingIndicator'
 import Stats from '../stats/Stats'
 import StorageList from '../internal/storage/StorageList'
 
-import StyleLinks from '../internal/style/StyleLinks'
+import Links from '../internal/common/Links'
+import { styleLinkItems } from '../internal/link-items'
 import UpdateStyle from '../internal/style/UpdateStyle'
 
 import '../common/FlexRow.css'
@@ -100,9 +101,9 @@ function Style(props: Props): React.JSX.Element {
             <div className='StyleInfo'>
               <h5>Parents</h5>
               <div>
-                <StyleLinks
+                <Links
                   linkComponent={props.linkComponent}
-                  styles={style.parents}
+                  items={styleLinkItems(style.parents)}
                 />
                 <NoLinks styles={style.parents} />
               </div>
@@ -110,9 +111,9 @@ function Style(props: Props): React.JSX.Element {
             <div className='StyleInfo'>
               <h5>Children</h5>
               <div>
-                <StyleLinks
+                <Links
                   linkComponent={props.linkComponent}
-                  styles={style.children}
+                  items={styleLinkItems(style.children)}
                 />
                 <NoLinks styles={style.children} />
               </div>

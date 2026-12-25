@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
 import type { Beer, ListBeersIf, SearchBeerIf } from '../types/beer/types'
 import type { SearchFieldIf } from '../types/search/types'
 
-import BreweryLinks from '../internal/brewery/BreweryLinks'
-import StyleLinks from '../internal/style/StyleLinks'
+import Links from '../internal/common/Links'
+import { breweryLinkItems, styleLinkItems } from '../internal/link-items'
 
 import BeerLink from '../internal/beer/BeerLink'
 import SearchBeerWithNavi from '../internal/beer/SearchBeerWithNavi'
@@ -72,15 +72,15 @@ function Beers(props: Props): React.JSX.Element {
               <BeerLink linkComponent={props.linkComponent} beer={beer} />
             </div>
             <div className='BeerBreweries'>
-              <BreweryLinks
+              <Links
                 linkComponent={props.linkComponent}
-                breweries={beer.breweries}
+                items={breweryLinkItems(beer.breweries)}
               />
             </div>
             <div className='BeerStyles'>
-              <StyleLinks
+              <Links
                 linkComponent={props.linkComponent}
-                styles={beer.styles}
+                items={styleLinkItems(beer.styles)}
               />
             </div>
           </div>

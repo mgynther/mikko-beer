@@ -11,7 +11,6 @@ import type {
 import { nameWithFlag } from '../internal/common/name-with-flag'
 import LoadingIndicator from '../internal/common/LoadingIndicator'
 
-import { breweryLinkFormatter } from '../internal/brewery/BreweryLinks'
 import { useLoadMore } from '../internal/common/use-load-more'
 import LoadingFailed from '../internal/common/LoadingFailed'
 import SearchBreweryWithNavi from '../internal/brewery/SearchBreweryWithNavi'
@@ -68,7 +67,7 @@ function Breweries(props: Props): React.JSX.Element {
         {(loadedBreweries ?? []).map((brewery: Brewery) => (
           <li key={brewery.id}>
             <Link
-              to={breweryLinkFormatter(brewery.id)}
+              to={`/breweries/${brewery.id}`}
               text={nameWithFlag(brewery.name, brewery.country)}
             />
           </li>

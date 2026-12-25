@@ -8,11 +8,11 @@ import type {
 } from '../../types/review/types'
 
 import BeerLink from '../beer/BeerLink'
-import BreweryLinks from '../brewery/BreweryLinks'
+import Links from '../common/Links'
+import { breweryLinkItems, styleLinkItems } from '../link-items'
 import { EditableMode } from '../common/EditableMode'
 import EditButton from '../common/EditButton'
 import LocationLink from '../location/LocationLink'
-import StyleLinks from '../style/StyleLinks'
 
 import UpdateReview from './UpdateReview'
 
@@ -67,9 +67,9 @@ function Review(props: Props): React.JSX.Element {
         >
           <div className='Review-primary-info-row'>
             <div>
-              <BreweryLinks
+              <Links
                 linkComponent={props.linkComponent}
-                breweries={review.breweries}
+                items={breweryLinkItems(review.breweries)}
               />
             </div>
             <div>
@@ -82,9 +82,9 @@ function Review(props: Props): React.JSX.Element {
               />
             </div>
             <div>
-              <StyleLinks
+              <Links
                 linkComponent={props.linkComponent}
-                styles={review.styles}
+                items={styleLinkItems(review.styles)}
               />
             </div>
             <div className={`Review-rating Review-rating-${review.rating}`}>

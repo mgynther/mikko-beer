@@ -9,7 +9,8 @@ import type {
 
 import type { ListDirection } from '../../types/types'
 
-import BreweryLinks from '../brewery/BreweryLinks'
+import Links from '../common/Links'
+import { breweryLinkItems } from '../link-items'
 import Flag from '../common/Flag'
 import TableSkeleton from '../common/TableSkeleton'
 import TabButton from '../common/TabButton'
@@ -125,15 +126,15 @@ function BreweryStatsTable(props: Props): React.JSX.Element {
           {props.breweries.map((brewery) => (
             <tr key={brewery.breweryId}>
               <td className='StatsNameColumn'>
-                <BreweryLinks
+                <Links
                   linkComponent={props.linkComponent}
-                  breweries={[
+                  items={breweryLinkItems([
                     {
                       id: brewery.breweryId,
                       name: brewery.breweryName,
                       country: brewery.breweryCountry,
                     },
-                  ]}
+                  ])}
                 />{' '}
                 <Flag country={brewery.breweryCountry} />
               </td>
