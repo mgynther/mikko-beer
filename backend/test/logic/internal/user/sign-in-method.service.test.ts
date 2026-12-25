@@ -23,7 +23,6 @@ import {
   invalidCredentialsError,
   passwordTooLongError,
   passwordTooWeakError,
-  userAlreadyHasSignInMethodError,
 } from '../../../../src/logic/errors.js'
 import { expectReject } from '../../controller-error-helper.js'
 import { mockFunction } from '../../../mock.js'
@@ -37,9 +36,6 @@ suite('password sign-in-method service unit tests', () => {
   const userId = '3b3adde6-c6a2-45f1-bd5e-bce71b8d835f'
   const username = 'user'
   const user = buildUser({ id: userId, username })
-
-  // A user without a username has no password sign-in method yet.
-  const noPasswordUser = buildUser({ id: userId, username: null })
 
   const knownPassword = 'password'
 
@@ -81,13 +77,6 @@ suite('password sign-in-method service unit tests', () => {
   ): Promise<User | undefined> {
     assertEqual(lockUsername, username)
     return user
-  }
-
-  async function lockNoPasswordUser(
-    lockUserId: string,
-  ): Promise<User | undefined> {
-    assertEqual(lockUserId, userId)
-    return noPasswordUser
   }
 
   async function lockMissingUser(): Promise<User | undefined> {
@@ -188,24 +177,19 @@ suite('password sign-in-method service unit tests', () => {
   ]
 
   test('add password sign-in-method', async () => {
+    const insertPasswordSignInMethod = mockFunction<
+      [userPassword: UserPasswordHash],
+      Promise<void>
+    >(async () => undefined)
     const addPasswordUserIf: AddPasswordUserIf = {
-      lockUserById: lockNoPasswordUser,
       encryptSecret,
-      insertPasswordSignInMethod: async function (
-        userPassword: UserPasswordHash,
-      ): Promise<void> {
-        assertEqual(userPassword.userId, user.id)
-        assertEqual(userPassword.passwordHash, encryptedSecret)
-      },
-      setUserUsername: async function (
-        userId: string,
-        username: string | null,
-      ): Promise<void> {
-        assertEqual(userId, user.id)
-        assertEqual(username, user.username)
-      },
+      insertPasswordSignInMethod,
     }
-    await addPasswordSignInMethod(addPasswordUserIf, userId, method, log)
+    await addPasswordSignInMethod(addPasswordUserIf, userId, knownPassword, log)
+    assertDeepEqual(
+      insertPasswordSignInMethod.mock.calls.map((call) => call.arguments),
+      [[{ userId, passwordHash: encryptedSecret }]],
+    )
   })
 
   acceptedPasswordCases.forEach((testCase) =>
@@ -217,18 +201,13 @@ suite('password sign-in-method service unit tests', () => {
         Promise<void>
       >(async () => undefined)
       const addPasswordUserIf: AddPasswordUserIf = {
-        lockUserById: lockNoPasswordUser,
         encryptSecret,
         insertPasswordSignInMethod,
-        setUserUsername: async (): Promise<void> => undefined,
       }
       await addPasswordSignInMethod(
         addPasswordUserIf,
         userId,
-        {
-          ...method,
-          password: testCase.password,
-        },
+        testCase.password,
         log,
       )
       assertEqual(insertPasswordSignInMethod.mock.callCount(), 1)
@@ -240,48 +219,19 @@ suite('password sign-in-method service unit tests', () => {
       testCase.name
     }`, async () => {
       const addPasswordUserIf: AddPasswordUserIf = {
-        lockUserById: lockNoPasswordUser,
         encryptSecret: notCalled,
         insertPasswordSignInMethod: notCalled,
-        setUserUsername: notCalled,
       }
       await expectReject(async () => {
         await addPasswordSignInMethod(
           addPasswordUserIf,
           userId,
-          {
-            ...method,
-            password: testCase.password,
-          },
+          testCase.password,
           log,
         )
       }, testCase.error)
     }),
   )
-
-  test('fail to add password sign-in-method for missing user', async () => {
-    const addPasswordUserIf: AddPasswordUserIf = {
-      lockUserById: lockMissingUser,
-      encryptSecret: notCalled,
-      insertPasswordSignInMethod: notCalled,
-      setUserUsername: notCalled,
-    }
-    await expectReject(async () => {
-      await addPasswordSignInMethod(addPasswordUserIf, userId, method, log)
-    }, invalidCredentialsError)
-  })
-
-  test('fail to add password sign-in-method again', async () => {
-    const addPasswordUserIf: AddPasswordUserIf = {
-      lockUserById: lockValidUser,
-      encryptSecret: notCalled,
-      insertPasswordSignInMethod: notCalled,
-      setUserUsername: notCalled,
-    }
-    await expectReject(async () => {
-      await addPasswordSignInMethod(addPasswordUserIf, userId, method, log)
-    }, userAlreadyHasSignInMethodError)
-  })
 
   test('change password', async () => {
     const changePasswordUserIf: ChangePasswordUserIf = {
@@ -348,42 +298,6 @@ suite('password sign-in-method service unit tests', () => {
       }, testCase.error)
     }),
   )
-
-  test('fail to change password with null username', async () => {
-    const changePasswordUserIf: ChangePasswordUserIf = {
-      lockUserById: async () => {
-        return {
-          ...user,
-          username: null,
-        }
-      },
-      findPasswordSignInMethod: notCalled,
-      verifySecret: notCalled,
-      encryptSecret: notCalled,
-      updatePassword: notCalled,
-    }
-    await expectReject(async () => {
-      await changePassword(changePasswordUserIf, userId, passwordChange, log)
-    }, invalidCredentialsError)
-  })
-
-  test('fail to change password with empty username', async () => {
-    const changePasswordUserIf: ChangePasswordUserIf = {
-      lockUserById: async () => {
-        return {
-          ...user,
-          username: '',
-        }
-      },
-      findPasswordSignInMethod: notCalled,
-      verifySecret: notCalled,
-      encryptSecret: notCalled,
-      updatePassword: notCalled,
-    }
-    await expectReject(async () => {
-      await changePassword(changePasswordUserIf, userId, passwordChange, log)
-    }, invalidCredentialsError)
-  })
 
   test('fail to change password without user', async () => {
     const changePasswordUserIf: ChangePasswordUserIf = {

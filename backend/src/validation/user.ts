@@ -4,7 +4,7 @@ import { ajv } from './internal/ajv.js'
 // the time being.
 export type Role = 'admin' | 'viewer'
 
-export interface CreateAnonymousUserRequest {
+interface UserProperties {
   role: Role
 }
 
@@ -28,14 +28,14 @@ interface CreateUserType {
   passwordSignInMethod?: unknown
 }
 
-export type CreateAnonymousUserValidationResult =
+type UserPropertiesValidationResult =
   | {
       errorCode: 'invalid-user'
       result: undefined
     }
   | {
       errorCode: undefined
-      result: CreateAnonymousUserRequest
+      result: UserProperties
     }
 
 export type CreateUserValidationResult =
@@ -78,22 +78,19 @@ export type PasswordChangeValidationResult =
       result: PasswordChange
     }
 
-const doValidateCreateAnonymousUserRequest =
-  ajv.compile<CreateAnonymousUserRequest>({
-    type: 'object',
-    required: ['role'],
-    additionalProperties: false,
-    properties: {
-      role: {
-        enum: ['admin', 'viewer'],
-      },
+const isUserPropertiesValid = ajv.compile<UserProperties>({
+  type: 'object',
+  required: ['role'],
+  additionalProperties: false,
+  properties: {
+    role: {
+      enum: ['admin', 'viewer'],
     },
-  })
+  },
+})
 
-export function validateCreateAnonymousUserRequest(
-  body: unknown,
-): CreateAnonymousUserValidationResult {
-  if (!doValidateCreateAnonymousUserRequest(body)) {
+function validateUserProperties(body: unknown): UserPropertiesValidationResult {
+  if (!isUserPropertiesValid(body)) {
     return { errorCode: 'invalid-user', result: undefined }
   }
   return {
@@ -112,7 +109,7 @@ export function validateCreateUserRequest(
    * yet.
    */
   const typedBody: CreateUserType = body as CreateUserType
-  const userResult = validateCreateAnonymousUserRequest(typedBody.user)
+  const userResult = validateUserProperties(typedBody.user)
   if (userResult.errorCode === 'invalid-user') {
     return { errorCode: 'invalid-user', result: undefined }
   }

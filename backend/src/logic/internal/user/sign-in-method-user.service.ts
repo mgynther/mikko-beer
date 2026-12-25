@@ -1,4 +1,4 @@
-import * as userService from '../user/user.service.js'
+import * as authTokenService from '../auth/auth-token.service.js'
 import * as signInMethodService from '../user/sign-in-method.service.js'
 
 import type { CreateUserIf, CreateUserRequest } from '../../user/user'
@@ -14,25 +14,27 @@ export async function createUser(
   authTokenConfig: AuthTokenConfig,
   log: log,
 ): Promise<SignedInUser> {
-  const user = await userService.createAnonymousUser(
-    jwtIf,
-    createUserIf.createAnonymousUser,
-    createUserIf.insertRefreshToken,
-    request.role,
-    authTokenConfig,
-    log,
-  )
+  log('INFO', 'create user with role', request.role)
+  const user = await createUserIf.insertUser({
+    role: request.role,
+    username: request.passwordSignInMethod.username,
+  })
   await signInMethodService.addPasswordSignInMethod(
     createUserIf.addPasswordUserIf,
-    user.user.id,
-    request.passwordSignInMethod,
+    user.id,
+    request.passwordSignInMethod.password,
     log,
   )
+  const { refresh, auth } = await authTokenService.createTokens(
+    jwtIf,
+    createUserIf.insertRefreshToken,
+    user,
+    authTokenConfig,
+  )
+  log('INFO', 'created user', user.id)
   return {
-    ...user,
-    user: {
-      ...user.user,
-      username: request.passwordSignInMethod.username,
-    },
+    refreshToken: refresh,
+    authToken: auth,
+    user,
   }
 }

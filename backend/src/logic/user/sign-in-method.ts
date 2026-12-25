@@ -6,10 +6,8 @@ import type { User } from './user.js'
 type EncryptSecret = (logger: log, secret: string) => Promise<string>
 
 export interface AddPasswordUserIf {
-  lockUserById: LockUserById
   insertPasswordSignInMethod: (userPassword: UserPasswordHash) => Promise<void>
   encryptSecret: EncryptSecret
-  setUserUsername: (userId: string, username: string) => Promise<void>
 }
 
 type VerifySecret = (

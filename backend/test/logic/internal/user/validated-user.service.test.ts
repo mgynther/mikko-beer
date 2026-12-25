@@ -38,14 +38,11 @@ const user = buildUser()
 const invalidUserRequest = {}
 
 const createIf: CreateUserIf = {
-  createAnonymousUser: async () => user,
+  insertUser: async () => user,
   insertRefreshToken: async () => buildDbRefreshToken({ userId: user.id }),
   addPasswordUserIf: {
-    // A user without a username has no password sign-in method yet.
-    lockUserById: async () => ({ ...user, username: null }),
     encryptSecret: async () => 'encrypted',
     insertPasswordSignInMethod: async () => undefined,
-    setUserUsername: async () => undefined,
   },
 }
 

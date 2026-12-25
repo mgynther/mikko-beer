@@ -10,7 +10,7 @@ export interface TestConfig extends Config {
 }
 
 export const testConfig: TestConfig = {
-  generateInitialAdminPassword: false,
+  generateInitialAdmin: true,
   // The operating system picks a free port for every application a test
   // starts, so a test that leaves one running cannot answer for the next.
   port: 0,

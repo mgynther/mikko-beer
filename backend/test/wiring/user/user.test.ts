@@ -93,6 +93,12 @@ suite('user tests', () => {
 
   test('list users', async () => {
     const { user, authToken } = await ctx.createUser()
+    const admin = (
+      await ctx.request.get<ReadUserBody>(
+        `/api/v1/user/${ctx.adminUserId()}`,
+        ctx.adminAuthHeaders(),
+      )
+    ).data.user
 
     const res = await ctx.request.get<UserListBody>(
       `/api/v1/user`,
@@ -100,11 +106,9 @@ suite('user tests', () => {
     )
 
     assertEqual(res.status, 200)
-    // The initial admin has no username, so it comes after every user that
-    // has one.
-    assertDeepEqual(res.data, {
-      users: [user, { id: ctx.adminUserId(), role: 'admin', username: null }],
-    })
+    // The initial admin's username is a uuid, whose hex digits sort before
+    // the test user's.
+    assertDeepEqual(res.data, { users: [admin, user] })
   })
 
   test('delete a user', async () => {

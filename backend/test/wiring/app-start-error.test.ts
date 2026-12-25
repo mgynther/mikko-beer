@@ -92,7 +92,7 @@ suite('start error', () => {
   const ctx = new TestContext(
     {
       ...testConfig,
-      generateInitialAdminPassword: true,
+      generateInitialAdmin: true,
     },
     'Created initial user',
   )
@@ -125,7 +125,7 @@ suite('initial user creation error', () => {
   // transaction that creates the initial user.
   const ctx = new TestContext({
     ...testConfig,
-    generateInitialAdminPassword: true,
+    generateInitialAdmin: true,
     passwordHashParameters: { N: 1000, r: 8, p: 1 },
   })
 

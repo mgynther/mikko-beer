@@ -50,7 +50,6 @@ type UserApiErrors = 'InvalidUser' | 'InvalidUserId' | 'UserNotFound'
 type SignInMethodApiErros =
   | 'InvalidPasswordChange'
   | 'InvalidSignInMethod'
-  | 'UserAlreadyHasSignInMethod'
   | 'PasswordTooWeak'
   | 'PasswordTooLong'
   | 'InvalidCredentials'
@@ -470,10 +469,4 @@ export const passwordTooWeakError = new ControllerError(
   400,
   'PasswordTooWeak',
   'password is too weak',
-)
-
-export const userAlreadyHasSignInMethodError = new ControllerError(
-  409,
-  'UserAlreadyHasSignInMethod',
-  'the user already has a sign in method',
 )

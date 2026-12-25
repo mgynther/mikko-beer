@@ -1,59 +1,17 @@
 import { suite, test } from '../test.js'
 
 import {
-  validateCreateAnonymousUserRequest,
   validateCreateUserRequest,
   validatePasswordChange,
   validatePasswordSignInMethod,
   validateUserId,
 } from '../../src/validation/user.js'
 import type {
-  CreateAnonymousUserRequest,
   CreateUserRequest,
   PasswordChange,
   PasswordSignInMethod,
 } from '../../src/validation/user.js'
 import { assertDeepEqual, assertEqual } from '../assert.js'
-
-suite('create anonymous user validation unit tests', () => {
-  function pass(user: CreateAnonymousUserRequest) {
-    const input = { ...user }
-    const output = { ...user }
-    const validationResult = validateCreateAnonymousUserRequest(input)
-    assertEqual(validationResult.errorCode, undefined)
-    assertDeepEqual(validationResult.result, output)
-  }
-
-  function fail(user: unknown) {
-    const validationResult = validateCreateAnonymousUserRequest(user)
-    assertEqual(validationResult.errorCode, 'invalid-user')
-    assertEqual(validationResult.result, undefined)
-  }
-
-  test('pass as admin', () => {
-    pass({ role: 'admin' })
-  })
-
-  test('pass as viewer', () => {
-    pass({ role: 'viewer' })
-  })
-
-  test('fail as unknown role', () => {
-    fail({ role: 'unknown' })
-  })
-
-  test('fail as invalid role', () => {
-    fail({ role: 123 })
-  })
-
-  test('fail without role', () => {
-    fail({})
-  })
-
-  test('fail with additional property', () => {
-    fail({ role: 'admin', additional: true })
-  })
-})
 
 suite('create user validation unit tests', () => {
   const validRequest = {
@@ -78,15 +36,38 @@ suite('create user validation unit tests', () => {
     assertDeepEqual(validationResult.result, expected)
   })
 
-  test('fail with invalid user', () => {
-    const request = {
-      user: {},
-      passwordSignInMethod: { ...validRequest.passwordSignInMethod },
-    }
-    const validationResult = validateCreateUserRequest(request)
-    assertEqual(validationResult.errorCode, 'invalid-user')
-    assertEqual(validationResult.result, undefined)
+  test('pass as viewer', () => {
+    const validationResult = validateCreateUserRequest({
+      ...validRequest,
+      user: { role: 'viewer' },
+    })
+    assertEqual(validationResult.errorCode, undefined)
+    assertEqual(validationResult.result?.role, 'viewer')
   })
+
+  interface InvalidUserCase {
+    name: string
+    user: unknown
+  }
+
+  const invalidUserCases: InvalidUserCase[] = [
+    { name: 'unknown role', user: { role: 'unknown' } },
+    { name: 'role of another type', user: { role: 123 } },
+    { name: 'no role', user: {} },
+    { name: 'an additional property', user: { role: 'admin', extra: true } },
+  ]
+
+  invalidUserCases.forEach((testCase) =>
+    test(`fail with a user of ${testCase.name}`, () => {
+      const request = {
+        user: testCase.user,
+        passwordSignInMethod: { ...validRequest.passwordSignInMethod },
+      }
+      const validationResult = validateCreateUserRequest(request)
+      assertEqual(validationResult.errorCode, 'invalid-user')
+      assertEqual(validationResult.result, undefined)
+    }),
+  )
 
   test('fail with invalid password sign-in method', () => {
     const request = {

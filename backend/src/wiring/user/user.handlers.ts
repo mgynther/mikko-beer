@@ -5,11 +5,7 @@ import type {
 } from '../../logic/auth/auth-token.js'
 import type { DbRefreshToken } from '../../logic/auth/refresh-token.js'
 import type { SignedInUser } from '../../logic/user/signed-in-user.js'
-import type {
-  CreateAnonymousUserRequest,
-  CreateUserIf,
-  User,
-} from '../../logic/user/user.js'
+import type { CreateUserIf, NewUser, User } from '../../logic/user/user.js'
 
 import * as refreshTokenRepository from '../../data/authentication/refresh-token.repository.js'
 import type { Transaction } from '../../data/database.js'
@@ -50,10 +46,8 @@ export function createUserHandlers(context: Context): UserHandlers {
               expiryDurationMin: config.authTokenExpiryDurationMin,
             }
             const createUserIf: CreateUserIf = {
-              createAnonymousUser: async (
-                createRequest: CreateAnonymousUserRequest,
-              ): Promise<User> =>
-                await userRepository.createAnonymousUser(trx, createRequest),
+              insertUser: async (user: NewUser): Promise<User> =>
+                await userRepository.insertUser(trx, user),
               insertRefreshToken: async (
                 userId: string,
               ): Promise<DbRefreshToken> =>

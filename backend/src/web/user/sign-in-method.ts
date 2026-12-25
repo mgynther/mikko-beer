@@ -3,7 +3,7 @@ import type { IdBodyRequest } from '../request.js'
 export interface SignInResponseUser {
   id: string
   role: 'admin' | 'viewer'
-  username: string | null
+  username: string
 }
 
 export interface SignInBody {

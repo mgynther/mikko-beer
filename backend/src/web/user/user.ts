@@ -3,13 +3,13 @@ import type { AuthorizedRequest, BodyRequest, IdRequest } from '../request.js'
 export interface CreatedUser {
   id: string
   role: 'admin' | 'viewer'
-  username: string | null
+  username: string
 }
 
 export interface ReadUser {
   id: string
   role: 'admin' | 'viewer'
-  username: string | null
+  username: string
 }
 
 export interface CreatedUserBody {

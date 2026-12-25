@@ -15,6 +15,7 @@ import { App } from '../../src/wiring/app.js'
 import type { StartResult } from '../../src/wiring/initial-user.js'
 import type { Database } from '../../src/data/database.js'
 import type { User } from '../../src/logic/user/user.js'
+import * as userRepository from '../../src/data/user/user.repository.js'
 
 import type { Level } from '../../src/console/log.js'
 import type { log } from '../../src/console/log.js'
@@ -27,10 +28,7 @@ interface LogEntry {
 export class TestContext {
   #app?: App
   #logMessages: LogEntry[] = []
-  readonly #config: TestConfig = {
-    ...testConfig,
-    generateInitialAdminPassword: true,
-  }
+  readonly #config: TestConfig
   readonly #log: log = (level: Level, ...args: unknown[]) => {
     this.#logMessages.push({
       level,
@@ -39,6 +37,11 @@ export class TestContext {
   }
 
   #request?: Client
+  #startResult?: StartResult
+
+  constructor(config: TestConfig) {
+    this.#config = config
+  }
 
   get request(): Client {
     return this.#request!
@@ -49,7 +52,7 @@ export class TestContext {
   }
 
   before = async (): Promise<void> => {
-    await beforeTests(testConfig.database, testConfig.adminDatabase)
+    await beforeTests(this.#config.database, this.#config.adminDatabase)
   }
 
   after = async (): Promise<void> => {
@@ -74,8 +77,13 @@ export class TestContext {
 
   #start = async (): Promise<StartResult> => {
     const result = await this.#app!.start()
+    this.#startResult = result
     this.#request = createClient(`http://localhost:${result.port}`)
     return result
+  }
+
+  startResult = (): StartResult => {
+    return this.#startResult!
   }
 
   afterEach = async (): Promise<void> => {
@@ -90,7 +98,7 @@ export class TestContext {
 }
 
 suite('initial admin', () => {
-  const ctx = new TestContext()
+  const ctx = new TestContext({ ...testConfig, generateInitialAdmin: true })
 
   before(ctx.before)
   beforeEach(ctx.beforeEach)
@@ -141,5 +149,35 @@ suite('initial admin', () => {
         ).length,
       1,
     )
+  })
+})
+
+suite('initial admin generation off', () => {
+  const ctx = new TestContext({ ...testConfig, generateInitialAdmin: false })
+
+  before(ctx.before)
+  beforeEach(ctx.beforeEach)
+
+  after(ctx.after)
+  afterEach(ctx.afterEach)
+
+  test('start without users warns that nobody can sign in', async () => {
+    assertDeepEqual(
+      ctx.logMessages().filter((entry: LogEntry) => entry.level === 'WARN'),
+      [
+        {
+          level: 'WARN',
+          message:
+            'No users and generating the initial admin is off, so nobody can sign in',
+        },
+      ],
+    )
+  })
+
+  test('start without users creates no user', async () => {
+    const { authToken, userId } = ctx.startResult()
+
+    assertDeepEqual({ authToken, userId }, { authToken: '', userId: '' })
+    assertDeepEqual(await userRepository.listUsers(ctx.db), [])
   })
 })

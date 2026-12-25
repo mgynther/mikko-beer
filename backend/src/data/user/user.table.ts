@@ -6,7 +6,7 @@ export type Role = 'admin' | 'viewer'
 // In this application is is not.
 export interface UserTable {
   user_id: Generated<string>
-  username: string | null
+  username: string
   role: Role
   created_at: Generated<Date>
 }

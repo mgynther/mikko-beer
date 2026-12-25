@@ -5,7 +5,6 @@ import {
   invalidCredentialsError,
   passwordTooLongError,
   passwordTooWeakError,
-  userAlreadyHasSignInMethodError,
 } from '../../errors.js'
 import type { log } from '../../log.js'
 import type { SignedInUser } from '../../user/signed-in-user.js'
@@ -24,30 +23,14 @@ const MAX_PASSWORD_LENGTH = 255
 export async function addPasswordSignInMethod(
   addPasswordUserIf: AddPasswordUserIf,
   userId: string,
-  method: PasswordSignInMethod,
+  password: string,
   log: log,
 ): Promise<void> {
-  const user = await userService.lockUserById(
-    addPasswordUserIf.lockUserById,
-    userId,
-  )
-
-  if (user.username?.length !== undefined && user.username.length > 0) {
-    throw userAlreadyHasSignInMethodError
-  }
-
-  validatePassword(method.password)
+  validatePassword(password)
   await addPasswordUserIf.insertPasswordSignInMethod({
     userId,
-    passwordHash: await addPasswordUserIf.encryptSecret(log, method.password),
+    passwordHash: await addPasswordUserIf.encryptSecret(log, password),
   })
-
-  await userService.setUserUsername(
-    addPasswordUserIf.setUserUsername,
-    userId,
-    method.username,
-    log,
-  )
 }
 
 export async function changePassword(
@@ -60,10 +43,6 @@ export async function changePassword(
     changePasswordUserIf.lockUserById,
     userId,
   )
-
-  if (user.username === null || user.username.length === 0) {
-    throw invalidCredentialsError
-  }
 
   const signInMethod = await changePasswordUserIf.findPasswordSignInMethod(
     user.id,

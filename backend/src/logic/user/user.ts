@@ -6,7 +6,7 @@ import type {
 import type { DbRefreshToken } from '../auth/refresh-token.js'
 
 export interface CreateUserIf {
-  createAnonymousUser: (request: CreateAnonymousUserRequest) => Promise<User>
+  insertUser: (user: NewUser) => Promise<User>
   insertRefreshToken: (userId: string) => Promise<DbRefreshToken>
   addPasswordUserIf: AddPasswordUserIf
 }
@@ -18,16 +18,12 @@ export type Role = 'admin' | 'viewer'
 export interface User {
   id: string
   role: Role
-  username: string | null
+  username: string
 }
 
 export interface NewUser {
   role: Role
   username: string
-}
-
-export interface CreateAnonymousUserRequest {
-  role: Role
 }
 
 export interface CreateUserRequest {

@@ -48,16 +48,7 @@ export class TestContext {
   }
 
   beforeEach = async (): Promise<void> => {
-    const logMessages: string[] = []
-    const log: log = (
-      level: Level,
-      ...args: (string | object | Error | unknown)[]
-    ) => {
-      logMessages.push(
-        args
-          .map((a: string | object | Error | unknown) => (a ?? '').toString())
-          .join(),
-      )
+    const log: log = (level: Level, ...args: unknown[]) => {
       this.#userLogger?.(level, ...args)
     }
     this.#app = new App(this.#config, log)
@@ -65,11 +56,6 @@ export class TestContext {
     await beforeTest(this.db)
 
     const result = await this.#app.start()
-    if (logMessages.some((m: string) => m.toLowerCase().includes('password'))) {
-      throw new Error(
-        'initial admin password was created although not supposed to',
-      )
-    }
 
     this.#adminAuthToken = result.authToken
     this.#adminUserId = result.userId

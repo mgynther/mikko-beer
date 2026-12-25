@@ -1,27 +1,10 @@
 import type { Database, Transaction } from '../database'
 import type { Role, UserRow } from './user.table'
 
-export interface CreateAnonymousUserRequest {
-  role: Role
-}
-
 export interface User {
   id: string
   role: Role
-  username: string | null
-}
-
-export async function createAnonymousUser(
-  trx: Transaction,
-  user: CreateAnonymousUserRequest,
-): Promise<User> {
-  const insertedUser = await trx
-    .trx()
-    .insertInto('user')
-    .values(user)
-    .returningAll()
-    .executeTakeFirstOrThrow()
-  return toUser(insertedUser)
+  username: string
 }
 
 export interface NewUser {
@@ -66,7 +49,6 @@ export async function listUsers(db: Database): Promise<User[]> {
     .selectFrom('user')
     .selectAll('user')
     .orderBy('username')
-    .orderBy('user_id')
     .execute()
 
   return rows.map(toUser)
@@ -104,19 +86,6 @@ async function lockUser(
   }
 
   return toUser(row)
-}
-
-export async function setUserUsername(
-  trx: Transaction,
-  id: string,
-  username: string,
-): Promise<void> {
-  await trx
-    .trx()
-    .updateTable('user')
-    .where('user_id', '=', id)
-    .set({ username })
-    .execute()
 }
 
 export async function deleteUserById(

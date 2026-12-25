@@ -6,7 +6,7 @@ import { passwordHashParameters } from './password-hash-parameters.js'
 import type { ScryptParameters } from '../crypto/scrypt-parameters.js'
 
 export interface Config {
-  readonly generateInitialAdminPassword: boolean
+  readonly generateInitialAdmin: boolean
   readonly port: number
   readonly authTokenSecret: string
   readonly authTokenExpiryDurationMin: number
@@ -15,8 +15,7 @@ export interface Config {
 }
 
 export const config: Config = Object.freeze({
-  generateInitialAdminPassword:
-    getEnvVariable('GENERATE_INITIAL_ADMIN_PASSWORD') === 'true',
+  generateInitialAdmin: getEnvVariable('GENERATE_INITIAL_ADMIN') === 'true',
   port: parseInt(getEnvVariable('PORT'), 10),
   authTokenSecret: parseAuthTokenSecret(getEnvVariable('AUTH_TOKEN_SECRET')),
   authTokenExpiryDurationMin: parseExpiryDurationMin(
