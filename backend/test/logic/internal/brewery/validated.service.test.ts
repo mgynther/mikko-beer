@@ -3,8 +3,9 @@ import { suite, test } from '../../../test.js'
 import * as breweryService from '../../../../src/logic/internal/brewery/validated.service.js'
 
 import type {
-  Brewery,
-  CreateBreweryRequest,
+  CreateBreweryIf,
+  NewBrewery,
+  UpdateBreweryIf,
   ValidateCreateBrewery,
   ValidateUpdateBrewery,
 } from '../../../../src/logic/brewery/brewery.js'
@@ -25,6 +26,7 @@ import {
 import { assertDeepEqual, assertEqual } from '../../../assert.js'
 import {
   buildBrewery,
+  buildBreweryWithParentsAndChildren,
   buildCreateBreweryRequest,
   buildUpdateBreweryRequest,
 } from '../../brewery/builders.js'
@@ -39,9 +41,22 @@ const invalidBreweryRequest = {
   unexpectedProperty: 'This is invalid',
 }
 
-const create: (brewery: CreateBreweryRequest) => Promise<Brewery> = async () =>
-  brewery
-const update: (brewery: Brewery) => Promise<Brewery> = async () => brewery
+const createIf: CreateBreweryIf = {
+  create: async () => brewery,
+  lockRelationships: async () => {},
+  lockBreweries: async (ids: string[]) => ids,
+  insertParents: async () => {},
+  listAllRelationships: async () => [],
+}
+
+const updateIf: UpdateBreweryIf = {
+  update: async () => brewery,
+  lockRelationships: async () => {},
+  lockBreweries: async (ids: string[]) => ids,
+  insertParents: async () => {},
+  listAllRelationships: async () => [],
+  deleteBreweryChildRelationships: async () => {},
+}
 
 const passCreateValidation: ValidateCreateBrewery = (input: unknown) => {
   assertDeepEqual(input, validCreateBreweryRequest)
@@ -90,7 +105,7 @@ const failUpdateValidationWithId: ValidateUpdateBrewery = () => {
 suite('brewery validated service unit tests', () => {
   test('create brewery', async () => {
     await breweryService.createBrewery(
-      create,
+      createIf,
       passCreateValidation,
       validCreateBreweryRequest,
       log,
@@ -99,11 +114,12 @@ suite('brewery validated service unit tests', () => {
 
   test('create brewery with country', async () => {
     const request = buildCreateBreweryRequest({ country: 'FI' })
-    const createWithCountry: (
-      brewery: CreateBreweryRequest,
-    ) => Promise<Brewery> = async (newBrewery: CreateBreweryRequest) => {
-      assertDeepEqual(newBrewery, request)
-      return { ...brewery, country: 'FI' }
+    const createWithCountry: CreateBreweryIf = {
+      ...createIf,
+      create: async (newBrewery: NewBrewery) => {
+        assertDeepEqual(newBrewery, { name: request.name, country: 'FI' })
+        return { ...brewery, country: 'FI' }
+      },
     }
     const result = await breweryService.createBrewery(
       createWithCountry,
@@ -111,13 +127,13 @@ suite('brewery validated service unit tests', () => {
       request,
       log,
     )
-    assertDeepEqual(result, { ...brewery, country: 'FI' })
+    assertDeepEqual(result, { ...brewery, country: 'FI', parents: [] })
   })
 
   test('fail to create invalid brewery', async () => {
     await expectReject(async () => {
       await breweryService.createBrewery(
-        create,
+        createIf,
         failCreateValidation,
         invalidBreweryRequest,
         log,
@@ -127,7 +143,7 @@ suite('brewery validated service unit tests', () => {
 
   test('update brewery', async () => {
     await breweryService.updateBrewery(
-      update,
+      updateIf,
       passUpdateValidation,
       brewery.id,
       validUpdateBreweryRequest,
@@ -138,7 +154,7 @@ suite('brewery validated service unit tests', () => {
   test('fail to update brewery with invalid brewery', async () => {
     await expectReject(async () => {
       await breweryService.updateBrewery(
-        update,
+        updateIf,
         failUpdateValidationWithBrewery,
         brewery.id,
         invalidBreweryRequest,
@@ -150,7 +166,7 @@ suite('brewery validated service unit tests', () => {
   test('fail to update brewery with undefined id', async () => {
     await expectReject(async () => {
       await breweryService.updateBrewery(
-        update,
+        updateIf,
         failUpdateValidationWithId,
         undefined,
         validUpdateBreweryRequest,
@@ -160,7 +176,7 @@ suite('brewery validated service unit tests', () => {
   })
 
   test('find brewery by id', async () => {
-    const found = buildBrewery()
+    const found = buildBreweryWithParentsAndChildren()
     const result = await breweryService.findBreweryById(
       async () => found,
       () => ({ errorCode: undefined, result: found.id }),

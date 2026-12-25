@@ -13,7 +13,10 @@ import type {
   BeerBreweryTable,
   BeerStyleTable,
 } from './beer/beer.table.js'
-import type { BreweryTable } from './brewery/brewery.table.js'
+import type {
+  BreweryRelationshipTable,
+  BreweryTable,
+} from './brewery/brewery.table.js'
 import type { ContainerTable } from './container/container.table.js'
 import type { LocationTable } from './location/location.table.js'
 import type { ReviewTable } from './review/review.table.js'
@@ -26,6 +29,7 @@ export interface KyselyDatabase {
   beer_brewery: BeerBreweryTable
   beer_style: BeerStyleTable
   brewery: BreweryTable
+  brewery_relationship: BreweryRelationshipTable
   container: ContainerTable
   location: LocationTable
   review: ReviewTable

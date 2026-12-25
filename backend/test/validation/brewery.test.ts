@@ -12,6 +12,7 @@ function validRequest(): CreateBreweryRequest {
   return {
     name: 'Craft Brewery',
     country: undefined,
+    parents: [],
   }
 }
 
@@ -20,6 +21,13 @@ suite('brewery validation unit tests', () => {
     const input = validRequest()
     const output = validRequest()
     assertEqual(validateCreateBreweryRequest(input).errorCode, undefined)
+    assertDeepEqual(validateCreateBreweryRequest(input).result, output)
+  })
+
+  test('valid create brewery request with parents passes validation', () => {
+    const parents = ['5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902']
+    const input = { ...validRequest(), parents }
+    const output = { ...validRequest(), parents }
     assertDeepEqual(validateCreateBreweryRequest(input).result, output)
   })
 
@@ -33,6 +41,7 @@ suite('brewery validation unit tests', () => {
   test('create brewery request without country has undefined country', () => {
     const result = validateCreateBreweryRequest({
       name: 'Craft Brewery',
+      parents: [],
     }).result
     assertEqual(result?.country, undefined)
     assertEqual(Object.hasOwn(result ?? {}, 'country'), true)
@@ -48,8 +57,9 @@ suite('brewery validation unit tests', () => {
   })
 
   test('valid update brewery request passes validation', () => {
-    const input = validRequest()
-    const output = validRequest()
+    const parents = ['5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902']
+    const input = { ...validRequest(), parents }
+    const output = { ...validRequest(), parents }
     const id = '3e2d9787-4787-4435-8e1e-475e0bb7c525'
     const validationResult = validateUpdateBreweryRequest(input, id)
     assertEqual(validationResult.errorCode, undefined)
@@ -130,6 +140,32 @@ suite('brewery validation unit tests', () => {
         country: 'BE',
       })
       assertEqual(result.errorCode, undefined)
+    })
+
+    test(title('pass with parents'), () => {
+      const parents = [
+        '5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902',
+        'd4a7c2e8-6f19-4b3d-9c05-7e8a1b2f3c64',
+      ]
+      const result = func({ ...validRequest(), parents })
+      assertEqual(result.errorCode, undefined)
+    })
+
+    test(title('fail without parents property'), () => {
+      fail({ name: validRequest().name })
+    })
+
+    test(title('fail with invalid parents'), () => {
+      fail({ ...validRequest(), parents: [123] })
+    })
+
+    test(title('fail with empty parent'), () => {
+      fail({ ...validRequest(), parents: [''] })
+    })
+
+    test(title('fail with the same parent twice'), () => {
+      const parent = '5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902'
+      fail({ ...validRequest(), parents: [parent, parent] })
     })
 
     test(title('fail with additional property'), () => {

@@ -83,6 +83,7 @@ const clearedTables: (keyof KyselyDatabase)[] = [
   'beer_brewery',
   'beer_style',
   'beer',
+  'brewery_relationship',
   'brewery',
   'location',
   'container',

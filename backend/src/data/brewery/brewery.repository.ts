@@ -1,3 +1,5 @@
+import { sql } from 'kysely'
+
 import type { Database, Transaction } from '../database.js'
 import type { BreweryRow } from './brewery.table.js'
 
@@ -53,22 +55,102 @@ export async function updateBrewery(
   return rowToBrewery(updatedBrewery)
 }
 
+export interface BreweryRelationship {
+  parent: string
+  child: string
+}
+
+export async function insertBreweryRelationships(
+  trx: Transaction,
+  relationships: BreweryRelationship[],
+): Promise<void> {
+  await trx
+    .trx()
+    .insertInto('brewery_relationship')
+    .values(relationships)
+    .execute()
+}
+
+export async function deleteBreweryChildRelationships(
+  trx: Transaction,
+  childBreweryId: string,
+): Promise<void> {
+  await trx
+    .trx()
+    .deleteFrom('brewery_relationship')
+    .where('brewery_relationship.child', '=', childBreweryId)
+    .execute()
+}
+
+// Holds off another lock like it and every write to the table until the
+// transaction ends, and lets reads through. At READ COMMITTED, which the
+// transactions run at, each statement after the lock is granted sees all the
+// relationships committed before it, so a check that reads them then works on
+// the current hierarchy.
+export async function lockBreweryRelationships(
+  trx: Transaction,
+): Promise<void> {
+  const lock = sql`LOCK TABLE brewery_relationship IN SHARE ROW EXCLUSIVE MODE`
+  await lock.execute(trx.trx())
+}
+
+export async function listBreweryRelationships(
+  trx: Transaction,
+): Promise<BreweryRelationship[]> {
+  return await trx
+    .trx()
+    .selectFrom('brewery_relationship')
+    .select(['parent', 'child'])
+    .execute()
+}
+
+interface BreweryWithParentsAndChildren extends Brewery {
+  children: Brewery[]
+  parents: Brewery[]
+}
+
 export async function findBreweryById(
   db: Database,
   id: string,
-): Promise<Brewery | undefined> {
-  const breweryRow = await db
+): Promise<BreweryWithParentsAndChildren | undefined> {
+  const breweryPromise = db
     .getDb()
     .selectFrom('brewery')
     .where('brewery_id', '=', id)
     .selectAll('brewery')
     .executeTakeFirst()
 
-  if (breweryRow === undefined) {
-    return undefined
-  }
+  const childrenPromise = db
+    .getDb()
+    .selectFrom('brewery_relationship')
+    .innerJoin('brewery', 'brewery_relationship.child', 'brewery.brewery_id')
+    .where('brewery_relationship.parent', '=', id)
+    .selectAll('brewery')
+    .orderBy('brewery.name')
+    .execute()
 
-  return rowToBrewery(breweryRow)
+  const parentsPromise = db
+    .getDb()
+    .selectFrom('brewery_relationship')
+    .innerJoin('brewery', 'brewery_relationship.parent', 'brewery.brewery_id')
+    .where('brewery_relationship.child', '=', id)
+    .selectAll('brewery')
+    .orderBy('brewery.name')
+    .execute()
+
+  const [breweryRow, children, parents] = await Promise.all([
+    breweryPromise,
+    childrenPromise,
+    parentsPromise,
+  ])
+
+  if (breweryRow === undefined) return undefined
+
+  return {
+    ...rowToBrewery(breweryRow),
+    children: children.map(rowToBrewery),
+    parents: parents.map(rowToBrewery),
+  }
 }
 
 export async function lockBreweries(

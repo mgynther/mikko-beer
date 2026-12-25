@@ -4,7 +4,10 @@ import * as breweryService from '../internal/brewery/validated.service.js'
 import type { BodyRequest, IdRequest, PaginationRequest } from '../request'
 import type {
   Brewery,
-  CreateBreweryRequest,
+  BreweryWithParentIds,
+  BreweryWithParentsAndChildren,
+  CreateBreweryIf,
+  UpdateBreweryIf,
   ValidateBreweryId,
   ValidateCreateBrewery,
   ValidateUpdateBrewery,
@@ -15,25 +18,30 @@ import type { Pagination, ValidatePagination } from '../pagination.js'
 import type { SearchByName, ValidateSearchByName } from '../search.js'
 
 export async function createBrewery(
-  create: (brewery: CreateBreweryRequest) => Promise<Brewery>,
+  createBreweryIf: CreateBreweryIf,
   validate: ValidateCreateBrewery,
   request: BodyRequest,
   log: log,
-): Promise<Brewery> {
+): Promise<BreweryWithParentIds> {
   authorizationService.authorizeAdmin(request.authTokenPayload)
-  return await breweryService.createBrewery(create, validate, request.body, log)
+  return await breweryService.createBrewery(
+    createBreweryIf,
+    validate,
+    request.body,
+    log,
+  )
 }
 
 export async function updateBrewery(
-  update: (brewery: Brewery) => Promise<Brewery | undefined>,
+  updateBreweryIf: UpdateBreweryIf,
   validate: ValidateUpdateBrewery,
   breweryId: string | undefined,
   request: BodyRequest,
   log: log,
-): Promise<Brewery> {
+): Promise<BreweryWithParentIds> {
   authorizationService.authorizeAdmin(request.authTokenPayload)
   return await breweryService.updateBrewery(
-    update,
+    updateBreweryIf,
     validate,
     breweryId,
     request.body,
@@ -42,11 +50,11 @@ export async function updateBrewery(
 }
 
 export async function findBreweryById(
-  find: (id: string) => Promise<Brewery | undefined>,
+  find: (id: string) => Promise<BreweryWithParentsAndChildren | undefined>,
   validateId: ValidateBreweryId,
   request: IdRequest,
   log: log,
-): Promise<Brewery> {
+): Promise<BreweryWithParentsAndChildren> {
   authorizationService.authorizeViewer(request.authTokenPayload)
   return await breweryService.findBreweryById(find, validateId, request.id, log)
 }

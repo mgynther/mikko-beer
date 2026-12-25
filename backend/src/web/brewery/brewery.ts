@@ -10,9 +10,26 @@ export interface CreatedOrUpdatedBrewery {
   id: string
   name: string
   country: string | undefined
+  parents: string[]
 }
 
 export interface ReadBrewery {
+  id: string
+  name: string
+  country: string | undefined
+  children: Array<{
+    id: string
+    name: string
+    country: string | undefined
+  }>
+  parents: Array<{
+    id: string
+    name: string
+    country: string | undefined
+  }>
+}
+
+interface ListedBrewery {
   id: string
   name: string
   country: string | undefined
@@ -27,12 +44,12 @@ export interface ReadBreweryBody {
 }
 
 export interface BreweryListBody {
-  breweries: ReadBrewery[]
+  breweries: ListedBrewery[]
   pagination: Pagination
 }
 
 export interface BrewerySearchBody {
-  breweries: ReadBrewery[]
+  breweries: ListedBrewery[]
 }
 
 export interface BreweryHandlers {

@@ -7,6 +7,12 @@ export interface BreweryTable {
   created_at: Generated<Date>
 }
 
+export interface BreweryRelationshipTable {
+  parent: string
+  child: string
+  created_at: Generated<Date>
+}
+
 export type BreweryRow = Selectable<BreweryTable>
 export type InsertableBreweryRow = Insertable<BreweryTable>
 export type UpdateableBreweryRow = Updateable<BreweryTable>

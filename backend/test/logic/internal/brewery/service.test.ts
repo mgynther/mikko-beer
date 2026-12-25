@@ -2,10 +2,18 @@ import { suite, test } from '../../../test.js'
 
 import type {
   Brewery,
+  BreweryRelationship,
+  CreateBreweryIf,
   CreateBreweryRequest,
+  NewBrewery,
+  UpdateBreweryIf,
   UpdateBreweryRequest,
 } from '../../../../src/logic/brewery/brewery.js'
-import { breweryNotFoundError } from '../../../../src/logic/errors.js'
+import {
+  breweryNotFoundError,
+  cyclicBreweryRelationshipError,
+  parentBreweryNotFoundError,
+} from '../../../../src/logic/errors.js'
 import type { Pagination } from '../../../../src/logic/pagination.js'
 import type { SearchByName } from '../../../../src/logic/search.js'
 import * as breweryService from '../../../../src/logic/internal/brewery/service.js'
@@ -13,130 +21,371 @@ import * as breweryService from '../../../../src/logic/internal/brewery/service.
 import { dummyLog as log } from '../../dummy-log.js'
 import { expectReject } from '../../controller-error-helper.js'
 import { assertDeepEqual, assertEqual } from '../../../assert.js'
-import { buildBrewery } from '../../brewery/builders.js'
+import {
+  buildBrewery,
+  buildBreweryWithParentsAndChildren,
+} from '../../brewery/builders.js'
 
-const brewery = buildBrewery()
+const mikkellerUsa = buildBrewery({
+  id: '71886b01-da24-41a0-9d98-6d485f2bb166',
+  name: 'Mikkeller USA',
+  country: 'US',
+})
+const mikkeller = buildBrewery({
+  id: '5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902',
+  name: 'Mikkeller',
+  country: 'DK',
+})
+const aleSmith = buildBrewery({
+  id: 'd4a7c2e8-6f19-4b3d-9c05-7e8a1b2f3c64',
+  name: 'AleSmith',
+  country: 'US',
+})
+const parents = [mikkeller.id, aleSmith.id]
 
 suite('brewery service unit tests', () => {
-  test('create brewery', async () => {
-    const request: CreateBreweryRequest = {
-      name: brewery.name,
-      country: undefined,
+  async function create(newBrewery: NewBrewery): Promise<Brewery> {
+    assertDeepEqual(newBrewery, { name: mikkellerUsa.name, country: 'US' })
+    return mikkellerUsa
+  }
+
+  async function update(brewery: Brewery): Promise<Brewery> {
+    assertDeepEqual(brewery, mikkellerUsa)
+    return brewery
+  }
+
+  async function lockRelationships(): Promise<void> {}
+
+  async function lockParents(ids: string[]): Promise<string[]> {
+    assertDeepEqual(ids, parents)
+    return ids
+  }
+
+  async function lockNoParents(): Promise<string[]> {
+    throw new Error('not to be called')
+  }
+
+  async function lockOneParent(): Promise<string[]> {
+    return [mikkeller.id]
+  }
+
+  async function insertParents(
+    breweryId: string,
+    insertedParents: string[],
+  ): Promise<void> {
+    assertEqual(breweryId, mikkellerUsa.id)
+    assertDeepEqual(insertedParents, parents)
+  }
+
+  async function notCalled(): Promise<void> {
+    throw new Error('not to be called')
+  }
+
+  async function noRelationships(): Promise<BreweryRelationship[]> {
+    return []
+  }
+
+  // Mikkeller USA is a child of Mikkeller, so Mikkeller cannot be its child.
+  async function mikkellerUsaOfMikkeller(): Promise<BreweryRelationship[]> {
+    return [{ parent: mikkeller.id, child: mikkellerUsa.id }]
+  }
+
+  async function deleteBreweryChildRelationships(
+    breweryId: string,
+  ): Promise<void> {
+    assertEqual(breweryId, mikkellerUsa.id)
+  }
+
+  const createRequest: CreateBreweryRequest = {
+    name: mikkellerUsa.name,
+    country: 'US',
+    parents,
+  }
+
+  const updateRequest: UpdateBreweryRequest = {
+    name: mikkellerUsa.name,
+    country: 'US',
+    parents,
+  }
+
+  test('create brewery without parents', async () => {
+    const createIf: CreateBreweryIf = {
+      create,
+      lockRelationships,
+      lockBreweries: lockNoParents,
+      insertParents: notCalled,
+      listAllRelationships: noRelationships,
     }
-    const create = async (newBrewery: CreateBreweryRequest) => {
-      const result = {
-        id: brewery.id,
-        name: brewery.name,
-        country: newBrewery.country,
-      }
-      assertDeepEqual(newBrewery, { name: brewery.name, country: undefined })
-      return result
-    }
-    const result = await breweryService.createBrewery(create, request, log)
-    assertDeepEqual(result, {
-      ...request,
-      id: brewery.id,
-      country: undefined,
-    })
+    const result = await breweryService.createBrewery(
+      createIf,
+      { ...createRequest, parents: [] },
+      log,
+    )
+    assertDeepEqual(result, { ...mikkellerUsa, parents: [] })
   })
 
-  test('create brewery with country', async () => {
-    const request: CreateBreweryRequest = {
-      name: brewery.name,
-      country: 'FI',
+  test('create brewery without country', async () => {
+    const createIf: CreateBreweryIf = {
+      create: async (newBrewery: NewBrewery) => {
+        assertDeepEqual(newBrewery, {
+          name: mikkellerUsa.name,
+          country: undefined,
+        })
+        return { ...mikkellerUsa, country: undefined }
+      },
+      lockRelationships,
+      lockBreweries: lockNoParents,
+      insertParents: notCalled,
+      listAllRelationships: noRelationships,
     }
-    const create = async (newBrewery: CreateBreweryRequest) => {
-      const result = {
-        id: brewery.id,
-        name: brewery.name,
-        country: newBrewery.country,
-      }
-      assertDeepEqual(newBrewery, { name: brewery.name, country: 'FI' })
-      return result
-    }
-    const result = await breweryService.createBrewery(create, request, log)
-    assertDeepEqual(result, {
-      ...request,
-      id: brewery.id,
-    })
-  })
-
-  test('update brewery', async () => {
-    const request: UpdateBreweryRequest = {
-      name: brewery.name,
-      country: undefined,
-    }
-    const update = async (brewery: Brewery) => {
-      const result = {
-        id: brewery.id,
-        name: brewery.name,
-        country: brewery.country,
-      }
-      assertDeepEqual(brewery, result)
-      return result
-    }
-    const result = await breweryService.updateBrewery(
-      update,
-      brewery.id,
-      request,
+    const result = await breweryService.createBrewery(
+      createIf,
+      { name: mikkellerUsa.name, country: undefined, parents: [] },
       log,
     )
     assertDeepEqual(result, {
-      ...request,
-      id: brewery.id,
+      ...mikkellerUsa,
       country: undefined,
+      parents: [],
     })
+  })
+
+  test('create brewery with parents', async () => {
+    const createIf: CreateBreweryIf = {
+      create,
+      lockRelationships,
+      lockBreweries: lockParents,
+      insertParents,
+      listAllRelationships: noRelationships,
+    }
+    const result = await breweryService.createBrewery(
+      createIf,
+      createRequest,
+      log,
+    )
+    assertDeepEqual(result, { ...mikkellerUsa, parents })
+  })
+
+  test('fail to create brewery with a parent that does not exist', async () => {
+    const createIf: CreateBreweryIf = {
+      create,
+      lockRelationships,
+      lockBreweries: lockOneParent,
+      insertParents: notCalled,
+      listAllRelationships: noRelationships,
+    }
+    await expectReject(async () => {
+      await breweryService.createBrewery(createIf, createRequest, log)
+    }, parentBreweryNotFoundError)
+  })
+
+  test('fail to create with existing cyclic relationship', async () => {
+    const createIf: CreateBreweryIf = {
+      create,
+      lockRelationships,
+      lockBreweries: lockParents,
+      insertParents: notCalled,
+      listAllRelationships: async () => [
+        { parent: mikkeller.id, child: aleSmith.id },
+        { parent: aleSmith.id, child: mikkeller.id },
+      ],
+    }
+    await expectReject(async () => {
+      await breweryService.createBrewery(createIf, createRequest, log)
+    }, cyclicBreweryRelationshipError)
+  })
+
+  test('create locks the relationships before the parents and reading them', async () => {
+    const events: string[] = []
+    const createIf: CreateBreweryIf = {
+      create,
+      lockRelationships: async () => {
+        events.push('relationships locked')
+      },
+      lockBreweries: async (ids: string[]) => {
+        events.push('parents locked')
+        return ids
+      },
+      insertParents,
+      listAllRelationships: async () => {
+        events.push('relationships read')
+        return []
+      },
+    }
+    await breweryService.createBrewery(createIf, createRequest, log)
+    assertDeepEqual(events, [
+      'relationships locked',
+      'parents locked',
+      'relationships read',
+    ])
+  })
+
+  test('update brewery without parents', async () => {
+    const updateIf: UpdateBreweryIf = {
+      update,
+      lockRelationships,
+      lockBreweries: lockNoParents,
+      insertParents: notCalled,
+      listAllRelationships: mikkellerUsaOfMikkeller,
+      deleteBreweryChildRelationships,
+    }
+    const result = await breweryService.updateBrewery(
+      updateIf,
+      mikkellerUsa.id,
+      { ...updateRequest, parents: [] },
+      log,
+    )
+    assertDeepEqual(result, { ...mikkellerUsa, parents: [] })
+  })
+
+  test('update brewery with parents', async () => {
+    const updateIf: UpdateBreweryIf = {
+      update,
+      lockRelationships,
+      lockBreweries: lockParents,
+      insertParents,
+      listAllRelationships: mikkellerUsaOfMikkeller,
+      deleteBreweryChildRelationships,
+    }
+    const result = await breweryService.updateBrewery(
+      updateIf,
+      mikkellerUsa.id,
+      updateRequest,
+      log,
+    )
+    assertDeepEqual(result, { ...mikkellerUsa, parents })
   })
 
   test('update brewery country', async () => {
-    const request: UpdateBreweryRequest = {
-      name: brewery.name,
-      country: 'FI',
-    }
-    const update = async (brewery: Brewery) => {
-      const result = {
-        id: brewery.id,
-        name: brewery.name,
-        country: brewery.country,
-      }
-      assertDeepEqual(brewery, {
-        id: brewery.id,
-        name: brewery.name,
-        country: 'FI',
-      })
-      return result
+    const updateIf: UpdateBreweryIf = {
+      update: async (brewery: Brewery) => {
+        assertDeepEqual(brewery, { ...mikkellerUsa, country: undefined })
+        return brewery
+      },
+      lockRelationships,
+      lockBreweries: lockNoParents,
+      insertParents: notCalled,
+      listAllRelationships: noRelationships,
+      deleteBreweryChildRelationships,
     }
     const result = await breweryService.updateBrewery(
-      update,
-      brewery.id,
-      request,
+      updateIf,
+      mikkellerUsa.id,
+      { name: mikkellerUsa.name, country: undefined, parents: [] },
       log,
     )
     assertDeepEqual(result, {
-      ...request,
-      id: brewery.id,
+      ...mikkellerUsa,
+      country: undefined,
+      parents: [],
     })
   })
 
   test('fail to update brewery that does not exist', async () => {
-    const update = async (): Promise<undefined> => undefined
+    const updateIf: UpdateBreweryIf = {
+      update: async () => undefined,
+      lockRelationships,
+      lockBreweries: lockParents,
+      insertParents: notCalled,
+      listAllRelationships: noRelationships,
+      deleteBreweryChildRelationships: notCalled,
+    }
     await expectReject(async () => {
       await breweryService.updateBrewery(
-        update,
-        brewery.id,
-        { name: brewery.name, country: 'BE' },
+        updateIf,
+        mikkellerUsa.id,
+        updateRequest,
         log,
       )
-    }, breweryNotFoundError(brewery.id))
+    }, breweryNotFoundError(mikkellerUsa.id))
+  })
+
+  test('fail to update brewery with a parent that does not exist', async () => {
+    const updateIf: UpdateBreweryIf = {
+      update,
+      lockRelationships,
+      lockBreweries: lockOneParent,
+      insertParents: notCalled,
+      listAllRelationships: noRelationships,
+      deleteBreweryChildRelationships: notCalled,
+    }
+    await expectReject(async () => {
+      await breweryService.updateBrewery(
+        updateIf,
+        mikkellerUsa.id,
+        updateRequest,
+        log,
+      )
+    }, parentBreweryNotFoundError)
+  })
+
+  test('fail to update brewery with a descendant as a parent', async () => {
+    const updateIf: UpdateBreweryIf = {
+      update: async () => {
+        throw new Error('not to be called')
+      },
+      lockRelationships,
+      lockBreweries: async (ids: string[]) => ids,
+      insertParents: notCalled,
+      listAllRelationships: mikkellerUsaOfMikkeller,
+      deleteBreweryChildRelationships: notCalled,
+    }
+    await expectReject(async () => {
+      await breweryService.updateBrewery(
+        updateIf,
+        mikkeller.id,
+        { name: mikkeller.name, country: 'DK', parents: [mikkellerUsa.id] },
+        log,
+      )
+    }, cyclicBreweryRelationshipError)
+  })
+
+  test('update locks the relationships before the parents and reading them', async () => {
+    const events: string[] = []
+    const updateIf: UpdateBreweryIf = {
+      update,
+      lockRelationships: async () => {
+        events.push('relationships locked')
+      },
+      lockBreweries: async (ids: string[]) => {
+        events.push('parents locked')
+        return ids
+      },
+      insertParents,
+      listAllRelationships: async () => {
+        events.push('relationships read')
+        return []
+      },
+      deleteBreweryChildRelationships,
+    }
+    await breweryService.updateBrewery(
+      updateIf,
+      mikkellerUsa.id,
+      updateRequest,
+      log,
+    )
+    assertDeepEqual(events, [
+      'relationships locked',
+      'parents locked',
+      'relationships read',
+    ])
   })
 
   test('find brewery', async () => {
+    const found = buildBreweryWithParentsAndChildren({
+      ...mikkellerUsa,
+      parents: [aleSmith, mikkeller],
+    })
     const finder = async (breweryId: string) => {
-      assertEqual(breweryId, brewery.id)
-      return brewery
+      assertEqual(breweryId, mikkellerUsa.id)
+      return found
     }
-    const result = await breweryService.findBreweryById(finder, brewery.id, log)
-    assertDeepEqual(result, brewery)
+    const result = await breweryService.findBreweryById(
+      finder,
+      mikkellerUsa.id,
+      log,
+    )
+    assertDeepEqual(result, found)
   })
 
   test('fail to find brewery with unknown id', async () => {
@@ -150,32 +399,32 @@ suite('brewery service unit tests', () => {
     }, breweryNotFoundError(id))
   })
 
-  test('list brewerys', async () => {
+  test('list breweries', async () => {
     const pagination: Pagination = {
       size: 10,
       skip: 80,
     }
     const lister = async (listPagination: Pagination) => {
       assertDeepEqual(listPagination, pagination)
-      return [brewery]
+      return [mikkellerUsa]
     }
     const result = await breweryService.listBreweries(lister, pagination, log)
-    assertDeepEqual(result, [brewery])
+    assertDeepEqual(result, [mikkellerUsa])
   })
 
-  test('search brewerys', async () => {
+  test('search breweries', async () => {
     const searchByName: SearchByName = {
-      name: 'Sipe',
+      name: 'Mikkeller',
     }
     const searcher = async (search: SearchByName) => {
       assertDeepEqual(search, searchByName)
-      return [brewery]
+      return [mikkellerUsa]
     }
     const result = await breweryService.searchBreweries(
       searcher,
       searchByName,
       log,
     )
-    assertDeepEqual(result, [brewery])
+    assertDeepEqual(result, [mikkellerUsa])
   })
 })

@@ -1,5 +1,6 @@
 import type {
   Brewery,
+  BreweryWithParentsAndChildren,
   CreateBreweryRequest,
   UpdateBreweryRequest,
 } from '../../../src/logic/brewery/brewery.js'
@@ -17,6 +18,23 @@ export function buildBrewery(overrides: Partial<Brewery> = {}): Brewery {
   }
 }
 
+// A valid BreweryWithParentsAndChildren and nothing more.
+// Neither its values nor how they relate to those of any other result may
+// be assumed: a test that depends on a property sets it in the overrides
+// itself.
+export function buildBreweryWithParentsAndChildren(
+  overrides: Partial<BreweryWithParentsAndChildren> = {},
+): BreweryWithParentsAndChildren {
+  return {
+    id: '3f1b6a0e-9c84-4d2b-a6f5-7e0c1d9b2a48',
+    name: 'Brewery',
+    country: undefined,
+    children: [],
+    parents: [],
+    ...overrides,
+  }
+}
+
 // A valid CreateBreweryRequest and nothing more.
 // Neither its values nor how they relate to those of any other result may
 // be assumed: a test that depends on a property sets it in the overrides
@@ -27,6 +45,7 @@ export function buildCreateBreweryRequest(
   return {
     name: 'Brewery',
     country: undefined,
+    parents: [],
     ...overrides,
   }
 }
@@ -41,6 +60,7 @@ export function buildUpdateBreweryRequest(
   return {
     name: 'Brewery',
     country: undefined,
+    parents: [],
     ...overrides,
   }
 }

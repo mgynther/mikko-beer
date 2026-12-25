@@ -3,6 +3,7 @@ import { ajv } from './internal/ajv.js'
 interface BreweryRequest {
   name: string
   country: string | undefined
+  parents: string[]
 }
 
 export type CreateBreweryRequest = BreweryRequest
@@ -54,8 +55,16 @@ const doValidateBreweryRequest = ajv.compile<CreateBreweryRequest>({
       type: 'string',
       pattern: '^[A-Z]{2}$',
     },
+    parents: {
+      type: 'array',
+      items: {
+        type: 'string',
+        minLength: 1,
+      },
+      uniqueItems: true,
+    },
   },
-  required: ['name'],
+  required: ['name', 'parents'],
   additionalProperties: false,
 })
 
@@ -65,6 +74,7 @@ function toBreweryRequest(request: BreweryRequest): BreweryRequest {
   return {
     name: request.name,
     country: request.country,
+    parents: request.parents,
   }
 }
 

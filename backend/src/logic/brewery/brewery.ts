@@ -1,4 +1,22 @@
+import type { LockIds, LockRelationships } from '../db.js'
 import type { Pagination } from '../pagination.js'
+
+export interface CreateBreweryIf {
+  create: (brewery: NewBrewery) => Promise<Brewery>
+  lockRelationships: LockRelationships
+  lockBreweries: LockIds
+  insertParents: (breweryId: string, parents: string[]) => Promise<void>
+  listAllRelationships: () => Promise<BreweryRelationship[]>
+}
+
+export interface UpdateBreweryIf {
+  update: (brewery: Brewery) => Promise<Brewery | undefined>
+  lockRelationships: LockRelationships
+  lockBreweries: LockIds
+  insertParents: (breweryId: string, parents: string[]) => Promise<void>
+  listAllRelationships: () => Promise<BreweryRelationship[]>
+  deleteBreweryChildRelationships: (breweryId: string) => Promise<void>
+}
 
 export interface Brewery {
   id: string
@@ -6,9 +24,29 @@ export interface Brewery {
   country: string | undefined
 }
 
+export interface NewBrewery {
+  name: string
+  country: string | undefined
+}
+
+export interface BreweryRelationship {
+  parent: string
+  child: string
+}
+
+export interface BreweryWithParentsAndChildren extends Brewery {
+  children: Brewery[]
+  parents: Brewery[]
+}
+
+export interface BreweryWithParentIds extends Brewery {
+  parents: string[]
+}
+
 interface BreweryRequest {
   name: string
   country: string | undefined
+  parents: string[]
 }
 
 export type CreateBreweryRequest = BreweryRequest

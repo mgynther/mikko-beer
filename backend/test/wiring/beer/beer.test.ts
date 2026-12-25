@@ -68,7 +68,7 @@ suite('beer tests', () => {
       ),
       ctx.request.post<{ brewery: CreatedOrUpdatedBrewery }>(
         `/api/v1/brewery`,
-        { name: breweryName, country },
+        { name: breweryName, country, parents: [] },
         ctx.adminAuthHeaders(),
       ),
     ])

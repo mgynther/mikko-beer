@@ -2,7 +2,10 @@ import * as breweryService from './service.js'
 
 import type {
   Brewery,
-  CreateBreweryRequest,
+  BreweryWithParentIds,
+  BreweryWithParentsAndChildren,
+  CreateBreweryIf,
+  UpdateBreweryIf,
   ValidateBreweryId,
   ValidateCreateBrewery,
   ValidateUpdateBrewery,
@@ -23,29 +26,29 @@ import {
 } from '../../errors.js'
 
 export async function createBrewery(
-  create: (brewery: CreateBreweryRequest) => Promise<Brewery>,
+  createBreweryIf: CreateBreweryIf,
   validate: ValidateCreateBrewery,
   body: unknown,
   log: log,
-): Promise<Brewery> {
+): Promise<BreweryWithParentIds> {
   const validationResult = validate(body)
   if (validationResult.errorCode === 'invalid-brewery') {
     throw invalidBreweryError
   }
   return await breweryService.createBrewery(
-    create,
+    createBreweryIf,
     validationResult.result,
     log,
   )
 }
 
 export async function updateBrewery(
-  update: (brewery: Brewery) => Promise<Brewery | undefined>,
+  updateBreweryIf: UpdateBreweryIf,
   validate: ValidateUpdateBrewery,
   breweryId: string | undefined,
   body: unknown,
   log: log,
-): Promise<Brewery> {
+): Promise<BreweryWithParentIds> {
   const validationResult = validate(body, breweryId)
   if (validationResult.errorCode !== undefined) {
     switch (validationResult.errorCode) {
@@ -56,7 +59,7 @@ export async function updateBrewery(
     }
   }
   return await breweryService.updateBrewery(
-    update,
+    updateBreweryIf,
     validationResult.result.id,
     validationResult.result.request,
     log,
@@ -64,11 +67,11 @@ export async function updateBrewery(
 }
 
 export async function findBreweryById(
-  find: (id: string) => Promise<Brewery | undefined>,
+  find: (id: string) => Promise<BreweryWithParentsAndChildren | undefined>,
   validateBreweryId: ValidateBreweryId,
   id: string | undefined,
   log: log,
-): Promise<Brewery> {
+): Promise<BreweryWithParentsAndChildren> {
   const idResult = validateBreweryId(id)
   if (idResult.errorCode === 'invalid-brewery-id') {
     throw invalidBreweryIdError

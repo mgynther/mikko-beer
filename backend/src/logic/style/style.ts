@@ -1,11 +1,4 @@
-import type { LockIds } from '../db.js'
-
-// Keeps every other edit of the style hierarchy waiting until the transaction
-// ends. A cycle is a property of all the relationships, so a check is only
-// sound if no other edit can write between the read and the write it guards.
-// Taken first, before any style is locked: taken after a parent is, it
-// deadlocks against an edit that holds it and waits for that parent.
-type LockRelationships = () => Promise<void>
+import type { LockIds, LockRelationships } from '../db.js'
 
 export interface CreateStyleIf {
   create: (style: NewStyle) => Promise<Style>

@@ -1,7 +1,12 @@
 import * as breweryService from '../../logic/brewery/authorized.service.js'
 import type {
   Brewery,
-  CreateBreweryRequest,
+  BreweryRelationship,
+  BreweryWithParentIds,
+  BreweryWithParentsAndChildren,
+  CreateBreweryIf,
+  NewBrewery,
+  UpdateBreweryIf,
 } from '../../logic/brewery/brewery.js'
 import type { AuthTokenPayload } from '../../logic/auth/auth-token.js'
 import type { Pagination } from '../../logic/pagination.js'
@@ -45,14 +50,22 @@ export function createBreweryHandlers(context: Context): BreweryHandlers {
         request: BodyRequest,
       ): Promise<BreweryBody> => {
         const brewery = await db.executeReadWriteTransaction(
-          async (trx: Transaction): Promise<Brewery> =>
-            await breweryService.createBrewery(
-              async (brewery: CreateBreweryRequest): Promise<Brewery> =>
+          async (trx: Transaction): Promise<BreweryWithParentIds> => {
+            const createIf: CreateBreweryIf = {
+              create: async (brewery: NewBrewery): Promise<Brewery> =>
                 await breweryRepository.insertBrewery(trx, brewery),
+              lockRelationships: createRelationshipLocker(trx),
+              lockBreweries: createBreweryLocker(trx),
+              insertParents: createParentInserter(trx),
+              listAllRelationships: createLister(trx),
+            }
+            return await breweryService.createBrewery(
+              createIf,
               validateCreateBreweryRequest,
               { authTokenPayload, body: request.body },
               log,
-            ),
+            )
+          },
         )
         return { brewery }
       },
@@ -65,15 +78,31 @@ export function createBreweryHandlers(context: Context): BreweryHandlers {
         request: IdBodyRequest,
       ): Promise<BreweryBody> => {
         const brewery = await db.executeReadWriteTransaction(
-          async (trx: Transaction): Promise<Brewery> =>
-            await breweryService.updateBrewery(
-              async (brewery: Brewery): Promise<Brewery | undefined> =>
+          async (trx: Transaction): Promise<BreweryWithParentIds> => {
+            const updateIf: UpdateBreweryIf = {
+              update: async (brewery: Brewery): Promise<Brewery | undefined> =>
                 await breweryRepository.updateBrewery(trx, brewery),
+              lockRelationships: createRelationshipLocker(trx),
+              lockBreweries: createBreweryLocker(trx),
+              insertParents: createParentInserter(trx),
+              listAllRelationships: createLister(trx),
+              deleteBreweryChildRelationships: async (
+                breweryId: string,
+              ): Promise<void> => {
+                await breweryRepository.deleteBreweryChildRelationships(
+                  trx,
+                  breweryId,
+                )
+              },
+            }
+            return await breweryService.updateBrewery(
+              updateIf,
               validateUpdateBreweryRequest,
               request.id,
               { authTokenPayload, body: request.body },
               log,
-            ),
+            )
+          },
         )
         return { brewery }
       },
@@ -86,7 +115,9 @@ export function createBreweryHandlers(context: Context): BreweryHandlers {
         request: IdRequest,
       ): Promise<ReadBreweryBody> => {
         const brewery = await breweryService.findBreweryById(
-          async (breweryId: string): Promise<Brewery | undefined> =>
+          async (
+            breweryId: string,
+          ): Promise<BreweryWithParentsAndChildren | undefined> =>
             await breweryRepository.findBreweryById(db, breweryId),
           validateBreweryId,
           { authTokenPayload, id: request.id },
@@ -129,5 +160,39 @@ export function createBreweryHandlers(context: Context): BreweryHandlers {
         return { breweries }
       },
     ),
+  }
+}
+
+function createParentInserter(
+  trx: Transaction,
+): (breweryId: string, parents: string[]) => Promise<void> {
+  return async function (breweryId: string, parents: string[]): Promise<void> {
+    const relationships = parents.map(
+      (parent: string): BreweryRelationship => ({
+        parent,
+        child: breweryId,
+      }),
+    )
+    await breweryRepository.insertBreweryRelationships(trx, relationships)
+  }
+}
+
+function createLister(trx: Transaction): () => Promise<BreweryRelationship[]> {
+  return async function (): Promise<BreweryRelationship[]> {
+    return await breweryRepository.listBreweryRelationships(trx)
+  }
+}
+
+function createRelationshipLocker(trx: Transaction): () => Promise<void> {
+  return async function (): Promise<void> {
+    await breweryRepository.lockBreweryRelationships(trx)
+  }
+}
+
+function createBreweryLocker(
+  trx: Transaction,
+): (breweryIds: string[]) => Promise<string[]> {
+  return async function (breweryIds: string[]): Promise<string[]> {
+    return await breweryRepository.lockBreweries(trx, breweryIds)
   }
 }

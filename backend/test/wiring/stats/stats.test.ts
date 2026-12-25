@@ -61,10 +61,12 @@ async function createStatsData(
       create<CreatedOrUpdatedBrewery>('brewery', {
         name: 'Lindemans',
         country: 'BE',
+        parents: [],
       }),
       create<CreatedOrUpdatedBrewery>('brewery', {
         name: 'Nokian Panimo',
         country: 'FI',
+        parents: [],
       }),
       create<CreatedOrUpdatedStyle>('style', { name: 'Kriek', parents: [] }),
       create<CreatedOrUpdatedStyle>('style', { name: 'IPA', parents: [] }),

@@ -10,7 +10,11 @@ type AuthenticationErrors =
 type BeerApiErrors = 'InvalidBeer' | 'InvalidBeerId' | 'BeerNotFound'
 
 type BreweryApiErrors =
-  'InvalidBrewery' | 'InvalidBreweryId' | 'BreweryNotFound'
+  | 'CyclicBreweryRelationship'
+  | 'InvalidBrewery'
+  | 'InvalidBreweryId'
+  | 'BreweryNotFound'
+  | 'ParentBreweryNotFound'
 
 type ContainerApiErrors =
   'InvalidContainer' | 'InvalidContainerId' | 'ContainerNotFound'
@@ -181,6 +185,18 @@ export const invalidBreweryIdError = new ControllerError(
   400,
   'InvalidBreweryId',
   'invalid brewery id',
+)
+
+export const cyclicBreweryRelationshipError = new ControllerError(
+  400,
+  'CyclicBreweryRelationship',
+  'cyclic brewery relationships are not allowed',
+)
+
+export const parentBreweryNotFoundError = new ControllerError(
+  400,
+  'ParentBreweryNotFound',
+  'parent brewery was not found',
 )
 
 export const referredBreweryNotFoundError = new ControllerError(

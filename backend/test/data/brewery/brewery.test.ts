@@ -8,9 +8,12 @@ import {
 } from '../../test.js'
 
 import { buildNewBrewery } from './builders.js'
-import { assertLockHoldsOffWrite } from '../lock.js'
+import { assertLockHoldsOffWrite, assertLockLetsThrough } from '../lock.js'
 import { TestContext } from '../test-context.js'
-import type { Brewery } from '../../../src/data/brewery/brewery.repository.js'
+import type {
+  Brewery,
+  BreweryRelationship,
+} from '../../../src/data/brewery/brewery.repository.js'
 import { defaultSearchMaxResults } from '../../../src/data/search.js'
 import type { Transaction } from '../../../src/data/database.js'
 import * as breweryRepository from '../../../src/data/brewery/brewery.repository.js'
@@ -43,7 +46,7 @@ suite('brewery tests', () => {
       ctx.db,
       brewery.id,
     )
-    assertDeepEqual(readBrewery, brewery)
+    assertDeepEqual(readBrewery, { ...brewery, children: [], parents: [] })
   })
 
   test('insert brewery without country', async () => {
@@ -104,7 +107,7 @@ suite('brewery tests', () => {
     assertDeepEqual(clearedCountry, { ...brewery, country: undefined })
     assertDeepEqual(
       await breweryRepository.findBreweryById(ctx.db, brewery.id),
-      clearedCountry,
+      { ...brewery, country: undefined, children: [], parents: [] },
     )
   })
 
@@ -169,7 +172,7 @@ suite('brewery tests', () => {
       ctx.db,
       brewery.id,
     )
-    assertDeepEqual(readBrewery, brewery)
+    assertDeepEqual(readBrewery, { ...brewery, children: [], parents: [] })
   })
 
   test('find brewery that does not exist', async () => {
@@ -204,7 +207,7 @@ suite('brewery tests', () => {
   })
 
   test('update the given brewery only', async () => {
-    const [koskipanimo, plevna] = await insertBreweries([
+    const [koskipanimo, plevna] = await insertBreweryNames([
       'Koskipanimo',
       'Plevna',
     ])
@@ -219,7 +222,7 @@ suite('brewery tests', () => {
       ctx.db,
       plevna.id,
     )
-    assertDeepEqual(readBrewery, plevna)
+    assertDeepEqual(readBrewery, { ...plevna, children: [], parents: [] })
   })
 
   test('update brewery that does not exist', async () => {
@@ -254,7 +257,7 @@ suite('brewery tests', () => {
   })
 
   test('lock several breweries', async () => {
-    const breweries = await insertBreweries(['Koskipanimo', 'Plevna'])
+    const breweries = await insertBreweryNames(['Koskipanimo', 'Plevna'])
     const lockedKeys = await ctx.db.executeReadWriteTransaction(
       async (trx: Transaction) =>
         await breweryRepository.lockBreweries(
@@ -269,7 +272,7 @@ suite('brewery tests', () => {
   })
 
   test('keep a locked brewery from being updated until the transaction ends', async () => {
-    const [brewery] = await insertBreweries(['Beer unters'])
+    const [brewery] = await insertBreweryNames(['Beer unters'])
     await assertLockHoldsOffWrite(
       ctx.db,
       async (trx: Transaction) =>
@@ -282,8 +285,144 @@ suite('brewery tests', () => {
     )
   })
 
+  test('find brewery with its parents and children by name', async () => {
+    const [mikkellerUsa, aleSmith, baghaven, mikkeller] = await insertBreweries(
+      [
+        { name: 'Mikkeller USA', country: 'US' },
+        { name: 'AleSmith', country: 'US' },
+        { name: 'Mikkeller Baghaven', country: 'DK' },
+        { name: 'Mikkeller', country: 'DK' },
+      ],
+    )
+    await insertRelationships([
+      { parent: mikkeller.id, child: mikkellerUsa.id },
+      { parent: aleSmith.id, child: mikkellerUsa.id },
+      { parent: mikkeller.id, child: baghaven.id },
+    ])
+
+    assertDeepEqual(
+      await breweryRepository.findBreweryById(ctx.db, mikkellerUsa.id),
+      { ...mikkellerUsa, children: [], parents: [aleSmith, mikkeller] },
+    )
+    assertDeepEqual(
+      await breweryRepository.findBreweryById(ctx.db, mikkeller.id),
+      { ...mikkeller, children: [baghaven, mikkellerUsa], parents: [] },
+    )
+  })
+
+  test('list all relationships', async () => {
+    const [mikkeller, aleSmith, mikkellerUsa] = await insertBreweryNames([
+      'Mikkeller',
+      'AleSmith',
+      'Mikkeller USA',
+    ])
+    const relationships = [
+      { parent: mikkeller.id, child: mikkellerUsa.id },
+      { parent: aleSmith.id, child: mikkellerUsa.id },
+    ]
+    await insertRelationships(relationships)
+    assertDeepEqual(
+      sortRelationships(await listRelationships()),
+      sortRelationships(relationships),
+    )
+  })
+
+  test('list no relationships when there are none', async () => {
+    await insertBreweryNames(['Mikkeller'])
+    assertDeepEqual(await listRelationships(), [])
+  })
+
+  test('delete the parent relationships of the given brewery only', async () => {
+    const [mikkeller, aleSmith, mikkellerUsa, baghaven] =
+      await insertBreweryNames([
+        'Mikkeller',
+        'AleSmith',
+        'Mikkeller USA',
+        'Mikkeller Baghaven',
+      ])
+    await insertRelationships([
+      { parent: mikkeller.id, child: mikkellerUsa.id },
+      { parent: aleSmith.id, child: mikkellerUsa.id },
+      { parent: mikkeller.id, child: baghaven.id },
+    ])
+    await ctx.db.executeReadWriteTransaction(
+      async (trx: Transaction) =>
+        await breweryRepository.deleteBreweryChildRelationships(
+          trx,
+          mikkellerUsa.id,
+        ),
+    )
+    assertDeepEqual(await listRelationships(), [
+      { parent: mikkeller.id, child: baghaven.id },
+    ])
+  })
+
+  test('reject a brewery as its own parent in database', async () => {
+    const [mikkeller] = await insertBreweryNames(['Mikkeller'])
+    await assertRejectsWithMessage(
+      async () =>
+        await insertRelationships([
+          { parent: mikkeller.id, child: mikkeller.id },
+        ]),
+      'brewery_relationship_parent_child_check',
+    )
+  })
+
+  test('reject the same parent twice in database', async () => {
+    const [mikkeller, mikkellerUsa] = await insertBreweryNames([
+      'Mikkeller',
+      'Mikkeller USA',
+    ])
+    await insertRelationships([
+      { parent: mikkeller.id, child: mikkellerUsa.id },
+    ])
+    await assertRejectsWithMessage(
+      async () =>
+        await insertRelationships([
+          { parent: mikkeller.id, child: mikkellerUsa.id },
+        ]),
+      'brewery_relationship_parent_child_key',
+    )
+  })
+
+  test('keep relationships from being written while they are locked', async () => {
+    const [mikkeller, mikkellerUsa] = await insertBreweryNames([
+      'Mikkeller',
+      'Mikkeller USA',
+    ])
+    await assertLockHoldsOffWrite(
+      ctx.db,
+      async (trx: Transaction) =>
+        await breweryRepository.lockBreweryRelationships(trx),
+      async (trx: Transaction) =>
+        await breweryRepository.insertBreweryRelationships(trx, [
+          { parent: mikkeller.id, child: mikkellerUsa.id },
+        ]),
+    )
+  })
+
+  test('keep relationships from being locked again while they are locked', async () => {
+    await assertLockHoldsOffWrite(
+      ctx.db,
+      async (trx: Transaction) =>
+        await breweryRepository.lockBreweryRelationships(trx),
+      async (trx: Transaction) =>
+        await breweryRepository.lockBreweryRelationships(trx),
+    )
+  })
+
+  test('let locked relationships be read', async () => {
+    await assertLockLetsThrough(
+      ctx.db,
+      async (trx: Transaction) =>
+        await breweryRepository.lockBreweryRelationships(trx),
+      async (trx: Transaction) =>
+        await breweryRepository.listBreweryRelationships(trx),
+    )
+  })
+
   test('list breweries by name', async () => {
-    const [plevna, himo, koskipanimo] = await insertBreweries([
+    const [plevna, himo, koskipanimo] = await insertBreweryNames([
       'Plevna',
       'Panimo Himo',
       'Koskipanimo',
@@ -296,7 +435,7 @@ suite('brewery tests', () => {
   })
 
   test('list a page of breweries', async () => {
-    const [plevna, himo] = await insertBreweries([
+    const [plevna, himo] = await insertBreweryNames([
       'Plevna',
       'Panimo Himo',
       'Koskipanimo',
@@ -318,7 +457,7 @@ suite('brewery tests', () => {
   })
 
   test('search breweries by part of the name', async () => {
-    const [atmos] = await insertBreweries(['Atmos Brewing', 'Plevna'])
+    const [atmos] = await insertBreweryNames(['Atmos Brewing', 'Plevna'])
     const breweries = await breweryRepository.searchBreweries(ctx.db, {
       name: 'mos',
     })
@@ -326,7 +465,7 @@ suite('brewery tests', () => {
   })
 
   test('search breweries ignoring case', async () => {
-    const [plevna] = await insertBreweries(['Plevna', 'Koskipanimo'])
+    const [plevna] = await insertBreweryNames(['Plevna', 'Koskipanimo'])
     const breweries = await breweryRepository.searchBreweries(ctx.db, {
       name: 'pLEVNA',
     })
@@ -334,7 +473,7 @@ suite('brewery tests', () => {
   })
 
   test('search breweries by an exact name', async () => {
-    const [, mikkeller] = await insertBreweries([
+    const [, mikkeller] = await insertBreweryNames([
       'Mikkeller Baghaven',
       'Mikkeller',
     ])
@@ -345,7 +484,7 @@ suite('brewery tests', () => {
   })
 
   test('search breweries by name', async () => {
-    const [sori, , atmos] = await insertBreweries([
+    const [sori, , atmos] = await insertBreweryNames([
       'Sori Brewing',
       'Plevna',
       'Atmos Brewing',
@@ -362,7 +501,7 @@ suite('brewery tests', () => {
       (_: unknown, index: number) =>
         `Brewery ${String(index).padStart(2, '0')}`,
     )
-    await insertBreweries(names.toReversed())
+    await insertBreweryNames(names.toReversed())
     const breweries = await breweryRepository.searchBreweries(ctx.db, {
       name: 'brewery',
     })
@@ -372,18 +511,49 @@ suite('brewery tests', () => {
     )
   })
 
-  async function insertBreweries(names: string[]): Promise<Brewery[]> {
+  async function insertBreweryNames(names: string[]): Promise<Brewery[]> {
+    return await insertBreweries(names.map((name: string) => ({ name })))
+  }
+
+  async function insertBreweries(
+    breweries: Array<Parameters<typeof buildNewBrewery>[0]>,
+  ): Promise<Brewery[]> {
     return await ctx.db.executeReadWriteTransaction(
       async (trx: Transaction) =>
         await Promise.all(
-          names.map(
-            async (name: string) =>
+          breweries.map(
+            async (brewery) =>
               await breweryRepository.insertBrewery(
                 trx,
-                buildNewBrewery({ name }),
+                buildNewBrewery(brewery),
               ),
           ),
         ),
+    )
+  }
+
+  async function insertRelationships(
+    relationships: BreweryRelationship[],
+  ): Promise<void> {
+    await ctx.db.executeReadWriteTransaction(
+      async (trx: Transaction) =>
+        await breweryRepository.insertBreweryRelationships(trx, relationships),
+    )
+  }
+
+  async function listRelationships(): Promise<BreweryRelationship[]> {
+    return await ctx.db.executeReadWriteTransaction(
+      async (trx: Transaction) =>
+        await breweryRepository.listBreweryRelationships(trx),
+    )
+  }
+
+  function sortRelationships(
+    relationships: BreweryRelationship[],
+  ): BreweryRelationship[] {
+    return relationships.toSorted(
+      (a: BreweryRelationship, b: BreweryRelationship) =>
+        `${a.parent}${a.child}`.localeCompare(`${b.parent}${b.child}`),
     )
   }
 })

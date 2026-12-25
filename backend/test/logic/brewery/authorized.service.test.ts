@@ -5,8 +5,9 @@ import * as breweryService from '../../../src/logic/brewery/authorized.service.j
 
 import type { AuthTokenPayload } from '../../../src/logic/auth/auth-token.js'
 import type {
-  Brewery,
-  CreateBreweryRequest,
+  CreateBreweryIf,
+  NewBrewery,
+  UpdateBreweryIf,
 } from '../../../src/logic/brewery/brewery.js'
 import { dummyLog as log } from '../dummy-log.js'
 import { expectReject } from '../controller-error-helper.js'
@@ -18,6 +19,7 @@ import { assertDeepEqual } from '../../assert.js'
 import { buildAuthTokenPayload } from '../auth/builders.js'
 import {
   buildBrewery,
+  buildBreweryWithParentsAndChildren,
   buildCreateBreweryRequest,
   buildUpdateBreweryRequest,
 } from './builders.js'
@@ -32,9 +34,22 @@ const invalidBreweryRequest = {
   unexpectedProperty: 'This is invalid',
 }
 
-const create: (brewery: CreateBreweryRequest) => Promise<Brewery> = async () =>
-  brewery
-const update: (brewery: Brewery) => Promise<Brewery> = async () => brewery
+const createIf: CreateBreweryIf = {
+  create: async () => brewery,
+  lockRelationships: async () => {},
+  lockBreweries: async (ids: string[]) => ids,
+  insertParents: async () => {},
+  listAllRelationships: async () => [],
+}
+
+const updateIf: UpdateBreweryIf = {
+  update: async () => brewery,
+  lockRelationships: async () => {},
+  lockBreweries: async (ids: string[]) => ids,
+  insertParents: async () => {},
+  listAllRelationships: async () => [],
+  deleteBreweryChildRelationships: async () => {},
+}
 
 const adminAuthToken = buildAuthTokenPayload({ role: 'admin' })
 
@@ -43,7 +58,7 @@ const viewerAuthToken = buildAuthTokenPayload({ role: 'viewer' })
 suite('brewery authorized service unit tests', () => {
   test('create brewery as admin', async () => {
     await breweryService.createBrewery(
-      create,
+      createIf,
       () => ({ errorCode: undefined, result: validCreateBreweryRequest }),
       {
         authTokenPayload: adminAuthToken,
@@ -56,9 +71,12 @@ suite('brewery authorized service unit tests', () => {
   test('create brewery with country as admin', async () => {
     const request = buildCreateBreweryRequest({ country: 'FI' })
     const result = await breweryService.createBrewery(
-      async (newBrewery: CreateBreweryRequest) => {
-        assertDeepEqual(newBrewery, request)
-        return { ...brewery, country: 'FI' }
+      {
+        ...createIf,
+        create: async (newBrewery: NewBrewery) => {
+          assertDeepEqual(newBrewery, { name: request.name, country: 'FI' })
+          return { ...brewery, country: 'FI' }
+        },
       },
       () => ({ errorCode: undefined, result: request }),
       {
@@ -67,7 +85,7 @@ suite('brewery authorized service unit tests', () => {
       },
       log,
     )
-    assertDeepEqual(result, { ...brewery, country: 'FI' })
+    assertDeepEqual(result, { ...brewery, country: 'FI', parents: [] })
   })
 
   function notCalled(): any {
@@ -77,7 +95,7 @@ suite('brewery authorized service unit tests', () => {
   test('fail to create brewery as viewer', async () => {
     await expectReject(async () => {
       await breweryService.createBrewery(
-        create,
+        createIf,
         notCalled,
         {
           authTokenPayload: viewerAuthToken,
@@ -91,7 +109,7 @@ suite('brewery authorized service unit tests', () => {
   test('fail to create invalid brewery as admin', async () => {
     await expectReject(async () => {
       await breweryService.createBrewery(
-        create,
+        createIf,
         () => ({ errorCode: 'invalid-brewery', result: undefined }),
         {
           authTokenPayload: adminAuthToken,
@@ -104,7 +122,7 @@ suite('brewery authorized service unit tests', () => {
 
   test('update brewery as admin', async () => {
     await breweryService.updateBrewery(
-      update,
+      updateIf,
       () => ({
         errorCode: undefined,
         result: { id: brewery.id, request: validUpdateBreweryRequest },
@@ -121,7 +139,7 @@ suite('brewery authorized service unit tests', () => {
   test('fail to update brewery as viewer', async () => {
     await expectReject(async () => {
       await breweryService.updateBrewery(
-        update,
+        updateIf,
         notCalled,
         brewery.id,
         {
@@ -136,7 +154,7 @@ suite('brewery authorized service unit tests', () => {
   test('fail to update invalid brewery as admin', async () => {
     await expectReject(async () => {
       await breweryService.updateBrewery(
-        update,
+        updateIf,
         () => ({ errorCode: 'invalid-brewery', result: undefined }),
         brewery.id,
         {
@@ -149,16 +167,17 @@ suite('brewery authorized service unit tests', () => {
   })
   ;[adminAuthToken, viewerAuthToken].forEach((token: AuthTokenPayload) => {
     test(`find brewery as ${token.role}`, async () => {
+      const found = buildBreweryWithParentsAndChildren()
       const result = await breweryService.findBreweryById(
-        async () => brewery,
-        () => ({ errorCode: undefined, result: brewery.id }),
+        async () => found,
+        () => ({ errorCode: undefined, result: found.id }),
         {
           authTokenPayload: token,
-          id: brewery.id,
+          id: found.id,
         },
         log,
       )
-      assertDeepEqual(result, brewery)
+      assertDeepEqual(result, found)
     })
 
     test(`list breweries as ${token.role}`, async () => {

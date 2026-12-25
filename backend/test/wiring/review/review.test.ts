@@ -126,7 +126,7 @@ suite('review tests', () => {
       ),
       ctx.request.post<{ brewery: CreatedOrUpdatedBrewery }>(
         `/api/v1/brewery`,
-        { name: names.brewery, country: names.country },
+        { name: names.brewery, country: names.country, parents: [] },
         ctx.adminAuthHeaders(),
       ),
       ctx.request.post<{ location: CreatedOrUpdatedLocation }>(

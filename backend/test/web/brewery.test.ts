@@ -27,9 +27,37 @@ const brewery = {
   country: 'CZ',
 }
 
-const breweryBody: BreweryBody = { brewery }
+const mikkeller = {
+  id: '5b0e9f1c-2d7a-4c63-8e45-a1f3b6d8c902',
+  name: 'Mikkeller',
+  country: 'DK',
+}
 
-const requestBody = { name: 'Plzeňský Prazdroj', country: 'CZ' }
+const aleSmith = {
+  id: 'd4a7c2e8-6f19-4b3d-9c05-7e8a1b2f3c64',
+  name: 'AleSmith',
+  country: 'US',
+}
+
+const mikkellerUsa = {
+  id: breweryId,
+  name: 'Mikkeller USA',
+  country: 'US',
+}
+
+const breweryBody: BreweryBody = {
+  brewery: { ...mikkellerUsa, parents: [mikkeller.id, aleSmith.id] },
+}
+
+const readBreweryBody: ReadBreweryBody = {
+  brewery: { ...mikkellerUsa, children: [], parents: [aleSmith, mikkeller] },
+}
+
+const requestBody = {
+  name: 'Mikkeller USA',
+  country: 'US',
+  parents: [mikkeller.id, aleSmith.id],
+}
 
 suite('brewery routes', () => {
   const server = new TestServer()
@@ -78,7 +106,7 @@ suite('brewery routes', () => {
 
   test('find a brewery', async () => {
     const find = mockFunction<[request: IdRequest], Promise<ReadBreweryBody>>(
-      async () => ({ brewery }),
+      async () => readBreweryBody,
     )
     await server.start({ brewery: { find } })
 
@@ -88,7 +116,7 @@ suite('brewery routes', () => {
     )
 
     assertEqual(res.status, 200)
-    assertDeepEqual(res.data, { brewery })
+    assertDeepEqual(res.data, readBreweryBody)
     assertDeepEqual(
       find.mock.calls.map((call) => call.arguments),
       [[{ authorization, id: breweryId }]],
