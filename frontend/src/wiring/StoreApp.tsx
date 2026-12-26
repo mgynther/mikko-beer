@@ -520,7 +520,7 @@ function StoreApp(props: {
     year: 2017,
     month: 12,
   }
-  const [nextMonthDate] = React.useState(getNextMonthDate())
+  const [nextMonthDate] = React.useState(getNextMonthDate(getDate()))
   const maxTime: YearMonth = {
     year: nextMonthDate.getFullYear(),
     month: nextMonthDate.getMonth() + 1,
