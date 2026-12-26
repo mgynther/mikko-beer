@@ -23,8 +23,6 @@
   padding-top: 15px;
 }
 
-.Review-heading div,
-.Review-heading button,
 .Review-primary-info-row div {
   flex-grow: 1;
   padding-left: 5px;
@@ -57,8 +55,6 @@
   margin-right: 10px;
 }
 
-.Review-heading div,
-.Review-heading button,
 .Review-primary-info-row div {
   flex-basis: 11.11%;
 }
@@ -70,11 +66,6 @@
 
 .Review-sensory-row div:first-child {
   border-right: 1px solid #666;
-}
-
-.Review-rating-heading {
-  max-width: 55px;
-  min-width: 55px;
 }
 
 .Review-rating {
@@ -93,8 +84,7 @@
   min-height: 55px;
 }
 
-.Review-time,
-.Review-time-heading {
+.Review-time {
   max-width: 55px;
   min-width: 55px;
 }

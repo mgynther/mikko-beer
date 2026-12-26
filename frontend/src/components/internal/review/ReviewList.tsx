@@ -33,7 +33,7 @@ function ReviewList(props: Props): React.JSX.Element {
   return (
     <div>
       {props.isTitleVisible && <h4>Reviews</h4>}
-      <div className='Review-content'>
+      <div className='ReviewListContent'>
         <ReviewHeading
           filterState={props.filterState}
           sorting={props.sorting}

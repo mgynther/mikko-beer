@@ -8,7 +8,6 @@ import type {
 import { formatTitle } from '../list-helpers'
 import TabButton from '../common/TabButton'
 
-import '../../review/Review.css'
 import './ReviewHeading.css'
 import Filters from './Filters'
 import type { ReviewFilterState } from './filter-types'
@@ -43,7 +42,7 @@ export function ReviewHeading(props: HeadingProps): React.JSX.Element {
   }
   return (
     <>
-      <div className='Review-heading'>
+      <div className='ReviewHeading'>
         {!isSortingSupported('brewery_name') && <div>Breweries</div>}
         {isSortingSupported('brewery_name') && (
           <TabButton
@@ -66,10 +65,10 @@ export function ReviewHeading(props: HeadingProps): React.JSX.Element {
         )}
         <div>Styles</div>
         {!isSortingSupported('rating') && (
-          <div className='Review-rating-heading'>Rating</div>
+          <div className='ReviewHeadingRating'>Rating</div>
         )}
         {isSortingSupported('rating') && (
-          <div className='Review-rating-heading'>
+          <div className='ReviewHeadingRating'>
             <TabButton
               title={ratingTitle}
               onClick={createClickHandler('rating')}
@@ -80,10 +79,10 @@ export function ReviewHeading(props: HeadingProps): React.JSX.Element {
           </div>
         )}
         {!isSortingSupported('time') && (
-          <div className='Review-time-heading'>Time</div>
+          <div className='ReviewHeadingTime'>Time</div>
         )}
         {isSortingSupported('time') && (
-          <div className='Review-time-heading'>
+          <div className='ReviewHeadingTime'>
             <TabButton
               title={timeTitle}
               onClick={createClickHandler('time')}

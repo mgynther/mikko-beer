@@ -16,7 +16,7 @@ import LocationLink from '../location/LocationLink'
 
 import UpdateReview from './UpdateReview'
 
-import '../../review/Review.css'
+import './Review.css'
 import ContainerInfo from '../container/ContainerInfo'
 import type { LinkComponent } from '../../common/link'
 import { createErrorLogger } from '../error-logger'
