@@ -9,7 +9,7 @@ import type {
 
 import EditActions from '../common/EditActions'
 
-import ReviewEditor from './ReviewEditor'
+import ReviewEditor, { type ReviewDraft } from './ReviewEditor'
 import { createErrorLogger } from '../error-logger'
 
 interface Props {
@@ -22,8 +22,20 @@ interface Props {
   onSaved: () => void
 }
 
+function toDraft(joined: JoinedReview, review: ReviewRequest): ReviewDraft {
+  return {
+    additionalInfo: review.additionalInfo,
+    beer: { id: joined.beerId, name: joined.beerName },
+    container: joined.container,
+    location: joined.location,
+    rating: review.rating,
+    smell: review.smell,
+    taste: review.taste,
+    time: new Date(review.time),
+  }
+}
+
 function UpdateReview(props: Props): React.JSX.Element {
-  const [currentDate] = useState<Date>(new Date())
   const [newReview, setNewReview] = useState<ReviewRequest | undefined>(
     undefined,
   )
@@ -41,9 +53,11 @@ function UpdateReview(props: Props): React.JSX.Element {
         searchLocationIf={props.updateReviewIf.searchLocationIf}
         selectBeerIf={props.updateReviewIf.selectBeerIf}
         reviewContainerIf={props.updateReviewIf.reviewContainerIf}
-        currentDate={currentDate}
-        initialReview={props.initialReview}
-        isFromStorage={false}
+        initialDraft={toDraft(
+          props.initialReview.joined,
+          props.initialReview.review,
+        )}
+        isBeerFixed={false}
         onChange={(review: ReviewRequest | undefined) => {
           setNewReview(review)
         }}

@@ -6,7 +6,9 @@ import type { RenderResult } from '../../../render'
 import { fireEvent } from '../../../fire-event'
 import type { UserEvent } from '../../../user-event'
 import { setupUser } from '../../../user-event'
-import ReviewEditor from '../../../../src/components/internal/review/ReviewEditor'
+import ReviewEditor, {
+  type ReviewDraft,
+} from '../../../../src/components/internal/review/ReviewEditor'
 import type { UseDebounce } from '../../../../src/components/types/types'
 import type {
   Location,
@@ -19,10 +21,6 @@ import type {
 import type { ReviewContainerIf } from '../../../../src/components/types/review/types'
 import type { SearchFieldIf } from '../../../../src/components/types/search/types'
 import { dontCall } from '../../../dont-call'
-import {
-  buildJoinedReview,
-  buildReviewRequest,
-} from '../../types/review/builders'
 import type { ReviewRequest } from '../../../../src/components/types/review/types'
 
 const useDebounce: UseDebounce<string> = (str) => [str, false]
@@ -111,7 +109,6 @@ const containerListResult = {
 }
 
 const dateStr = '2022-04-01T12:00:00.000Z'
-const currentDate = new Date(dateStr)
 
 const reviewContainerIf: ReviewContainerIf = {
   createIf: {
@@ -157,13 +154,38 @@ const tasteText = 'Very good, caramel, malt, bitter'
 
 const reviewRating = 10
 
-// The review as it is shown and as it was loaded. The editor takes the beer,
-// the container and the location from the first, and everything else from
-// the second.
-const joinedReview = buildJoinedReview({ location: undefined })
+const emptyDraft: ReviewDraft = {
+  additionalInfo: '',
+  beer: undefined,
+  container: undefined,
+  location: undefined,
+  rating: 7,
+  smell: '',
+  taste: '',
+  time: new Date(dateStr),
+}
+
+const savedBeer = {
+  id: '4c2f8e1a-7b3d-4f56-9a08-1d5e6c7b8a90',
+  name: 'Pilsner Urquell',
+}
+const savedContainer = {
+  id: '6e1b9d3c-2a4f-4c78-8b15-9f0a7d6e5c43',
+  type: 'bottle',
+  size: '0.50',
+}
 // The editor works in whole minutes, so a time without seconds is given back
-// as it was loaded.
-const review = buildReviewRequest({ time: dateStr })
+// as it was.
+const savedDraft: ReviewDraft = {
+  additionalInfo: 'With dinner',
+  beer: savedBeer,
+  container: savedContainer,
+  location: undefined,
+  rating: 8,
+  smell: 'Hay, noble hops',
+  taste: 'Malt, crisp bitterness',
+  time: new Date(dateStr),
+}
 
 async function addReview(
   getByPlaceholderText: (text: string) => HTMLElement,
@@ -228,9 +250,8 @@ test('adds review', async () => {
   const onChange = mockFunction<[review: ReviewRequest | undefined]>()
   const { findByRole, getAllByRole, getByPlaceholderText, getByRole } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={undefined}
-      isFromStorage={false}
+      initialDraft={emptyDraft}
+      isBeerFixed={false}
       onChange={onChange}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}
@@ -277,9 +298,8 @@ test('adds review with custom time', async () => {
     getByRole,
   } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={undefined}
-      isFromStorage={false}
+      initialDraft={emptyDraft}
+      isBeerFixed={false}
       onChange={onChange}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}
@@ -328,9 +348,8 @@ test('change beer', async () => {
   const onChange = mockFunction<[review: ReviewRequest | undefined]>()
   const { findByRole, getAllByRole, getByPlaceholderText, getByRole } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={undefined}
-      isFromStorage={false}
+      initialDraft={emptyDraft}
+      isBeerFixed={false}
       onChange={onChange}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}
@@ -355,9 +374,8 @@ test('change container', async () => {
   const onChange = mockFunction<[review: ReviewRequest | undefined]>()
   const { getByRole } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={undefined}
-      isFromStorage={false}
+      initialDraft={emptyDraft}
+      isBeerFixed={false}
       onChange={onChange}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}
@@ -376,12 +394,8 @@ test('updates review', async () => {
   const onChange = mockFunction<[review: ReviewRequest | undefined]>()
   const { getAllByRole, getByPlaceholderText, getByRole } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={{
-        joined: joinedReview,
-        review,
-      }}
-      isFromStorage={false}
+      initialDraft={savedDraft}
+      isBeerFixed={false}
       onChange={onChange}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}
@@ -395,8 +409,8 @@ test('updates review', async () => {
   assertDeepEqual(finalChange, [
     {
       additionalInfo: additionalInfoText,
-      beer: joinedReview.beerId,
-      container: joinedReview.container.id,
+      beer: savedBeer.id,
+      container: savedContainer.id,
       location: location.id,
       rating: reviewRating,
       smell: smellText,
@@ -415,18 +429,8 @@ test('clears location', async () => {
   }
   const { getByRole } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={{
-        joined: {
-          ...joinedReview,
-          location,
-        },
-        review: {
-          ...review,
-          location: location.id,
-        },
-      }}
-      isFromStorage={false}
+      initialDraft={{ ...savedDraft, location }}
+      isBeerFixed={false}
       onChange={onChange}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}
@@ -438,27 +442,23 @@ test('clears location', async () => {
   const finalChange = onChange.mock.calls[onChange.mock.calls.length - 1]
   assertDeepEqual(finalChange, [
     {
-      additionalInfo: review.additionalInfo,
-      beer: joinedReview.beerId,
-      container: joinedReview.container.id,
+      additionalInfo: savedDraft.additionalInfo,
+      beer: savedBeer.id,
+      container: savedContainer.id,
       location: '',
-      rating: review.rating,
-      smell: review.smell,
-      taste: review.taste,
-      time: review.time,
+      rating: savedDraft.rating,
+      smell: savedDraft.smell,
+      taste: savedDraft.taste,
+      time: dateStr,
     },
   ])
 })
 
-test('cannot change beer or container when from storage', () => {
+test('cannot change beer or container when the beer is fixed', () => {
   const { queryAllByRole } = render(
     <ReviewEditor
-      currentDate={currentDate}
-      initialReview={{
-        joined: joinedReview,
-        review,
-      }}
-      isFromStorage={true}
+      initialDraft={savedDraft}
+      isBeerFixed={true}
       onChange={() => undefined}
       reviewContainerIf={reviewContainerIf}
       searchLocationIf={searchLocationIf}

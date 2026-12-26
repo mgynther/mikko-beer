@@ -222,6 +222,50 @@ test('updates review', async () => {
   assertDeepEqual(onSaved.mock.calls, [[]])
 })
 
+test('saves an unchanged review as it was loaded', async () => {
+  const user = setupUser()
+  const update = mockFunction<[request: Review], Promise<void>>(
+    async () => undefined,
+  )
+  const location = {
+    id: '3134b9d0-8c2a-4021-b867-5bb992b3f184',
+    name: 'Beer Hunters',
+  }
+  const joined = buildJoinedReview({
+    beerName: 'Pilsner Urquell',
+    location,
+  })
+  const loaded = buildReviewRequest({
+    beer: joined.beerId,
+    container: joined.container.id,
+    location: location.id,
+    time: '2022-04-01T12:00:00.000Z',
+  })
+  const { getByRole, getByText } = render(
+    <UpdateReview
+      initialReview={{
+        joined,
+        review: loaded,
+      }}
+      onSaved={() => undefined}
+      updateReviewIf={{
+        useUpdate: () => ({
+          update,
+          isLoading: false,
+        }),
+        searchLocationIf,
+        selectBeerIf,
+        reviewContainerIf,
+      }}
+      onCancel={dontCall}
+    />,
+  )
+  getByText(joined.beerName)
+  getByText(location.name)
+  await user.click(getByRole('button', { name: 'Save' }))
+  assertDeepEqual(update.mock.calls, [[{ ...loaded, id: joined.id }]])
+})
+
 test('cancels update', async () => {
   const user = setupUser()
   const onCancel = mockFunction<[]>()

@@ -10,42 +10,38 @@ import LoadingIndicator from '../internal/common/LoadingIndicator'
 import { formatDateString } from '../util'
 import type { UseUrlPathParams } from '../types/types'
 
-import ReviewEditor, {
-  type InitialReview,
-} from '../internal/review/ReviewEditor'
+import ReviewEditor, { type ReviewDraft } from '../internal/review/ReviewEditor'
 
 import './AddReview.css'
 import { createErrorLogger } from '../internal/error-logger'
 
-function toInitialReview(
-  storageData: Storage,
-  currentDate: Date,
-): InitialReview {
+function emptyDraft(currentDate: Date): ReviewDraft {
+  return {
+    additionalInfo: '',
+    beer: undefined,
+    container: undefined,
+    location: undefined,
+    rating: 7,
+    smell: '',
+    taste: '',
+    time: currentDate,
+  }
+}
+
+function toDraft(storage: Storage, currentDate: Date): ReviewDraft {
   // TODO add user editable template and save it to localStorage.
   const additionalInfo = `From storage, added on ${formatDateString(
-    storageData.addedAt,
-  )}, BB ${formatDateString(storageData.bestBefore)}`
-  const time = currentDate.toISOString()
+    storage.addedAt,
+  )}, BB ${formatDateString(storage.bestBefore)}`
   return {
-    review: {
-      additionalInfo,
-      beer: storageData.beerId,
-      container: storageData.container.id,
-      location: '',
-      rating: 7,
-      smell: '',
-      taste: '',
-      time,
-    },
-    joined: {
-      ...storageData,
-      additionalInfo,
-      id: '',
-      location: undefined,
-      rating: 7,
-      styles: [],
-      time,
-    },
+    additionalInfo,
+    beer: { id: storage.beerId, name: storage.beerName },
+    container: storage.container,
+    location: undefined,
+    rating: 7,
+    smell: '',
+    taste: '',
+    time: currentDate,
   }
 }
 
@@ -106,9 +102,8 @@ function AddReview(props: Props): React.JSX.Element {
           searchLocationIf={props.createReviewIf.searchLocationIf}
           selectBeerIf={props.createReviewIf.selectBeerIf}
           reviewContainerIf={props.createReviewIf.reviewContainerIf}
-          currentDate={currentDate}
-          initialReview={undefined}
-          isFromStorage={false}
+          initialDraft={emptyDraft(currentDate)}
+          isBeerFixed={false}
           onChange={(review) => {
             setReview(review)
           }}
@@ -119,9 +114,8 @@ function AddReview(props: Props): React.JSX.Element {
           searchLocationIf={props.createReviewIf.searchLocationIf}
           selectBeerIf={props.createReviewIf.selectBeerIf}
           reviewContainerIf={props.createReviewIf.reviewContainerIf}
-          currentDate={currentDate}
-          initialReview={toInitialReview(storage, currentDate)}
-          isFromStorage={true}
+          initialDraft={toDraft(storage, currentDate)}
+          isBeerFixed={true}
           onChange={(review) => {
             setReview(review)
           }}

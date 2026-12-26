@@ -4,11 +4,7 @@ import { useEffect, useState } from 'react'
 import type { BeerWithIds, SelectBeerIf } from '../../types/beer/types'
 import type { Container } from '../../types/container/types'
 import type { Location, SearchLocationIf } from '../../types/location/types'
-import type {
-  ReviewContainerIf,
-  JoinedReview,
-  ReviewRequest,
-} from '../../types/review/types'
+import type { ReviewContainerIf, ReviewRequest } from '../../types/review/types'
 
 import SelectBeer from '../beer/SelectBeer'
 import SelectContainer from '../container/SelectContainer'
@@ -26,78 +22,56 @@ import './ReviewEditor.css'
 
 import Button from '../common/Button'
 
-export interface InitialReview {
-  joined: JoinedReview
-  review: ReviewRequest
+interface DraftBeer {
+  id: string
+  name: string
+}
+
+export interface ReviewDraft {
+  additionalInfo: string
+  beer: DraftBeer | undefined
+  container: Container | undefined
+  location: Location | undefined
+  rating: number
+  smell: string
+  taste: string
+  time: Date
 }
 
 interface Props {
   selectBeerIf: SelectBeerIf
   reviewContainerIf: ReviewContainerIf
   searchLocationIf: SearchLocationIf
-  currentDate: Date
-  initialReview: InitialReview | undefined
-  isFromStorage: boolean
+  initialDraft: ReviewDraft
+  isBeerFixed: boolean
   onChange: (review: ReviewRequest | undefined) => void
 }
 
+function toLocalDateTime(date: Date): string {
+  const y = date.getFullYear()
+  const mo = date.getMonth() + 1
+  const d = date.getDate()
+  const h = date.getHours()
+  const mi = date.getMinutes()
+  return `${pad(y)}-${pad(mo)}-${pad(d)}T${pad(h)}:${pad(mi)}`
+}
+
 function ReviewEditor(props: Props): React.JSX.Element {
-  function getInitialBeer(): BeerWithIds | undefined {
-    if (props.initialReview === undefined) return undefined
-    return {
-      id: props.initialReview.joined.beerId,
-      name: props.initialReview.joined.beerName,
-      breweries: props.initialReview.joined.breweries.map(
-        (brewery) => brewery.id,
-      ),
-      styles: props.initialReview.joined.styles.map((style) => style.id),
-    }
-  }
-
-  function getInitialContainer(): Container | undefined {
-    if (props.initialReview === undefined) return undefined
-    return {
-      ...props.initialReview.joined.container,
-    }
-  }
-
-  function getInitialLocation(): Location | undefined {
-    if (props.initialReview === undefined) return undefined
-    if (props.initialReview.joined.location === undefined) return undefined
-    return {
-      ...props.initialReview.joined.location,
-    }
-  }
-
-  const [beer, setBeer] = useState<BeerWithIds | undefined>(getInitialBeer())
+  const { initialDraft } = props
+  const [beer, setBeer] = useState<DraftBeer | undefined>(initialDraft.beer)
   const [container, setContainer] = useState<Container | undefined>(
-    getInitialContainer(),
+    initialDraft.container,
   )
-  const [rating, setRating] = useState<number>(
-    props.initialReview?.review.rating ?? 7,
-  )
-  const [smell, setSmell] = useState(props.initialReview?.review.smell ?? '')
-  const [taste, setTaste] = useState(props.initialReview?.review.taste ?? '')
+  const [rating, setRating] = useState<number>(initialDraft.rating)
+  const [smell, setSmell] = useState(initialDraft.smell)
+  const [taste, setTaste] = useState(initialDraft.taste)
   const [additionalInfo, setAdditionalInfo] = useState(
-    props.initialReview?.review.additionalInfo ?? '',
+    initialDraft.additionalInfo,
   )
   const [location, setLocation] = useState<Location | undefined>(
-    getInitialLocation(),
+    initialDraft.location,
   )
-
-  function localDateTime(): string {
-    const date =
-      props.initialReview === undefined
-        ? props.currentDate
-        : new Date(props.initialReview.review.time)
-    const y = date.getFullYear()
-    const mo = date.getMonth() + 1
-    const d = date.getDate()
-    const h = date.getHours()
-    const mi = date.getMinutes()
-    return `${pad(y)}-${pad(mo)}-${pad(d)}T${pad(h)}:${pad(mi)}`
-  }
-  const [time, setTime] = useState(localDateTime())
+  const [time, setTime] = useState(toLocalDateTime(initialDraft.time))
   // Very crude validation may let garbage pass but assuming datetime-local
   // implementations set invalid or missing input to an empty string or
   // similar it should be fine.
@@ -152,7 +126,7 @@ function ReviewEditor(props: Props): React.JSX.Element {
           ) : (
             <div className='FlexRow'>
               <div>{beer.name}</div>
-              {!props.isFromStorage && (
+              {!props.isBeerFixed && (
                 <div>
                   <Button
                     onClick={() => {
@@ -179,7 +153,7 @@ function ReviewEditor(props: Props): React.JSX.Element {
           ) : (
             <div className='FlexRow'>
               <ContainerInfo container={container} />
-              {!props.isFromStorage && (
+              {!props.isBeerFixed && (
                 <div>
                   <Button
                     onClick={() => {
