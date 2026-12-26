@@ -2,6 +2,12 @@ import { defineConfig } from 'vitest/config'
 
 const exclude = ['e2e', 'node_modules']
 
+// Assigned here rather than in test.env, because a worker thread cannot
+// change the timezone: test.env would set the variable and leave Date in
+// the host's timezone. Far from UTC, so that noon UTC is already the next day
+// here and code mixing up local and UTC time fails a test.
+process.env.TZ = 'Pacific/Kiritimati'
+
 // Component tests are .tsx by convention and need a DOM. theme-applier and
 // confirm are the plain .ts tests that need window or document.
 const domTests = [

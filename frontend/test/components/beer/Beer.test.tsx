@@ -617,6 +617,7 @@ function renderTabs(props: RenderTabsProps): RenderResult {
 
 const storage = buildStorage({
   beerName: beer.name,
+  bestBefore: '2026-01-01T12:00:00.000Z',
   breweries: [brewery],
   hasReview: true,
   styles: [style],
@@ -641,7 +642,7 @@ test('renders storage beers on the storage tab', () => {
   })
   getByRole('heading', { name: 'Storage (0/1)' })
   getByRole('button', { name: 'Storage (0/1)' })
-  getByText(storage.bestBefore.split('T')[0])
+  getByText('2026-01-02')
   assertDeepEqual(queryByRole('heading', { name: 'Reviews' }), null)
 })
 

@@ -20,7 +20,7 @@ test('do not pad 10', () => {
 })
 
 test('formatDateString', () => {
-  assertEqual(formatDateString('2024-12-10T12:00:00.000Z'), '2024-12-10')
+  assertEqual(formatDateString('2024-12-10T12:00:00.000Z'), '2024-12-11')
 })
 
 function DebounceHelper(): React.JSX.Element {

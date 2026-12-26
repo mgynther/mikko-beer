@@ -297,9 +297,7 @@ test('adds review with custom time', async () => {
   await selectContainer(getByRole, user)
 
   const customDateTime = '2023-10-31T12:00'
-  // Note that the customDateTime variable is specific to system timezone and
-  // the full date time string will reflect that.
-  const customDateTimeFull = new Date(customDateTime).toISOString()
+  const expectedUtcDateTimeFull = '2023-10-30T22:00:00.000Z'
 
   const dateInput = getByLabelText('Time input')
   fireEvent.change(dateInput, { target: { value: `${customDateTime}` } })
@@ -319,7 +317,7 @@ test('adds review with custom time', async () => {
         rating: reviewRating,
         smell: smellText,
         taste: tasteText,
-        time: customDateTimeFull,
+        time: expectedUtcDateTimeFull,
       },
     ],
   ])
