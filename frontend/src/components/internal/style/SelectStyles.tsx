@@ -9,8 +9,6 @@ import SelectStyle from './SelectStyle'
 
 import '../common/SelectedItem.css'
 
-import './SelectStyles.css'
-
 export interface Props {
   selectStyleIf: SelectStyleIf
   initialStyles: Style[]

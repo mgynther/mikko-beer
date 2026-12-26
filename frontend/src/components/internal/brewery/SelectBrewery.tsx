@@ -19,14 +19,14 @@ export interface Props {
 function SelectBrewery(props: Props): React.JSX.Element {
   const [mode, setMode] = useState(Mode.SELECT)
   return (
-    <div className='SelectBrewery'>
+    <div>
       <SelectCreateRadioBasic
         mode={mode}
         onChange={(mode: Mode) => {
           setMode(mode)
         }}
       />
-      <div className='SelectBreweryContent'>
+      <div>
         {mode === Mode.CREATE && (
           <CreateBrewery
             createBreweryIf={props.selectBreweryIf.create}

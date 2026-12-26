@@ -1,9 +1,9 @@
 import type React from 'react'
 
-export const className = 'content-end'
+export const contentEndId = 'content-end'
 
 function ContentEnd(): React.JSX.Element {
-  return <div id={className}>&nbsp;</div>
+  return <div id={contentEndId}>&nbsp;</div>
 }
 
 export default ContentEnd

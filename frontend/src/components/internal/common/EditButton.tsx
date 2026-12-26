@@ -18,7 +18,6 @@ function EditButton(props: Props): React.JSX.Element | null {
   }
   return (
     <Button
-      className='EditButton'
       disabled={props.disabled}
       onClick={() => {
         props.onClick()

@@ -69,7 +69,7 @@ function CreateStorage(props: Props): React.JSX.Element {
         }
       >
         <h5>Beer</h5>
-        <div className='CreateStorageContent'>
+        <div>
           {beer === undefined ? (
             <SelectBeer
               selectBeerIf={props.selectBeerIf}
@@ -116,7 +116,7 @@ function CreateStorage(props: Props): React.JSX.Element {
             )}
           </div>
         </div>
-        <div className='CreateStorageContent'>
+        <div>
           <div>
             <label className='bestBefore' htmlFor='time'>
               Best before

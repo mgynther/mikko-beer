@@ -1,5 +1,5 @@
 import type { InfiniteScroll } from './types/types'
-import { className as contentEndClassName } from './ContentEnd'
+import { contentEndId } from './ContentEnd'
 
 // The part of IntersectionObserver that infinite scrolling uses. The
 // constructor arrives as an argument because jsdom, where the tests run, has
@@ -15,7 +15,7 @@ export function createInfiniteScroll(
   IntersectionObserver: ObserverConstructor,
 ): InfiniteScroll {
   return (loadMore: () => void): (() => void) => {
-    const element = document.getElementById(contentEndClassName)
+    const element = document.getElementById(contentEndId)
     if (element === null) {
       return (): void => {}
     }
