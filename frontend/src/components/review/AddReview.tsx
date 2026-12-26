@@ -22,9 +22,9 @@ function toInitialReview(
   currentDate: Date,
 ): InitialReview {
   // TODO add user editable template and save it to localStorage.
-  // prettier-ignore
-  const additionalInfo =
-    `From storage, BB ${formatDateString(storageData.bestBefore)}`
+  const additionalInfo = `From storage, added on ${formatDateString(
+    storageData.addedAt,
+  )}, BB ${formatDateString(storageData.bestBefore)}`
   const time = currentDate.toISOString()
   return {
     review: {
