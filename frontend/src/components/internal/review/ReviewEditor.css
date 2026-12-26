@@ -15,31 +15,31 @@
   min-width: 55px;
 }
 
-.Rating-4 {
+.Rating4 {
   background-color: var(--rating-color-4);
 }
 
-.Rating-5 {
+.Rating5 {
   background-color: var(--rating-color-5);
 }
 
-.Rating-6 {
+.Rating6 {
   background-color: var(--rating-color-6);
 }
 
-.Rating-7 {
+.Rating7 {
   background-color: var(--rating-color-7);
 }
 
-.Rating-8 {
+.Rating8 {
   background-color: var(--rating-color-8);
 }
 
-.Rating-9 {
+.Rating9 {
   background-color: var(--rating-color-9);
 }
 
-.Rating-10 {
+.Rating10 {
   background-color: var(--rating-color-10);
 }
 

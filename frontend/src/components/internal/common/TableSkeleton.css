@@ -10,11 +10,11 @@
   }
 }
 
-tr.row {
+tr.TableSkeletonRow {
   background: transparent;
 }
 
-td.cell {
+td.TableSkeletonCell {
   background: rgba(0, 0, 0, 0.3);
   animation: fade 2s infinite;
 }

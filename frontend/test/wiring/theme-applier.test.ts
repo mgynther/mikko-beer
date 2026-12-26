@@ -12,5 +12,5 @@ test('apply dark', async () => {
 test('apply light', async () => {
   applyTheme('LIGHT')
   const bodyElements = document.getElementsByTagName('body')
-  assertEqual(bodyElements[0].getAttribute('class'), 'light')
+  assertEqual(bodyElements[0].getAttribute('class'), 'Light')
 })

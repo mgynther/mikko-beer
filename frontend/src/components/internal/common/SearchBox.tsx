@@ -191,7 +191,7 @@ const SearchBox = <T extends SearchBoxItem>({
           {visibleOptions.length > 0 && (
             <div
               className={`SearchInfoContainer ${
-                hasMoreResults || isLoading ? 'shown' : ''
+                hasMoreResults || isLoading ? 'Shown' : ''
               }`}
             >
               <hr />

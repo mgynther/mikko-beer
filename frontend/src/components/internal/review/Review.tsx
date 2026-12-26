@@ -65,7 +65,7 @@ function Review(props: Props): React.JSX.Element {
             setIsOpen(!isOpen)
           }}
         >
-          <div className='Review-primary-info-row'>
+          <div className='ReviewPrimaryInfoRow'>
             <div>
               <Links
                 linkComponent={props.linkComponent}
@@ -87,14 +87,14 @@ function Review(props: Props): React.JSX.Element {
                 items={styleLinkItems(review.styles)}
               />
             </div>
-            <div className={`Review-rating Review-rating-${review.rating}`}>
+            <div className={`ReviewRating ReviewRating${review.rating}`}>
               <div>{review.rating}</div>
             </div>
-            <div className='Review-time'>
+            <div className='ReviewTime'>
               {formatDate(new Date(review.time))}
             </div>
           </div>
-          <div className='Review-secondary-info-row'>
+          <div className='ReviewSecondaryInfoRow'>
             <ContainerInfo container={review.container} />
             <div>
               {review.location !== undefined && (
@@ -106,17 +106,17 @@ function Review(props: Props): React.JSX.Element {
             </div>
           </div>
           {review.additionalInfo !== '' && (
-            <div className='Review-additional-row'>
-              <div className='Review-additional'>{review.additionalInfo}</div>
+            <div className='ReviewAdditionalRow'>
+              <div className='ReviewAdditional'>{review.additionalInfo}</div>
             </div>
           )}
           {isOpen && fullReview !== undefined && (
             <>
-              <div className='Review-sensory-row'>
+              <div className='ReviewSensoryRow'>
                 <div>{fullReview.smell}</div>
                 <div>{fullReview.taste}</div>
               </div>
-              <div className='Review-additional-row'>
+              <div className='ReviewAdditionalRow'>
                 <div>
                   <EditButton
                     disabled={false}

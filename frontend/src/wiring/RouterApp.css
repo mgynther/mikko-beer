@@ -2,7 +2,7 @@ body {
   background-color: #282c34;
 }
 
-body.light {
+body.Light {
   background-color: hsl(2, 46%, 83%);
 }
 
@@ -14,12 +14,12 @@ body.light {
   align-items: center;
 }
 
-.App button.linklike-button {
+.App button.LinkLikeButton {
   color: white;
 }
 
-body.light .App,
-body.light .App button.linklike-button {
+body.Light .App,
+body.Light .App button.LinkLikeButton {
   color: rgba(0, 0, 0, 0.8);
 }
 
@@ -40,8 +40,8 @@ input[type='submit'] {
   padding: 1px 6px;
 }
 
-body.light button,
-body.light input[type='submit'] {
+body.Light button,
+body.Light input[type='submit'] {
   box-shadow: 1px -1px 3px 1px #ccc;
   border-color: #666;
 }
@@ -51,12 +51,12 @@ input[type='submit']:disabled {
   background: #fffa;
 }
 
-body.light button:disabled,
-body.light input[type='submit']:disabled {
+body.Light button:disabled,
+body.Light input[type='submit']:disabled {
   border-color: #999;
 }
 
-body.light button.TabButton,
+body.Light button.TabButton,
 button.TabButton {
   box-shadow: unset;
   border-color: unset;
@@ -96,7 +96,7 @@ a {
   color: white;
 }
 
-body.light a {
+body.Light a {
   color: rgba(0, 0, 0, 0.8);
 }
 
@@ -110,8 +110,8 @@ tr:nth-child(odd) {
   background: rgba(0, 0, 0, 0.2);
 }
 
-body.light .RowLike:nth-child(odd),
-body.light tr:nth-child(odd) {
+body.Light .RowLike:nth-child(odd),
+body.Light tr:nth-child(odd) {
   background: rgba(0, 0, 0, 0.05);
 }
 
@@ -120,8 +120,8 @@ tr:nth-child(even) {
   background: rgba(0, 0, 0, 0.3);
 }
 
-body.light .RowLike:nth-child(even),
-body.light tr:nth-child(even) {
+body.Light .RowLike:nth-child(even),
+body.Light tr:nth-child(even) {
   background: rgba(0, 0, 0, 0.1);
 }
 

@@ -15,10 +15,10 @@ function TableSkeleton(props: Props): React.JSX.Element | null {
   return (
     <>
       {rowArray.map((_, rowIndex) => (
-        <tr className='row' key={`skeleton-row-${rowIndex}`}>
+        <tr className='TableSkeletonRow' key={`skeleton-row-${rowIndex}`}>
           {columnArray.map((_, cellIndex) => (
             <td
-              className='cell'
+              className='TableSkeletonCell'
               key={`skeleton-row-${rowIndex}-cell-${cellIndex}`}
             >
               &nbsp;

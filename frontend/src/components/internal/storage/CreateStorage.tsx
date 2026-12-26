@@ -118,7 +118,7 @@ function CreateStorage(props: Props): React.JSX.Element {
         </div>
         <div>
           <div>
-            <label className='bestBefore' htmlFor='time'>
+            <label className='BestBeforeLabel' htmlFor='time'>
               Best before
             </label>
             <input

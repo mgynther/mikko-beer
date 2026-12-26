@@ -3,9 +3,9 @@
   cursor: pointer;
 }
 
-.Review-primary-info-row,
-.Review-secondary-info-row,
-.Review-additional-row {
+.ReviewPrimaryInfoRow,
+.ReviewSecondaryInfoRow,
+.ReviewAdditionalRow {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -13,39 +13,39 @@
   margin-right: 5px;
 }
 
-.Review-secondary-info-row {
+.ReviewSecondaryInfoRow {
   margin-top: 5px;
   text-align: center;
 }
 
-.Review-primary-info-row,
-.Review-additional-row {
+.ReviewPrimaryInfoRow,
+.ReviewAdditionalRow {
   padding-top: 15px;
 }
 
-.Review-primary-info-row div {
+.ReviewPrimaryInfoRow div {
   flex-grow: 1;
   padding-left: 5px;
   padding-right: 5px;
 }
 
-.Review-secondary-info-row div {
+.ReviewSecondaryInfoRow div {
   width: 50%;
 }
 
-.Review-secondary-info-row div,
-.Review-additional-row div {
+.ReviewSecondaryInfoRow div,
+.ReviewAdditionalRow div {
   padding-left: 5px;
   padding-right: 5px;
 }
 
-.Review-additional {
+.ReviewAdditional {
   flex-grow: 1;
   margin-left: auto;
   margin-right: auto;
 }
 
-.Review-sensory-row {
+.ReviewSensoryRow {
   display: flex;
   flex-direction: row;
   border-top: 1px solid #666;
@@ -55,20 +55,20 @@
   margin-right: 10px;
 }
 
-.Review-primary-info-row div {
+.ReviewPrimaryInfoRow div {
   flex-basis: 11.11%;
 }
 
-.Review-sensory-row div {
+.ReviewSensoryRow div {
   flex-basis: 50%;
   padding: 10px 15px 10px 15px;
 }
 
-.Review-sensory-row div:first-child {
+.ReviewSensoryRow div:first-child {
   border-right: 1px solid #666;
 }
 
-.Review-rating {
+.ReviewRating {
   display: flex;
   align-items: center;
   text-align: center;
@@ -84,35 +84,35 @@
   min-height: 55px;
 }
 
-.Review-time {
+.ReviewTime {
   max-width: 55px;
   min-width: 55px;
 }
 
-.Review-rating-4 {
+.ReviewRating4 {
   background-color: var(--rating-color-4);
 }
 
-.Review-rating-5 {
+.ReviewRating5 {
   background-color: var(--rating-color-5);
 }
 
-.Review-rating-6 {
+.ReviewRating6 {
   background-color: var(--rating-color-6);
 }
 
-.Review-rating-7 {
+.ReviewRating7 {
   background-color: var(--rating-color-7);
 }
 
-.Review-rating-8 {
+.ReviewRating8 {
   background-color: var(--rating-color-8);
 }
 
-.Review-rating-9 {
+.ReviewRating9 {
   background-color: var(--rating-color-9);
 }
 
-.Review-rating-10 {
+.ReviewRating10 {
   background-color: var(--rating-color-10);
 }

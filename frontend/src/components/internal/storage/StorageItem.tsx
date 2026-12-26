@@ -45,7 +45,7 @@ function StorageItem(props: Props): React.JSX.Element {
 
   return (
     <div className='StorageRow RowLike'>
-      <div className='StorageItem-primary-row'>
+      <div className='StorageItemPrimaryRow'>
         <div className='BeerBreweries'>
           <Links
             linkComponent={props.linkComponent}
@@ -80,7 +80,7 @@ function StorageItem(props: Props): React.JSX.Element {
         </div>
       </div>
       {isOpen && (
-        <div className='StorageItem-secondary-row'>
+        <div className='StorageItemSecondaryRow'>
           <ContainerInfo container={storage.container} />
           <div>Added on {formatDateString(storage.addedAt)}</div>
           {isAdmin && (

@@ -23,12 +23,12 @@ button.TabButton.UpperCase {
   text-transform: uppercase;
 }
 
-body.light button.TabButton {
+body.Light button.TabButton {
   color: rgba(0, 0, 0, 0.8);
 }
 
 button.TabButton.Selected,
-body.light button.TabButton.Selected {
+body.Light button.TabButton.Selected {
   border-bottom: 2px solid hsl(200, 50%, 50%);
   color: hsl(200, 50%, 50%);
 }

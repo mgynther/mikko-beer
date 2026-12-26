@@ -12,7 +12,7 @@ interface Props {
 function LinkLikeButton(props: Props): React.JSX.Element {
   return (
     <Button
-      className='linklike-button'
+      className='LinkLikeButton'
       onClick={() => {
         props.onClick()
       }}

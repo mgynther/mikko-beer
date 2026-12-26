@@ -5,6 +5,6 @@ export function applyTheme(theme: Theme): void {
   if (theme === 'DARK') {
     bodyElements[0].removeAttribute('class')
   } else {
-    bodyElements[0].setAttribute('class', 'light')
+    bodyElements[0].setAttribute('class', 'Light')
   }
 }

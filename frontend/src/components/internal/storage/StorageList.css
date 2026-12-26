@@ -48,29 +48,29 @@
   margin: 0;
 }
 
-.StorageItem-primary-row,
-.StorageItem-secondary-row {
+.StorageItemPrimaryRow,
+.StorageItemSecondaryRow {
   display: flex;
   flex-direction: row;
 }
 
-.StorageItem-primary-row {
+.StorageItemPrimaryRow {
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
-.StorageItem-secondary-row {
+.StorageItemSecondaryRow {
   padding-bottom: 10px;
 }
 
-.StorageItem-primary-row div {
+.StorageItemPrimaryRow div {
   margin: 0;
   padding-left: 5px;
   padding-right: 5px;
   overflow-wrap: break-word;
 }
 
-.StorageItem-secondary-row div {
+.StorageItemSecondaryRow div {
   text-align: center;
   width: 100%;
   margin: 0;

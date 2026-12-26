@@ -754,7 +754,7 @@ test('sets theme to dark', async () => {
   await user.click(moreButton)
 
   const bodyLight = document.getElementsByTagName('body')
-  assertEqual(bodyLight[0].getAttribute('class'), 'light')
+  assertEqual(bodyLight[0].getAttribute('class'), 'Light')
 
   const darkCheckbox = getByRole('checkbox', { name: 'Dark' })
   await user.click(darkCheckbox)
