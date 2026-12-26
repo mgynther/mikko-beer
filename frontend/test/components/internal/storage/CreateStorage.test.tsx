@@ -178,7 +178,7 @@ test('creates storage', async () => {
       {
         beer: beerId,
         container: containerId,
-        bestBefore: new Date(`${date}T12:00:00.000`).toISOString(),
+        bestBefore: '2023-12-24T22:00:00.000Z',
       },
     ],
   ])

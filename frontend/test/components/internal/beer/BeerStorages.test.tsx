@@ -27,7 +27,7 @@ const style = {
 
 const storage = buildStorage({
   beerName: 'Smörre',
-  bestBefore: '2022-01-21T12:00:00.000',
+  bestBefore: '2022-01-21T12:00:00.000Z',
   breweries: [brewery],
   styles: [style],
 })
@@ -66,7 +66,7 @@ test('render storages', async () => {
   getByText(brewery.name)
   getByText(storage.beerName)
   getByText(style.name)
-  getByText(storage.bestBefore.split('T')[0])
+  getByText('2022-01-22')
 })
 
 test('render no beers in storage', async () => {

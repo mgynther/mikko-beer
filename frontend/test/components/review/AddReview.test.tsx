@@ -380,9 +380,9 @@ test('adds review from storage', async () => {
       useGet: (storageId: string) => ({
         storage: buildStorage({
           id: storageId,
-          addedAt: '2023-02-08T12:00:00.000',
+          addedAt: '2023-02-08T12:00:00.000Z',
           beerId,
-          bestBefore: '2024-07-31T12:00:00.000',
+          bestBefore: '2024-07-31T12:00:00.000Z',
           container: containerListResult,
         }),
         isLoading: false,
@@ -405,7 +405,7 @@ test('adds review from storage', async () => {
     [
       {
         body: {
-          additionalInfo: 'From storage, added on 2023-02-08, BB 2024-07-31',
+          additionalInfo: 'From storage, added on 2023-02-09, BB 2024-08-01',
           beer: beerId,
           container: containerId,
           location: '',

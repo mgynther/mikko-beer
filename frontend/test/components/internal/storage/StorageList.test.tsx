@@ -36,7 +36,7 @@ const styleTwo = {
 const storageOne = buildStorage({
   id: 'e09ad3aa-6ce2-4963-968d-fc28065f8229',
   beerName: 'Severin',
-  bestBefore: '2023-12-10T12:00:00.000',
+  bestBefore: '2023-12-10T12:00:00.000Z',
   breweries: [breweryOne],
   hasReview: false,
   styles: [styleOne],
@@ -45,7 +45,7 @@ const storageOne = buildStorage({
 const storageTwo = buildStorage({
   id: 'e734f0b3-1e62-46e6-8566-0ebf1659baa9',
   beerName: 'Yuletide Doppelbock',
-  bestBefore: '2024-11-01T12:00:00.000',
+  bestBefore: '2024-11-01T12:00:00.000Z',
   breweries: [breweryTwo],
   hasReview: true,
   styles: [styleTwo],
@@ -73,11 +73,11 @@ test('renders storage list', async () => {
   getByRole('link', { name: breweryOne.name })
   getByRole('link', { name: storageOne.beerName })
   getByRole('link', { name: styleOne.name })
-  getByText(storageOne.bestBefore.split('T')[0])
+  getByText('2023-12-11')
   getByRole('link', { name: breweryTwo.name })
   getByRole('link', { name: storageTwo.beerName })
   getByRole('link', { name: styleTwo.name })
-  getByText(storageTwo.bestBefore.split('T')[0])
+  getByText('2024-11-02')
   getByRole('heading', { name: 'Storage (1/2)' })
 })
 

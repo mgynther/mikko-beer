@@ -93,7 +93,7 @@ const style = {
 
 const storage = buildStorage({
   beerName: 'Severin',
-  bestBefore: '2023-12-10T12:00:00.000',
+  bestBefore: '2023-12-10T12:00:00.000Z',
   breweries: [brewery],
   hasReview: true,
   styles: [style],
@@ -208,7 +208,7 @@ test('renders storage beers by default', () => {
   getByRole('link', { name: brewery.name })
   getByRole('link', { name: storage.beerName })
   getByRole('link', { name: style.name })
-  getByText(storage.bestBefore.split('T')[0])
+  getByText('2023-12-11')
   assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
 })
 

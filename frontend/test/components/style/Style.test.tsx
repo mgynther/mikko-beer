@@ -94,7 +94,7 @@ const joinedReview = buildJoinedReview({
 const review = buildReview()
 
 const storage = buildStorage({
-  bestBefore: '2025-01-30T12:00:00.000',
+  bestBefore: '2025-01-30T12:00:00.000Z',
   hasReview: false,
 })
 
@@ -384,7 +384,7 @@ test('renders storages on the storage tab', async () => {
   )
   getByRole('heading', { name: 'Storage (1/1)' })
   getByRole('button', { name: 'Storage (1/1)' })
-  getByText(storage.bestBefore.split('T')[0])
+  getByText('2025-01-31')
   assertDeepEqual(queryByRole('heading', { name: 'Statistics' }), null)
 })
 

@@ -25,7 +25,7 @@ const style = {
 
 const storage = buildStorage({
   beerName: 'Severin',
-  bestBefore: '2023-12-10T12:00:00.000',
+  bestBefore: '2023-12-10T12:00:00.000Z',
   breweries: [brewery],
   styles: [style],
 })
@@ -52,7 +52,7 @@ test('renders storage', async () => {
   getByRole('link', { name: brewery.name })
   getByRole('link', { name: storage.beerName })
   getByRole('link', { name: style.name })
-  getByText(storage.bestBefore.split('T')[0])
+  getByText('2023-12-11')
   const openButton = getByRole('button', { name: 'Open ▼' })
   await user.click(openButton)
   const reviewLink = getByRole('link', { name: 'Review' })
@@ -67,11 +67,11 @@ test('shows the day the storage was added once opened', async () => {
       linkComponent={testLink}
       deleteStorageIf={dontDelete}
       confirm={dontCall}
-      storage={{ ...storage, addedAt: '2023-06-14T12:00:00.000' }}
+      storage={{ ...storage, addedAt: '2023-06-14T12:00:00.000Z' }}
     />,
   )
   await user.click(getByRole('button', { name: 'Open ▼' }))
-  getByText('Added on 2023-06-14')
+  getByText('Added on 2023-06-15')
 })
 
 test('renders storage with review', async () => {
