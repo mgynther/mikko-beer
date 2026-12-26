@@ -6,6 +6,8 @@ import type { Beer, BeerWithIds, EditBeerIf } from '../../types/beer/types'
 import SelectBreweries from '../brewery/SelectBreweries'
 import SelectStyles from '../style/SelectStyles'
 
+import './BeerEditor.css'
+
 interface Props {
   editBeerIf: EditBeerIf
   initialBeer: Beer | undefined

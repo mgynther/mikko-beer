@@ -6,7 +6,6 @@ import type { Beer, BeerWithIds, SearchBeerIf } from '../../types/beer/types'
 import SearchBox from '../common/SearchBox'
 import { joinBreweryNamesWithFlags } from '../brewery/brewery-names-with-flags'
 
-import './SelectBeer.css'
 import { createErrorLogger } from '../error-logger'
 
 export interface Props {

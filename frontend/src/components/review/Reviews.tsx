@@ -11,7 +11,6 @@ import { useLoadMore } from '../internal/common/use-load-more'
 import LoadingFailed from '../internal/common/LoadingFailed'
 import ReviewList from '../internal/review/ReviewList'
 
-import './Review.css'
 import { parseSearchParams } from '../internal/review/search-params'
 import type { LinkComponent } from '../common/link'
 

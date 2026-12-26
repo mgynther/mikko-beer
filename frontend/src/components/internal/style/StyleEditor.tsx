@@ -9,6 +9,8 @@ import type {
 
 import StyleParents from './StyleParents'
 
+import './StyleEditor.css'
+
 interface Props {
   listStylesIf: ListStylesIf
   initialStyle: StyleWithParents

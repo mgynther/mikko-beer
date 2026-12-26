@@ -93,7 +93,7 @@ function CreateStorage(props: Props): React.JSX.Element {
         </div>
         <div>
           <h5>Container</h5>
-          <div className='ReviewContent'>
+          <div className='CreateStorageContainer'>
             {container === undefined ? (
               <SelectContainer
                 reviewContainerIf={props.reviewContainerIf}

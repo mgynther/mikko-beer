@@ -6,7 +6,6 @@ import type { BeerWithIds, CreateBeerIf } from '../../types/beer/types'
 import Button from '../common/Button'
 import BeerEditor from './BeerEditor'
 
-import './CreateBeer.css'
 import { createErrorLogger } from '../error-logger'
 
 export interface Props {
