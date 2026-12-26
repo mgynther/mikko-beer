@@ -8,6 +8,7 @@ import './RouterApp.css'
 
 import Account from '../components/account/Account'
 import AddReview from '../components/review/AddReview'
+import AddReviewFromStorage from '../components/review/AddReviewFromStorage'
 import Beer from '../components/beer/Beer'
 import Beers from '../components/beer/Beers'
 import Breweries from '../components/brewery/Breweries'
@@ -158,9 +159,7 @@ function RouterApp(props: Props): React.JSX.Element {
                     element={
                       <AddReview
                         createReviewIf={createReviewIf}
-                        getStorageIf={getStorageIf}
                         navigateIf={props.navigateIf}
-                        useUrlPathParams={props.useUrlPathParams}
                       />
                     }
                   />
@@ -169,7 +168,7 @@ function RouterApp(props: Props): React.JSX.Element {
                   <Route
                     path='addreview/:storageId'
                     element={
-                      <AddReview
+                      <AddReviewFromStorage
                         createReviewIf={createReviewIf}
                         getStorageIf={getStorageIf}
                         navigateIf={props.navigateIf}

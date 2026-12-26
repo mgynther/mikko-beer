@@ -26,7 +26,10 @@ import type {
   UseUrlSearchParams,
   YearMonth,
 } from '../../src/components/types/types'
-import type { DeleteStorageIf } from '../../src/components/types/storage/types'
+import type {
+  DeleteStorageIf,
+  GetStorageIf,
+} from '../../src/components/types/storage/types'
 import type {
   SearchBeerIf,
   SelectBeerIf,
@@ -42,6 +45,7 @@ import type {
 } from '../../src/components/types/review/types'
 import type { SearchFieldIf } from '../../src/components/types/search/types'
 import { buildLogin } from '../components/types/login/builders'
+import { buildStorage } from '../components/types/storage/builders'
 import { buildUser } from '../components/types/user/builders'
 
 const navMenuIf: NavMenuIf = {
@@ -627,6 +631,79 @@ navigationMoreTests.forEach((testCase) => {
     const link = getByRole('link', { name: testCase.linkText })
     await user.click(link)
     getByRole('heading', { name: testCase.heading })
+  })
+})
+
+const storedBeerName = 'Severin'
+
+// Holds state because the application's implementation does: React notices a
+// hook called on one render and not on the next only when there is a hook.
+const getStorageIf: GetStorageIf = {
+  useGet: (storageId: string) => {
+    const [beerName] = useState(storedBeerName)
+    return {
+      storage: buildStorage({ id: storageId, beerName }),
+      isLoading: false,
+    }
+  },
+}
+
+const addReviewPath = '/addreview'
+const addReviewFromStoragePath =
+  '/addreview/5b0c8b0e-6f0f-4c55-9d0b-0f5f3c1f2a77'
+
+interface AddReviewNavigationTest {
+  name: string
+  from: string
+  to: string
+  isBeerShownBefore: boolean
+  isBeerShownAfter: boolean
+}
+
+const addReviewNavigationTests: AddReviewNavigationTest[] = [
+  {
+    name: 'from reviewing a stored beer to adding any review',
+    from: addReviewFromStoragePath,
+    to: addReviewPath,
+    isBeerShownBefore: true,
+    isBeerShownAfter: false,
+  },
+  {
+    name: 'from adding any review to reviewing a stored beer',
+    from: addReviewPath,
+    to: addReviewFromStoragePath,
+    isBeerShownBefore: false,
+    isBeerShownAfter: true,
+  },
+]
+
+addReviewNavigationTests.forEach((testCase) => {
+  test(`navigates ${testCase.name}`, async () => {
+    const user = setupUser()
+    const { getByRole, queryByText } = render(
+      <MemoryRouter initialEntries={[testCase.from]}>
+        <RouterLink to={testCase.to}>Test link</RouterLink>
+        <RouterApp
+          linkComponent={linkComponent}
+          navigateIf={navigateIf}
+          storeIf={{
+            ...storeIf,
+            getLogin: getAdminLogin,
+            getStorageIf,
+          }}
+          useUrlPathParams={useUrlPathParams}
+        />
+      </MemoryRouter>,
+    )
+    getByRole('heading', { name: 'Add review' })
+    assertEqual(
+      queryByText(storedBeerName) !== null,
+      testCase.isBeerShownBefore,
+    )
+
+    await user.click(getByRole('link', { name: 'Test link' }))
+    getByRole('heading', { name: 'Add review' })
+    assertEqual(queryByText(storedBeerName) !== null, testCase.isBeerShownAfter)
   })
 })
 

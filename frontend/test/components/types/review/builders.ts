@@ -1,8 +1,11 @@
 import type {
+  CreateReviewIf,
   JoinedReview,
   Review,
   ReviewRequest,
 } from '../../../../src/components/types/review/types'
+import type { SearchFieldIf } from '../../../../src/components/types/search/types'
+import { dontCall } from '../../../dont-call'
 import { buildContainer } from '../container/builders'
 
 // A valid Review and nothing more.
@@ -62,6 +65,90 @@ export function buildReviewRequest(
     smell: 'Smell',
     taste: 'Taste',
     time: '2025-01-01T00:00:00.000Z',
+    ...overrides,
+  }
+}
+
+const searchFieldIf: SearchFieldIf = {
+  useSearchField: () => ({
+    activate: () => undefined,
+    isActive: true,
+  }),
+  useDebounce: (value) => [value, false],
+}
+
+interface UnusedSearch {
+  search: () => never
+  isLoading: boolean
+}
+
+const search = {
+  useSearch: (): UnusedSearch => ({
+    search: dontCall,
+    isLoading: false,
+  }),
+  searchFieldIf,
+}
+
+interface UnusedCreate {
+  create: () => never
+  isLoading: boolean
+}
+
+const create = {
+  useCreate: (): UnusedCreate => ({
+    create: dontCall,
+    isLoading: false,
+  }),
+}
+
+// A valid CreateReviewIf and nothing more: a form can be rendered with it, and
+// it fails a test that searches or creates anything.
+// Neither its values nor how they relate to those of any other result may
+// be assumed: a test that depends on a property sets it in the overrides
+// itself.
+export function buildCreateReviewIf(
+  overrides: Partial<CreateReviewIf> = {},
+): CreateReviewIf {
+  return {
+    useCreate: () => ({
+      create: dontCall,
+      isLoading: false,
+      isSuccess: false,
+      review: undefined,
+    }),
+    getCurrentDate: () => new Date('2025-01-01T00:00:00.000Z'),
+    searchLocationIf: { ...search, create },
+    selectBeerIf: {
+      create: {
+        ...create,
+        editBeerIf: {
+          selectBreweryIf: { create, search },
+          selectStyleIf: {
+            create: {
+              useCreate: dontCall,
+            },
+            list: {
+              useList: () => ({
+                styles: undefined,
+                isLoading: false,
+              }),
+              searchFieldIf,
+            },
+          },
+        },
+      },
+      search,
+    },
+    reviewContainerIf: {
+      createIf: create,
+      listIf: {
+        useList: () => ({
+          data: undefined,
+          isLoading: false,
+        }),
+      },
+    },
     ...overrides,
   }
 }
