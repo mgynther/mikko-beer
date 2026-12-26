@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import eslint from '@eslint/js'
 import tsEslint from 'typescript-eslint'
 
+import cssClassNames from './eslint/css-class-names.mjs'
+
 // Leaving below for debugging when recommended especially in typescript-eslint
 // is inevitable broken in the future.
 /*
@@ -638,6 +640,17 @@ export default [
         dependencyPattern('e2e/', e2eDependencies),
       ]),
     },
+  },
+  // A class name is a string on both sides, so neither the compiler nor the
+  // build notices a component and a stylesheet that disagree on one.
+  {
+    files: ['src/**/*.tsx'],
+    plugins: { 'css-class-names': cssClassNames },
+    rules: { 'css-class-names/defined': 'error' },
+  },
+  {
+    files: ['src/**/*.css'],
+    processor: cssClassNames.processors.stylesheet,
   },
   {
     // Generated output. coverage/ is the one that bites: the html report

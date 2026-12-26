@@ -13,14 +13,16 @@ interface TabButtonProps {
 }
 
 function TabButton(props: TabButtonProps): React.JSX.Element {
-  const selectedClass = props.isSelected ? 'Selected' : ''
-  const compactClass = props.isCompact ? 'Compact' : ''
-  const upperCaseClass = props.isUpperCase ? 'UpperCase' : ''
-  const className =
-    `TabButton ${selectedClass} ${compactClass} ${upperCaseClass}`.trim()
   return (
     <Button
-      className={className}
+      className={[
+        'TabButton',
+        props.isSelected ? 'Selected' : '',
+        props.isCompact ? 'Compact' : '',
+        props.isUpperCase ? 'UpperCase' : '',
+      ]
+        .join(' ')
+        .trim()}
       onClick={props.onClick}
       pressed={props.isSelected}
       text={props.title}
